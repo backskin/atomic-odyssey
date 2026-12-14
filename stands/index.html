@@ -1,0 +1,8 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Стендики в 3D · Атомная Одиссея</title><link rel="icon" href="../atom.svg"><link rel="stylesheet" href="stands.css"><script defer src="items.js"></script><script defer src="stands.js"></script></head>
+<body><header><a href="../"><img src="../atom.svg" width="38" alt="">Атомная Одиссея</a><a href="../box/">Коробка в 3D ↗</a></header>
+<main><div class="row"><h1>Стендики в 3D <small id="count"></small></h1><select aria-label="Издание"><option value="-1">Все издания</option><option value="0">Атомная Одиссея</option><option value="1">Базовая игра</option><option value="2">Новая Калифорния</option></select></div>
+<nav><button>Все</button><button>Персонажи</button><button>Машины</button><button>Караван</button></nav>
+<p>Потяните за фигурку, чтобы повернуть её. Нажмите, чтобы рассмотреть поближе.</p>
+<section id="grid"></section></main>
+<div id="bar"><div class="row"><button id="reset">Лицом</button><label for="turn">Повернуть все</label><output>0°</output><button id="reverse">Оборотом</button></div><input type="range" id="turn" min="-180" max="180" value="0"></div>
+<dialog><div class="row"><span id="info"></span><button id="close" aria-label="Закрыть">×</button></div><div id="large"></div><div class="row"><button id="prev" aria-label="Назад">←</button><h2></h2><button id="next" aria-label="Вперёд">→</button></div><p>Вращайте и наклоняйте мышью или пальцем</p><div class="controls"><button id="front">Лицо</button><button id="flip">Оборот</button><button id="less" aria-label="Уменьшить">−</button><button id="more" aria-label="Увеличить">+</button></div></dialog></body></html>
