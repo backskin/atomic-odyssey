@@ -56,7 +56,7 @@ function render(){
   el.onclick=()=>openItem(k)
  })
  $('#count').textContent=shown.length
- if(!shown.length)grid.innerHTML='<p>В этом издании таких стендиков нет. Выберите «Все издания».</p>'
+ if(!shown.length)grid.innerHTML='<p>В этом издании таких стендиков нет. Смените издание или категорию.</p>'
 }
 function openItem(k){
  index=(k+shown.length)%shown.length
@@ -73,7 +73,7 @@ function turn(v){
 }
 function zoom(f){current.zoom=limit(current.zoom*f,.6,2.3);current.draw()}
 tabs.forEach((b,k)=>b.onclick=()=>{tab=k;render()})
-$('select').onchange=render
+$('select').onchange=()=>{tab=0;render()}
 $('#turn').oninput=e=>turn(+e.target.value)
 $('#reset').onclick=()=>turn(0);$('#reverse').onclick=()=>turn(180)
 $('#close').onclick=()=>dlg.close();$('#next').onclick=()=>openItem(index+1);$('#prev').onclick=()=>openItem(index-1)
