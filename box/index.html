@@ -7,9 +7,9 @@
 <meta name="description" content="Рассмотрите коробку фанатского дополнения к настольной Fallout со всех сторон. Поверните её мышью или пальцем.">
 <meta name="theme-color" content="#10191f">
 <link rel="icon" href="../atom.svg">
-<link rel="preload" href="front.webp" as="image">
-<link rel="stylesheet" href="style.css">
-<script defer src="box.js?v=12"></script>
+
+<link rel="stylesheet" href="style.css?v=16">
+<script defer src="box.js?v=16"></script>
 </head>
 <body>
 <header>
@@ -21,12 +21,12 @@
 </header>
 <main id="stage" tabindex="0" aria-label="Коробка в 3D. Стрелки поворачивают, плюс и минус меняют масштаб, Home возвращает исходное положение.">
 <div id="camera"><div id="box">
-<div class="face" data-n="0 0 1" style="transform:translateZ(70px)"><img src="front.webp" alt="Крышка с рейнджером НКР" fetchpriority="high"></div>
-<div class="face rear" data-n="0 0 -1" style="transform:rotateY(180deg) translateZ(70px)"><img src="back.webp?v=12b" alt="Оборот с составом игры"></div>
-<div class="face side" data-n="-1 0 0" style="transform:rotateY(-90deg) translateZ(295px)"><img src="west.webp" alt="Нью-Вегас"></div>
-<div class="face side" data-n="1 0 0" style="transform:rotateY(90deg) translateZ(295px)"><img src="east.webp" alt="Убежище 109"></div>
-<div class="face end" data-n="0 -1 0" style="transform:rotateX(90deg) translateZ(295px)"><img id="sky" src="storm.webp" alt="Дирижабли Братства над Чикаго"></div>
-<div class="face end" data-n="0 1 0" style="transform:rotateX(-90deg) translateZ(295px)"><img src="south.webp" alt="Красная ракета"></div>
+<div class="face" data-n="0 0 1" style="transform:translateZ(70px)"><picture><source type="image/webp" media="(max-width: 900px), (max-height: 500px)" srcset="front-lite.webp?v=16"><source type="image/webp" srcset="front.webp?v=16"><img src="front-lite.jpeg?v=16" alt="Крышка с рейнджером НКР" fetchpriority="high"></picture></div>
+<div class="face rear" data-n="0 0 -1" style="transform:rotateY(180deg) translateZ(70px)"><picture><source type="image/webp" media="(max-width: 900px), (max-height: 500px)" srcset="back-lite.webp?v=16"><source type="image/webp" srcset="back.webp?v=16"><img src="back-lite.jpeg?v=16" alt="Оборот с составом игры"></picture></div>
+<div class="face side" data-n="-1 0 0" style="transform:rotateY(-90deg) translateZ(295px)"><picture><source type="image/webp" media="(max-width: 900px), (max-height: 500px)" srcset="west-lite.webp?v=16"><source type="image/webp" srcset="west.webp?v=16"><img src="west-lite.jpeg?v=16" alt="Нью-Вегас"></picture></div>
+<div class="face side" data-n="1 0 0" style="transform:rotateY(90deg) translateZ(295px)"><picture><source type="image/webp" media="(max-width: 900px), (max-height: 500px)" srcset="east-lite.webp?v=16"><source type="image/webp" srcset="east.webp?v=16"><img src="east-lite.jpeg?v=16" alt="Убежище 109"></picture></div>
+<div class="face end" data-n="0 -1 0" style="transform:rotateX(90deg) translateZ(295px)"><picture><source type="image/webp" media="(max-width: 900px), (max-height: 500px)" srcset="storm-lite.webp?v=16"><source type="image/webp" srcset="storm.webp?v=16"><img id="sky" src="storm-lite.jpeg?v=16" alt="Дирижабли Братства над Чикаго"></picture></div>
+<div class="face end" data-n="0 1 0" style="transform:rotateX(-90deg) translateZ(295px)"><picture><source type="image/webp" media="(max-width: 900px), (max-height: 500px)" srcset="south-lite.webp?v=16"><source type="image/webp" srcset="south.webp?v=16"><img src="south-lite.jpeg?v=16" alt="Красная ракета"></picture></div>
 </div></div>
 </main>
 <div id="scale"><button id="minus" aria-label="Уменьшить">−</button><output id="level">100%</output><button id="plus" aria-label="Увеличить">+</button></div>

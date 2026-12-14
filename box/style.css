@@ -18,14 +18,14 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .tools button,.switch,nav,#scale{background:var(--bg);border:1px solid var(--line);box-shadow:0 4px 14px #0002}
 .tools button{width:42px;height:42px;padding:0}
 .tools button:hover{color:var(--gold)}
-main{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
+main{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;cursor:grab;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
 main.held{cursor:grabbing}
-#camera,#box,.face{position:absolute;transform-style:preserve-3d;pointer-events:none}
+#camera,#box,.face{position:absolute;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;pointer-events:none}
 #camera{width:100%;height:100%;perspective:1700px}
 #box{left:50%;top:48%;width:0;height:0}
-.face{width:590px;height:590px;left:-295px;top:-295px;backface-visibility:hidden;background:#191919}
+.face{width:590px;height:590px;left:-295px;top:-295px;backface-visibility:visible;background:#191919}
 .face img{width:100%;height:100%;display:block}
-.face:after{content:'';position:absolute;inset:0;background:rgba(3,9,15,var(--shadow,0));box-shadow:inset 0 0 0 1px #fff1,inset 0 0 5px #0004}
+.face:after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(3,9,15,var(--shadow,0));box-shadow:inset 0 0 0 1px #fff1,inset 0 0 5px #0004}
 .side{width:140px;left:-70px}
 .end{height:140px;top:-70px}
 .side img,.end img{object-fit:fill}
@@ -56,3 +56,10 @@ footer{bottom:6px}nav button{height:30px;padding:0 7px;font-size:12px}#box{top:5
 }
 button[hidden]{display:none}
 @media(min-width:1041px) and (min-height:561px){#box{top:47%}}
+
+.face picture{display:block;width:100%;height:100%}
+main{width:100%;height:100%}
+#box{transform:scale(.45)}
+#camera{perspective-origin:50% 50%}
+@media(max-height:560px){#scale{right:max(8px,env(safe-area-inset-right))}}
+html:not(.ready) .face:not(:first-child){visibility:hidden}
