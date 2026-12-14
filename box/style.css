@@ -1,0 +1,58 @@
+@font-face{font-family:Oswald;src:url(../assets/oswald-cyrillic-wght-normal-C8sJyxwB.woff2)}
+@font-face{font-family:Manrope;src:url(../assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2)}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffcc72;--line:#ffffff24;--bg:#0d161df0;--gap:clamp(14px,2.8vw,46px)}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 43%,#435661 0,#253640 40%,#101a21 73%,#0b1218);color:#f3f0e7;font:14px Manrope,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+header,footer,aside,#scale{position:absolute;z-index:2;display:flex;align-items:center}
+header{top:max(16px,env(safe-area-inset-top));left:var(--gap);right:var(--gap);justify-content:space-between;pointer-events:none}
+.brand,.tools,.switch,nav,button{display:flex;align-items:center}
+.brand,.tools{pointer-events:auto}
+.brand{color:inherit;text-decoration:none;font:500 clamp(20px,2.2vw,30px)/1.15 Oswald,sans-serif;gap:13px}
+.brand img{width:44px}small{display:block;margin-top:6px;color:#b5c4cc;font:12px Manrope,Arial,sans-serif}
+.tools{gap:8px}
+button{font:600 14px Manrope,Arial,sans-serif;cursor:pointer;justify-content:center;gap:7px;border:0;background:none;color:#dce4e7;border-radius:9px;height:39px;padding:0 15px;touch-action:manipulation}
+button:hover{background:#ffffff17;color:white}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold)}
+button[aria-pressed=true]{background:var(--gold);color:#151d22}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tools button,.switch,nav,#scale{background:var(--bg);border:1px solid var(--line);box-shadow:0 4px 14px #0002}
+.tools button{width:42px;height:42px;padding:0}
+.tools button:hover{color:var(--gold)}
+main{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
+main.held{cursor:grabbing}
+#camera,#box,.face{position:absolute;transform-style:preserve-3d;pointer-events:none}
+#camera{width:100%;height:100%;perspective:1700px}
+#box{left:50%;top:48%;width:0;height:0}
+.face{width:590px;height:590px;left:-295px;top:-295px;backface-visibility:hidden;background:#191919}
+.face img{width:100%;height:100%;display:block}
+.face:after{content:'';position:absolute;inset:0;background:rgba(3,9,15,var(--shadow,0));box-shadow:inset 0 0 0 1px #fff1,inset 0 0 5px #0004}
+.side{width:140px;left:-70px}
+.end{height:140px;top:-70px}
+.side img,.end img{object-fit:fill}
+aside,#scale{bottom:68px;gap:9px}
+aside{left:var(--gap);flex-direction:column;align-items:flex-start}
+aside span{font:500 13px Oswald,sans-serif;letter-spacing:2px;color:#cfdae0;text-transform:uppercase;margin-left:5px}
+.switch,nav,#scale{padding:4px;border-radius:13px}
+.switch button{padding:0 11px}
+#scale{right:var(--gap);gap:0}#scale button{font:22px Arial;width:38px;padding:0}output{font-size:12px;width:46px;text-align:center}
+footer{bottom:max(15px,env(safe-area-inset-bottom));width:100%;flex-direction:column;pointer-events:none}
+nav{pointer-events:auto}
+p{margin:14px 0 0;color:#b6c6cf;font-size:12px}
+@media(max-width:1040px){
+aside,#scale{top:88px;bottom:auto}aside{flex-direction:row;align-items:center}aside span{display:none}
+#box{top:52%}
+}
+@media(max-width:650px){
+.brand{gap:8px}.brand img{width:33px}small{font-size:10px}.tools{gap:4px}.tools button{width:34px;height:36px}
+aside,#scale{top:calc(max(16px,env(safe-area-inset-top)) + 58px)}
+button{height:35px;font-size:12px}.switch button{padding:0 8px}
+#scale button{width:31px}nav{width:calc(100% - 16px);max-width:490px}nav button{padding:0 2px;flex:auto;font-size:clamp(10px,3vw,13px)}
+p{font-size:11px;margin-top:10px}
+}
+@media(max-height:560px){
+header{top:6px}.brand img{width:27px}.brand{font-size:17px}.brand small,aside span,p{display:none}
+aside,#scale{top:50%;bottom:auto;transform:translateY(-50%)}.switch,#scale{flex-direction:column}.switch button{padding:0 6px}.switch svg{display:none}
+footer{bottom:6px}nav button{height:30px;padding:0 7px;font-size:12px}#box{top:50%}
+}
+button[hidden]{display:none}
+@media(min-width:1041px) and (min-height:561px){#box{top:47%}}

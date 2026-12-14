@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Атомная Одиссея · Коробка в 3D</title>
+<meta name="description" content="Рассмотрите коробку фанатского дополнения к настольной Fallout со всех сторон. Поверните её мышью или пальцем.">
+<meta name="theme-color" content="#10191f">
+<link rel="icon" href="../atom.svg">
+<link rel="preload" href="front.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script defer src="box.js"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="../" title="Галерея публикаций"><img src="../atom.svg" alt=""><div>Атомная Одиссея<small>Дополнение к настольной Fallout</small></div></a>
+<div class="tools">
+<button id="reset" title="Исходный вид (Home)" aria-label="Исходный вид"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 8"/></svg></button>
+<button id="full" title="На весь экран (F)" aria-label="На весь экран"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</div>
+</header>
+<main id="stage" tabindex="0" aria-label="Коробка в 3D. Стрелки поворачивают, плюс и минус меняют масштаб, Home возвращает исходное положение.">
+<div id="camera"><div id="box">
+<div class="face" data-n="0 0 1" style="transform:translateZ(70px)"><img src="front.webp" alt="Крышка с рейнджером НКР" fetchpriority="high"></div>
+<div class="face rear" data-n="0 0 -1" style="transform:rotateY(180deg) translateZ(70px)"><img src="back.webp" alt="Оборот с составом игры"></div>
+<div class="face side" data-n="-1 0 0" style="transform:rotateY(-90deg) translateZ(295px)"><img src="west.webp" alt="Нью-Вегас"></div>
+<div class="face side" data-n="1 0 0" style="transform:rotateY(90deg) translateZ(295px)"><img src="east.webp" alt="Убежище 109"></div>
+<div class="face end" data-n="0 -1 0" style="transform:rotateX(90deg) translateZ(295px)"><img id="sky" src="storm.webp" alt="Дирижабли Братства над Чикаго"></div>
+<div class="face end" data-n="0 1 0" style="transform:rotateX(-90deg) translateZ(295px)"><img src="south.webp" alt="Красная ракета"></div>
+</div></div>
+</main>
+<aside aria-label="Оформление верхнего торца">
+<span>Чикаго</span><div class="switch">
+<button id="storm" aria-pressed="true" title="Показать верхний торец перед грозой (1)"><svg viewBox="0 0 24 24"><path d="M6 16a5 5 0 0 1 0-10 7 7 0 0 1 13 2 4 4 0 0 1 0 8h-3M13 10l-4 6h5l-4 6"/></svg>Гроза</button>
+<button id="sun" aria-pressed="false" title="Показать верхний торец утром (2)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Утро</button>
+</div></aside>
+<div id="scale"><button id="minus" aria-label="Уменьшить">−</button><output id="level">100%</output><button id="plus" aria-label="Увеличить">+</button></div>
+<footer>
+<nav aria-label="Ракурсы"><button data-view="home" aria-pressed="true">3D</button><button data-view="front">Крышка</button><button data-view="rear">Дно</button><button data-view="west">Слева</button><button data-view="east">Справа</button><button data-view="top">Сверху</button><button data-view="bottom">Снизу</button></nav>
+<p id="hint">Левая кнопка — вращение　·　Колесо — масштаб　·　Зажатое колесо — сдвиг</p>
+</footer>
+<noscript>Для вращения коробки включите JavaScript.</noscript>
+</body></html>
