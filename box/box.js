@@ -40,12 +40,6 @@ function rotate(dx,dy){
 }
 function pan(dx,dy){x+=dx;y+=dy;draw()}
 function scaleBy(k){zoom=clamp(zoom*k,.45,4);draw()}
-function weather(clear){
- $('#sky').src=clear?'sun.webp':'storm.webp'
- $('#sun').setAttribute('aria-pressed',String(clear))
- $('#storm').setAttribute('aria-pressed',String(!clear))
- if(angle.transformPoint(new DOMPoint(0,-1,0,0)).z<.15)select('top')
-}
 function state(){
  const [a,b]=[...points.values()]
  if(!a)return null
@@ -74,12 +68,11 @@ stage.onauxclick=e=>e.preventDefault()
 stage.onwheel=e=>{e.preventDefault();scaleBy(Math.exp(-clamp(e.deltaY*(e.deltaMode?16:1),-300,300)*.0013)) }
 stage.ondblclick=$('#reset').onclick=()=>select('home')
 all('[data-view]').forEach(b=>b.onclick=()=>select(b.dataset.view))
-$('#storm').onclick=()=>weather(false);$('#sun').onclick=()=>weather(true)
 $('#minus').onclick=()=>scaleBy(1/1.2);$('#plus').onclick=()=>scaleBy(1.2)
 if(!document.fullscreenEnabled)$('#full').hidden=true
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 document.onfullscreenchange=()=>$('#full').title=$('#full').ariaLabel=document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран'
-const keys={ArrowRight:()=>rotate(32,0),ArrowLeft:()=>rotate(-32,0),ArrowUp:()=>rotate(0,-32),ArrowDown:()=>rotate(0,32),Home:()=>select('home'),1:()=>weather(false),2:()=>weather(true),'+':()=>scaleBy(1.2),'=':()=>scaleBy(1.2),'-':()=>scaleBy(1/1.2)}
+const keys={ArrowRight:()=>rotate(32,0),ArrowLeft:()=>rotate(-32,0),ArrowUp:()=>rotate(0,-32),ArrowDown:()=>rotate(0,32),Home:()=>select('home'),'+':()=>scaleBy(1.2),'=':()=>scaleBy(1.2),'-':()=>scaleBy(1/1.2)}
 window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return
  if(e.code==='KeyF'&&document.fullscreenEnabled)$('#full').click()
@@ -90,4 +83,3 @@ function hint(){
 }
 window.addEventListener('resize',()=>{resize();hint()})
 resize();hint();select('home')
-const cache=new Image();cache.src='sun.webp'

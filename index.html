@@ -10,6 +10,13 @@
     />
     <meta name="theme-color" content="#101a20" />
     <link rel="icon" href="./atom.svg" />
+  <style>
+.mast{gap:16px}
+.mast .open-box{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:43px;padding:0 16px;margin-left:auto;background:#ffca63;color:#132028;border-radius:11px;font:800 14px "Manrope Variable",sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 3px 16px #ffca6315;transition:background .16s,transform .16s}
+.mast .open-box:hover{background:#ffdb92;transform:translateY(-1px)}
+.open-box:focus-visible{outline:2px solid white;outline-offset:4px}
+@media(max-width:1050px){.mast{flex-wrap:wrap;height:auto;gap:9px;padding-block:10px}.mast .open-box{order:3;width:100%;min-height:39px}}
+</style>
     <script type="module" crossorigin src="./assets/index-SHP2K0LU.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-hqj4pV0n.css">
   </head>
@@ -21,6 +28,7 @@
             >Атомная Одиссея<small>Настольная Fallout · Фанатское дополнение</small></span
           ></a
         >
+        <a class="open-box" href="./box/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>Покрутить коробку в 3D</a>
         <div class="tools">
           <button id="grid" aria-haspopup="dialog">
             <i data-lucide="layout-grid"></i>Все посты
@@ -79,6 +87,6 @@
       <button aria-label="Закрыть"><i data-lucide="x"></i></button>
       <div id="canvas"><img alt="" /></div>
     </dialog>
-    <div id="toast" role="status"></div>
+    <div id="toast" role="status"></div>
   </body>
 </html>
