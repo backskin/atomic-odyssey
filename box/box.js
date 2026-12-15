@@ -29,7 +29,7 @@ const bed = surface(tray, 'contents', 573, 573, 'translateZ(-24px)');
 bed.setAttribute('role', 'img');
 bed.setAttribute('aria-label', 'Внутри коробки колоды в плёнке, гексы, пакеты с жетонами и картонные стенды');
 // Positions in centimetres in the packed Blender scene, including in-plane rotation.
-const stacks = [[-10.1, 8.63, 5.7, 8.9, -5, 2.47], [-3.4, 9.01, 5.7, 8.9, 2, 2.82], [3.3, 8.4, 5.7, 8.9, -3, 2.91], [10.0, 8.89, 5.7, 8.9, 6, 3.08], [-11.65, 0.31, 4.1, 6.3, 4, 2.79], [-7.01, 0.57, 4.1, 6.3, -3, 2.83], [-2.37, 0.11, 4.1, 6.3, 2, 2.8]];
+const stacks = [[-10.1, 8.610000000000001, 5.7, 8.9, -5, 3.01], [-3.3999999999999995, 8.99, 5.7, 8.9, 2, 2.86], [3.3000000000000007, 8.38, 5.7, 8.9, -3, 3.04], [10.000000000000002, 8.870000000000001, 5.7, 8.9, 6, 2.59], [-11.52, 0.31, 4.1, 6.3, 4, 2.79], [-6.989999999999999, 0.5700000000000001, 4.1, 6.3, -3, 2.81], [-2.459999999999999, 0.10999999999999999, 4.1, 6.3, 2, 2.68]];
 for (const [cx, cy, w, h, rot, depth] of stacks) {
     const a = w * 20 - 1, b = h * 20 - 1, height = depth * 17;
     const group = surface(tray, 'stack', 0, 0, 'translate3d(' + cx * 20 + 'px,' + (-cy * 20) + 'px,-24px) rotateZ(' + (-rot) + 'deg)');
@@ -42,6 +42,161 @@ for (const [cx, cy, w, h, rot, depth] of stacks) {
         surface(group, 'edges upright', height, b, 'translateZ(' + height / 2 + 'px) rotateY(' + 90 * sign + 'deg) translateZ(' + a / 2 + 'px)');
     }
 }
+// The canvas is the 286 mm opening. Project the GLB from the CSS eye through that plane.
+const aperture = document.createElement('canvas');
+aperture.className = 'aperture';
+aperture.setAttribute('role', 'img');
+aperture.setAttribute('aria-label', bed.getAttribute('aria-label'));
+aperture.hidden = true;
+tray.append(aperture);
+let renderContents;
+async function loadPacked() {
+    const gl = aperture.getContext('webgl2', { alpha: false, antialias: true });
+    if (!gl)
+        return;
+    const [file, heightMap] = await Promise.all(['packed-76.glb', 'height-76.png'].map(async (name) => {
+        const res = await fetch(name);
+        if (!res.ok)
+            throw Error(name);
+        return res.arrayBuffer();
+    }));
+    // This exporter emits one interleaved mesh, one texture and material groups.
+    const jsonBytes = new DataView(file).getUint32(12, true);
+    const model = JSON.parse(new TextDecoder().decode(new Uint8Array(file, 20, jsonBytes)));
+    const bytes = (id) => {
+        const view = model.bufferViews[id];
+        return new Uint8Array(file, 28 + jsonBytes + view.byteOffset, view.byteLength);
+    };
+    const maps = await Promise.all([createImageBitmap(new Blob([bytes(model.images[0].bufferView)], { type: 'image/jpeg' })), createImageBitmap(new Blob([heightMap], { type: 'image/png' }))]);
+    const program = gl.createProgram();
+    function add(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+            throw Error(gl.getShaderInfoLog(shader));
+        gl.attachShader(program, shader);
+    }
+    add(gl.VERTEX_SHADER, `#version 300 es
+ layout(location=0) in vec3 xyz;
+ layout(location=1) in vec3 norm;
+ layout(location=2) in vec2 uv;
+ uniform vec3 eye;
+ out vec3 p,N;
+ out vec2 st;
+ void main(){
+  p=vec3(xyz.x,-xyz.z,xyz.y)*100.;
+  N=vec3(norm.x,-norm.z,norm.y);
+  st=uv;
+  float d=6.8-p.z;
+  gl_Position=vec4((p.xy*(eye.z-6.8)+eye.xy*d)/14.3, d*.97,eye.z-p.z);
+ }`);
+    add(gl.FRAGMENT_SHADER, `#version 300 es
+ precision highp float;
+ in vec3 p,N;
+ in vec2 st;
+ uniform vec3 eye;
+ uniform sampler2D artwork,heights;
+ uniform int kind;
+ uniform vec4 paint;
+ out vec4 pixel;
+ void main(){
+  vec3 n=normalize(N);
+  vec3 view=normalize(eye-p);
+  if(dot(n,view)<0.)n=-n;
+  float edge=14.3-max(abs(p.x),abs(p.y));
+  vec3 light=normalize(vec3(-.44,-.48,1.));
+  float diffuse=max(0.,dot(light,n));
+  if(kind>=5){
+   vec3 r=reflect(-view,n);
+   float fresnel=pow(1.-max(0.,dot(n,view)),3.);
+   float spec=pow(max(0.,dot(r,light)),38.)*.72+pow(max(0.,dot(r,normalize(vec3(.65,.3,1.)))),74.)*.62;
+   float stripe=smoothstep(.965,1.,1.-abs(r.x+.35*r.y-.36))*.36;
+   float glint=min(1.,spec+stripe+fresnel*.68);
+   pixel=vec4(mix(vec3(.59,.68,.74),vec3(1.),glint),min(.89,paint.a*.63+glint*(kind==7?.21:.72)));
+   return;
+  }
+  vec3 color=kind==2?texture(artwork,st).rgb:sqrt(paint.rgb);
+  if(kind==3)color*=.955+.045*sin(p.z*167.)*max(0.,1.-fwidth(p.z)*25.);
+  float occlusion=0.;
+  for(int j=0;j<8;j++){
+   float a=float(j)*2.4;
+   vec2 offset=vec2(cos(a),sin(a))*(.055+.069*float(j))+light.xy*.22;
+   float z=texture(heights,.5+(p.xy+offset)/28.6).r*7.96875;
+   occlusion+=smoothstep(.052,.32,z-p.z);
+  }
+  float shade=(.76+.30*diffuse)*(1.-occlusion*.057);
+  shade*=.79+.21*smoothstep(0.,1.5,edge);
+  if(kind==0)shade*=.68+.64*smoothstep(0.,7.,p.z);
+  pixel=vec4(color*shade,1.);
+ }`);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+        throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    const location = (s) => gl.getUniformLocation(program, s);
+    maps.forEach((img, i) => {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.uniform1i(location(i ? 'heights' : 'artwork'), i);
+        img.close();
+    });
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, bytes(0), gl.STATIC_DRAW);
+    for (const [i, offset] of [0, 12, 24].entries()) {
+        gl.enableVertexAttribArray(i);
+        gl.vertexAttribPointer(i, i === 2 ? 2 : 3, gl.FLOAT, false, 32, offset);
+    }
+    const parts = model.meshes[0].primitives.map(part => {
+        const ac = model.accessors[part.indices], buf = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bytes(ac.bufferView), gl.STATIC_DRAW);
+        return { buf, count: ac.count, color: model.materials[part.material].pbrMetallicRoughness.baseColorFactor };
+    });
+    gl.enable(gl.DEPTH_TEST);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(.4, .32, .24, 1);
+    const eye = location('eye'), kind = location('kind'), paint = location('paint');
+    let last = '';
+    renderContents = (scale) => {
+        const dist = parseFloat(camera.style.perspective) / scale / 20;
+        const view = angle.inverse().transformPoint(new DOMPoint(0, 0, dist, 0));
+        if (view.z <= 3.4 || slide === 0 && lift === 0)
+            return;
+        const resolution = busy ? 768 : Math.min(1800, Math.max(800, Math.ceil(750 * scale * devicePixelRatio)));
+        const key = [view.x, view.y, view.z, resolution].join();
+        if (key === last)
+            return;
+        last = key;
+        if (aperture.width !== resolution)
+            aperture.width = aperture.height = resolution;
+        gl.viewport(0, 0, resolution, resolution);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.uniform3f(eye, view.x, -view.y, view.z + 3.4);
+        for (const [i, part] of parts.entries()) {
+            if (i === 5) {
+                gl.enable(gl.BLEND);
+                gl.depthMask(false);
+            }
+            gl.uniform1i(kind, i);
+            gl.uniform4fv(paint, part.color);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, part.buf);
+            gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_SHORT, 0);
+        }
+        aperture.hidden = false;
+        tray.classList.add('solid');
+    };
+    aperture.addEventListener('webglcontextlost', e => { e.preventDefault(); renderContents = undefined; aperture.hidden = true; tray.classList.remove('solid'); }, { once: true });
+    aperture.addEventListener('webglcontextrestored', () => loadPacked().catch(console.warn), { once: true });
+    draw();
+}
+const packedReady = loadPacked().catch(console.warn);
 let opened = false, busy = false, lift = 0, slide = 0;
 const insidePose = new DOMMatrix().rotateAxisAngle(1, 0, 0, -23).rotateAxisAngle(0, 1, 0, -28);
 const ease = (n) => { const t = clamp(n, 0, 1); return t * t * (3 - 2 * t); };
@@ -118,6 +273,8 @@ function paint() {
     box.style.transform = "none";
     const transform = 'translate(' + x + 'px,' + y + 'px) scale3d(' + [scale, scale, scale] + ') ' + angle.toString();
     camera.style.perspectiveOrigin = 'calc(50% + ' + x + 'px) calc(' + box.offsetTop + 'px + ' + y + 'px)';
+    if (!tray.hidden)
+        renderContents?.(scale);
     tray.style.transform = transform;
     tray.style.setProperty('--shade', String(.68 * (1 - ease(slide * 2))));
     const lidOffset = ' translate3d(var(--travel,0px),0,' + (lift * 188) + 'px) rotateZ(' + (-slide * 9) + 'deg)';
@@ -249,8 +406,8 @@ select(location.hash === '#rear' ? 'rear' : 'home');
 document.documentElement.classList.add('ready');
 if (location.hash === '#open') {
     const art = new Image();
-    art.src = 'inside-75.webp';
+    art.src = 'inside-76.webp';
     const autoOpen = () => { if (!opened && !busy && mode === 'home' && zoom === 1 && points.size === 0)
         unpack(); };
-    Promise.allSettled([art.decode(), stage.querySelector('img').decode()]).then(autoOpen);
+    Promise.allSettled([packedReady, art.decode(), stage.querySelector('img').decode()]).then(autoOpen);
 }
