@@ -92,5 +92,5 @@ for(const img of Array.from(stage.querySelectorAll('img')) as HTMLImageElement[]
 }
 window.addEventListener('pageshow', resize)
 if('ResizeObserver' in window)new ResizeObserver(resize).observe(stage)
-resize();hint();select('home')
+resize();hint();select(location.hash==='#rear'?'rear':'home')
 document.documentElement.classList.add('ready')

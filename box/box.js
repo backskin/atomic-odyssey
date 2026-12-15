@@ -127,5 +127,5 @@ if ('ResizeObserver' in window)
     new ResizeObserver(resize).observe(stage);
 resize();
 hint();
-select('home');
+select(location.hash === '#rear' ? 'rear' : 'home');
 document.documentElement.classList.add('ready');
