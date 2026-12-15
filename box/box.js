@@ -4,16 +4,129 @@ const stage = $('#stage'), box = $('#box'), camera = $('#camera'), faces = all('
 const points = new Map(), views = { home: [-32, -17], front: [0, 0], rear: [180, 0], west: [90, 0], east: [-90, 0], top: [180, -90], bottom: [0, 90] };
 let angle = new DOMMatrix(), zoom = 1, x = 0, y = 0, size = 1, mode = 'home', gesture, frame = 0;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const toggle = document.querySelector('#unpack');
+const tray = document.createElement('div');
+tray.className = 'tray';
+tray.id = 'inside';
+tray.hidden = true;
+box.append(tray);
+function surface(parent, cls, w, h, t) {
+    const el = document.createElement('div');
+    el.className = cls;
+    Object.assign(el.style, { width: w + 'px', height: h + 'px', left: -w / 2 + 'px', top: -h / 2 + 'px', transform: t });
+    parent.append(el);
+    return el;
+}
+// The printed bottom is seen from the reverse side of the spread.
+for (const [i, r] of ['rotateY(-90deg)', 'rotateY(90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'].entries()) {
+    const side = i < 2, w = side ? 136 : 581, h = side ? 581 : 136;
+    const wall = surface(tray, 'board outside', w, h, r + ' translateZ(290px)');
+    wall.style.backgroundImage = 'url(tray-' + i + '.webp)';
+    surface(tray, 'board lining', w, h, r + ' translateZ(286px) rotateY(180deg)');
+}
+surface(tray, 'lip', 581, 581, 'translateZ(68px)');
+const bed = surface(tray, 'contents', 573, 573, 'translateZ(-24px)');
+bed.setAttribute('role', 'img');
+bed.setAttribute('aria-label', 'Внутри коробки колоды в плёнке, гексы, пакеты с жетонами и картонные стенды');
+// Positions in centimetres in the packed Blender scene, including in-plane rotation.
+const stacks = [[-10.1, 8.63, 5.7, 8.9, -5, 2.47], [-3.4, 9.01, 5.7, 8.9, 2, 2.82], [3.3, 8.4, 5.7, 8.9, -3, 2.91], [10.0, 8.89, 5.7, 8.9, 6, 3.08], [-11.65, 0.31, 4.1, 6.3, 4, 2.79], [-7.01, 0.57, 4.1, 6.3, -3, 2.83], [-2.37, 0.11, 4.1, 6.3, 2, 2.8]];
+for (const [cx, cy, w, h, rot, depth] of stacks) {
+    const a = w * 20 - 1, b = h * 20 - 1, height = depth * 17;
+    const group = surface(tray, 'stack', 0, 0, 'translate3d(' + cx * 20 + 'px,' + (-cy * 20) + 'px,-24px) rotateZ(' + (-rot) + 'deg)');
+    const top = surface(group, 'decktop', a, b, 'translateZ(' + height + 'px)');
+    const texture = surface(top, 'printed', 570, 570, 'rotateZ(' + rot + 'deg) translate(' + (-20 * cx) + 'px,' + (20 * cy) + 'px)');
+    texture.style.left = (a - 570) / 2 + 'px';
+    texture.style.top = (b - 570) / 2 + 'px';
+    for (const sign of [-1, 1]) {
+        surface(group, 'edges', a, height, 'translateZ(' + height / 2 + 'px) rotateX(' + 90 * sign + 'deg) translateZ(' + b / 2 + 'px)');
+        surface(group, 'edges upright', height, b, 'translateZ(' + height / 2 + 'px) rotateY(' + 90 * sign + 'deg) translateZ(' + a / 2 + 'px)');
+    }
+}
+let opened = false, busy = false, lift = 0, slide = 0;
+const insidePose = new DOMMatrix().rotateAxisAngle(1, 0, 0, -23).rotateAxisAngle(0, 1, 0, -28);
+const ease = (n) => { const t = clamp(n, 0, 1); return t * t * (3 - 2 * t); };
+function rotationTween(target) {
+    const start = angle, delta = target.multiply(start.inverse());
+    const theta = Math.acos(clamp((delta.m11 + delta.m22 + delta.m33 - 1) / 2, -1, 1));
+    let ax = delta.m23 - delta.m32, ay = delta.m31 - delta.m13, az = delta.m12 - delta.m21;
+    if (theta > Math.PI - 0.0001) {
+        const cols = [[delta.m11 + 1, delta.m12, delta.m13], [delta.m21, delta.m22 + 1, delta.m23], [delta.m31, delta.m32, delta.m33 + 1]];
+        [ax, ay, az] = cols.sort((a, b) => Math.hypot(...b) - Math.hypot(...a))[0];
+    }
+    return (t) => t >= 1 || theta < 0.00001 ? target : new DOMMatrix().rotateAxisAngle(ax, ay, az, theta * t * 180 / Math.PI).multiply(start);
+}
+let returnTo = { angle: new DOMMatrix(), x: 0, y: 0, zoom: 1, view: 'home' };
+function unpack() {
+    if (busy)
+        return;
+    busy = true;
+    const opening = !opened;
+    if (opening)
+        returnTo = { angle, x, y, zoom, view: mode };
+    const from = { x, y, zoom }, align = rotationTween(insidePose);
+    const start = performance.now(), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const distance = () => Math.max(860, stage.clientWidth / size * .67 + 320);
+    const endZoom = () => stage.clientWidth > 650 ? 1.05 : 1.04;
+    let restore;
+    tray.hidden = false;
+    toggle.disabled = true;
+    points.clear();
+    stage.classList.remove('held');
+    mark('');
+    function step(now) {
+        const t = reduced ? 1 : clamp((now - start) / 1950, 0, 1);
+        const intro = ease(t / (opening ? .25 : .20));
+        angle = align(intro);
+        x = from.x * (1 - intro);
+        y = from.y * (1 - intro);
+        zoom = from.zoom * (1 - intro) + intro * (opening ? .86 : endZoom());
+        const progress = opening ? clamp((t - .25) / .75, 0, 1) : 1 - clamp((t - .20) / .59, 0, 1);
+        lift = ease(progress / .38);
+        slide = ease((progress - .32) / .68);
+        if (intro === 1 || !opening && t >= .20)
+            zoom = .86 + (endZoom() - .86) * ease((progress - .6) / .4);
+        if (!opening && t >= .79) {
+            if (!restore)
+                restore = rotationTween(returnTo.angle);
+            const f = ease((t - .79) / .21);
+            angle = restore(f);
+            zoom = .86 + (returnTo.zoom - .86) * f;
+            x = returnTo.x * f;
+            y = returnTo.y * f;
+        }
+        box.style.setProperty('--travel', (-slide * distance()) + 'px');
+        if (t === 1) {
+            opened = opening;
+            busy = false;
+            toggle.disabled = false;
+            tray.hidden = !opened;
+            toggle.setAttribute('aria-expanded', String(opened));
+            toggle.querySelector('span').textContent = opened ? 'Закрыть коробку' : 'Открыть коробку';
+            $('[data-view="front"]').textContent = opened ? 'Внутри' : 'Крышка';
+            mark(opened ? '' : returnTo.view);
+        }
+        draw();
+        if (t < 1)
+            requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+}
+toggle.onclick = unpack;
 function paint() {
     frame = 0;
     const scale = size * zoom;
     box.style.transform = "none";
     const transform = 'translate(' + x + 'px,' + y + 'px) scale3d(' + [scale, scale, scale] + ') ' + angle.toString();
     camera.style.perspectiveOrigin = 'calc(50% + ' + x + 'px) calc(' + box.offsetTop + 'px + ' + y + 'px)';
+    tray.style.transform = transform;
+    tray.style.setProperty('--shade', String(.68 * (1 - ease(slide * 2))));
+    const lidOffset = ' translate3d(var(--travel,0px),0,' + (lift * 188) + 'px) rotateZ(' + (-slide * 9) + 'deg)';
     for (const [face, n, local] of faces) {
+        const rear = n.z === -1;
         const p = angle.transformPoint(n);
-        face.style.transform = transform + " " + local;
-        face.style.visibility = p.z > (n.z ? 70 : 295) * scale / parseFloat(camera.style.perspective) ? 'visible' : 'hidden';
+        face.style.transform = transform + (rear ? (tray.hidden ? ' ' : ' scale3d(.983,.983,.97143) ') : lidOffset + ' ') + local;
+        face.style.visibility = (!rear && slide === 1) ? 'hidden' : (tray.hidden && p.z <= (n.z ? 70 : 295) * scale / parseFloat(camera.style.perspective)) ? 'hidden' : 'visible';
+        face.style.backfaceVisibility = 'hidden';
         face.style.setProperty('--shadow', String(clamp(.23 - .24 * p.z + .07 * p.x + .08 * p.y, .005, .34)));
     }
     $('#level').value = Math.round(zoom * 100) + '%';
@@ -25,6 +138,8 @@ function mark(view) {
     all('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === mode)));
 }
 function select(view) {
+    if (busy)
+        return;
     const [yaw, pitch] = views[view];
     angle = new DOMMatrix().rotateAxisAngle(1, 0, 0, pitch).rotateAxisAngle(0, 1, 0, yaw);
     mark(view);
@@ -40,6 +155,8 @@ function resize() {
     draw();
 }
 function rotate(dx, dy) {
+    if (busy)
+        return;
     const len = Math.hypot(dx, dy);
     if (!len)
         return;
@@ -48,7 +165,8 @@ function rotate(dx, dy) {
     draw();
 }
 function pan(dx, dy) { x += dx; y += dy; draw(); }
-function scaleBy(k) { zoom = clamp(zoom * k, .45, 4); draw(); }
+function scaleBy(k) { if (busy)
+    return; zoom = clamp(zoom * k, .45, 4); draw(); }
 function state() {
     const [a, b] = [...points.values()];
     if (!a)
@@ -57,7 +175,7 @@ function state() {
 }
 const pos = e => ({ x: e.clientX, y: e.clientY, pan: e.button === 1 || e.shiftKey });
 stage.onpointerdown = e => {
-    if (e.button > 1)
+    if (busy || e.button > 1)
         return;
     e.preventDefault();
     stage.setPointerCapture(e.pointerId);
@@ -129,3 +247,10 @@ resize();
 hint();
 select(location.hash === '#rear' ? 'rear' : 'home');
 document.documentElement.classList.add('ready');
+if (location.hash === '#open') {
+    const art = new Image();
+    art.src = 'inside-75.webp';
+    const autoOpen = () => { if (!opened && !busy && mode === 'home' && zoom === 1 && points.size === 0)
+        unpack(); };
+    Promise.allSettled([art.decode(), stage.querySelector('img').decode()]).then(autoOpen);
+}
