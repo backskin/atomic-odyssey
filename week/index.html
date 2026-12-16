@@ -72,7 +72,7 @@ main{display:block}figure{position:static}article{margin-top:25px}nav{margin:17p
   <div id="scroll"><img id="full" alt=""></div>
 </dialog>
 <div id="notice" role="status"></div>
-<script src="posts.js"></script>
+<script src="posts.js?v=20261217b"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
@@ -89,14 +89,14 @@ function enlarge(){
 }
 function show(index){
   current=(index+7)%7;
-  const n=pad(current+1),p=window.posts[current],file=n+(current===0&&alt?'b':''),path=file+'.png';
+  const n=pad(current+1),p=window.posts[current],file=n+(current===0&&alt?'b':''),path=file+'.png?v=20261217b';
   $('#variants').hidden=current!==0;
   $('#v1').setAttribute('aria-pressed',String(!alt));
   $('#v2').setAttribute('aria-pressed',String(alt));
   say(''); $('#day').textContent='День '+n+' / 07';
   $('#title').textContent=current===0&&alt?$('#v2').textContent:p.title;$('#text').textContent=p.text;
   $('#count').textContent=Array.from(p.text).length+' зн.';
-  $('#save').href=path;$('#save').download='Atomic-Odyssey-'+path;
+  $('#save').href=path;$('#save').download='Atomic-Odyssey-'+file+'.png';
   $('#image').disabled=$('#zoom').disabled=true;
   poster.onload=()=>{ $('#image').disabled=$('#zoom').disabled=false;poster.style.aspectRatio=poster.naturalWidth+'/'+poster.naturalHeight;if(dialog.open)enlarge() };
   poster.onerror=()=>{if(dialog.open)dialog.close();say('Не удалось загрузить '+path)};
