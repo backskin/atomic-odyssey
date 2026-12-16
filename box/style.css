@@ -104,3 +104,11 @@ html:not(.ready) .face:not(:first-child){visibility:hidden}
 #flipLid{position:absolute;z-index:4;bottom:124px;left:var(--gap);height:40px;padding:0 14px;color:var(--gold);background:var(--bg);border:1px solid var(--gold);border-radius:9px}
 #flipLid[hidden]{display:none}
 @media(max-height:560px){#flipLid{top:104px;bottom:auto}}
+
+.tray[hidden]{display:block}
+.tray[hidden]>:not(.outside){display:none}
+.underside{position:absolute;backface-visibility:hidden;background:#211f1e;backface-visibility:hidden;border-radius:1.6px}
+.face,.face:after,.face picture,.face img,.outside{border-radius:1.45px}
+.face picture:after,.outside:after,.paperFold:before,.paperRim:before{content:'';position:absolute;inset:0;border-radius:inherit;background:url(linen105.png) repeat;background-size:48px 48px;opacity:.035;pointer-events:none}
+.face:after{box-shadow:inset 0 0 2px #100e0d70}
+.tray[hidden] .outside{box-shadow:inset 0 0 4px #000b}

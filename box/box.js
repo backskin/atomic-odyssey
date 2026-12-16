@@ -25,6 +25,7 @@ for (const [i, r] of ['rotateY(-90deg)', 'rotateY(90deg)', 'rotateX(90deg)', 'ro
     surface(tray, 'board lining', w, h, r + ' translateZ(286px) rotateY(180deg)');
 }
 
+const underside=surface(box,'underside',589,589,'rotateY(180deg) translateZ(64px)');
 const flipLid=document.createElement('button')
 flipLid.id='flipLid'
 flipLid.hidden=true
@@ -46,7 +47,7 @@ function lidView(on){
   liner.style.backgroundImage='url('+src+'.png)'
  })
  tray.querySelectorAll('.outside').forEach((el,i)=>{
-  el.style.backgroundImage=on?'url(panels/'+['east','west','storm','south'][i]+'.png)':'url(v97/tray-'+i+'.webp)'
+  el.style.backgroundImage=on?'url(panels/'+['east','west105','storm','south'][i]+'.png)':'url(v97/tray-'+i+'.webp)'
   el.style.rotate=''
   if(!el.dataset.start)el.dataset.start=el.style.transform
   el.style.transform=el.dataset.start+(on&&i>=2?' rotateZ(180deg)':'')
@@ -309,11 +310,12 @@ function paint() {
         renderContents?.(scale);
     tray.style.transform = transform+(tray.classList.contains('turned')?' scale3d(1.016,1.016,1.029)':'');
     tray.style.setProperty('--shade', String(.68 * (1 - ease(slide * 2))));
-    const lidOffset = ' translate3d(var(--travel,0px),0,' + (lift * 188) + 'px) rotateZ(' + (-slide * 9) + 'deg)';
+    const lidOffset = ' translate3d(var(--travel,0px),0,' + (6 + lift * 182) + 'px) rotateZ(' + (-slide * 9) + 'deg)';
+    underside.style.transform=transform+' rotateY(180deg) translateZ(64px)';underside.hidden=!tray.hidden;
     for (const [face, n, local] of faces) {
         const rear = n.z === -1;
         const p = angle.transformPoint(n);
-        face.style.transform = transform + (rear ? (tray.hidden ? ' ' : ' scale3d(.983,.983,.97143) ') : lidOffset + ' ') + local;
+        face.style.transform = transform + (rear ? (' scale3d(.983,.983,.97143) ') : lidOffset + ' ') + local;
         face.style.visibility = (!rear && slide === 1) ? 'hidden' : (tray.hidden && p.z <= (n.z ? 70 : 295) * scale / parseFloat(camera.style.perspective)) ? 'hidden' : 'visible';
         if(rear&&tray.classList.contains('turned'))face.style.transform=transform+' '+local;face.style.backfaceVisibility = 'hidden';
         face.style.setProperty('--shadow', String(clamp(.23 - .24 * p.z + .07 * p.x + .08 * p.y, .005, .34)));
