@@ -81,7 +81,7 @@ main.portrait #zoom img{aspect-ratio:4/5}
   <div id="scroll"><img id="full" alt=""></div>
 </dialog>
 <div id="notice" role="status"></div>
-<script src="posts.js?v=box104"></script>
+<script src="posts.js?v=box105"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
@@ -103,7 +103,7 @@ function show(index){
   poster.style.aspectRatio=current===0?'1':second?'4/5':'5/3';
   $('#first').toggleAttribute('aria-current',!second);
   $('#second').toggleAttribute('aria-current',second);
-  const n=pad(current+1),p=window.posts[current],file=current===0?['box','box2','box4'][angle]:second?n:pad(current)+(current===1&&alt?'b':''),path=file+'.png?v=box104';
+  const n=pad(current+1),p=window.posts[current],file=current===0?['box','box2','box4'][angle]:second?n:pad(current)+(current===1&&alt?'b':''),path=file+'.png?v=box105';
   $('#variants').hidden=current!==1;
   $('#angles').hidden=current!==0;
   document.querySelectorAll('#angles button').forEach((b,i)=>b.toggleAttribute('aria-current',angle===i));
