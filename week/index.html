@@ -48,8 +48,8 @@ dialog .line{padding:10px 16px;margin:0}
 @media(max-width:880px){
 main{display:block}figure{position:static}article{margin-top:25px}nav{margin:17px 0;gap:4px}nav span,header small,footer small{display:none}nav button{font-size:.98rem}button,a{font-size:.88rem;padding:12px 10px}h1{margin:7px 0 16px}header{display:block}.tag{font-size:.75rem}
 }
-.weeks,#angles:not([hidden]),#air:not([hidden]){display:flex;gap:8px;margin:16px 0 12px;flex-wrap:wrap}
-#angles button,#air button{flex:auto;padding:10px}
+.weeks,#angles:not([hidden]),#air:not([hidden]),#cards:not([hidden]){display:flex;gap:8px;margin:16px 0 12px;flex-wrap:wrap}
+#angles button,#air button,#cards button{flex:auto;padding:10px}
 .weeks button{flex:1}
 nav{margin-top:0}
 main.portrait{grid-template-columns:minmax(300px,min(42%,60vh)) minmax(355px,1fr);max-width:1300px;margin:auto}
@@ -62,6 +62,7 @@ main.portrait #zoom img{aspect-ratio:4/5}
 <main hidden>
 <figure>
   <div id="angles" hidden><button>Крышка</button><button>Диван</button><button>На полке</button><a href="../box/show.html?v=109" target="_blank" rel="noopener">Покрутить в 3D ↗</a></div>
+  <div id="cards" hidden><button>Фар-Харбор</button><button>Арройо</button><button>Мохаве</button><button>Финалы · спойлеры</button></div>
   <div id="air" hidden><button>Обложка</button><button>Карла</button><button>Рейнджеры</button><button>Затишье</button></div>
   <div id="variants" role="group" aria-label="Заголовок на картинке" hidden>
     <button id="v1">И это всё?!</button>
@@ -83,11 +84,11 @@ main.portrait #zoom img{aspect-ratio:4/5}
   <div id="scroll"><img id="full" alt=""></div>
 </dialog>
 <div id="notice" role="status"></div>
-<script src="posts.js?v=air02box108"></script>
+<script src="posts.js?v=postcards14v1"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
-let slide=0,current=0, timer, alt=false, angle=0;
+let card=0,slide=0,current=0, timer, alt=false, angle=0;
 const dialog=$('dialog'),full=$('#full'),poster=$('#poster');
 function say(msg){
   clearTimeout(timer);$('#notice').textContent=msg;
@@ -100,14 +101,17 @@ function enlarge(){
 }
 function show(index){
   current=(index+14)%14;
-  const second=current>=7, radio=current===1;
-  $('#air').hidden=$('#telegram').hidden=!radio;
+  const second=current>=7, radio=current===1, story=current===13;
+  $('#air').hidden=!radio;
+  $('#telegram').hidden=!radio&&!story;
+  $('#cards').hidden=!story;
+  document.querySelectorAll('#cards button').forEach((b,i)=>b.toggleAttribute('aria-current',card===i));
   document.querySelectorAll('#air button').forEach((b,i)=>b.toggleAttribute('aria-current',slide===i));
   $('main').classList.toggle('portrait',radio||second||current===0);
   poster.style.aspectRatio=current===0?'1':radio||second?'4/5':'5/3';
   $('#first').toggleAttribute('aria-current',!second);
   $('#second').toggleAttribute('aria-current',second);
-  const n=pad(current+1),p=window.posts[current],file=radio?'radio'+(slide+1):current===0?['box','box2','box4'][angle]:second?n:pad(current-1)+(current===2&&alt?'b':''),path=file+'.png?v=air02box108';
+  const n=pad(current+1),p=window.posts[current],file=story&&card?'14-'+(card+1):radio?'radio'+(slide+1):current===0?['box','box2','box4'][angle]:second?n:pad(current-1)+(current===2&&alt?'b':''),path=file+'.png?v=postcards14v1';
   $('#variants').hidden=current!==2;
   $('#angles').hidden=current!==0;
   document.querySelectorAll('#angles button').forEach((b,i)=>b.toggleAttribute('aria-current',angle===i));
@@ -116,21 +120,22 @@ function show(index){
   say(''); $('#day').textContent='День '+n+' / 14';
   $('#title').textContent=current===2&&alt?$('#v2').textContent:p.title;$('#text').textContent=p.text;
   $('#count').textContent=Array.from(p.text).length+' зн.';
-  $('#save').href=path;$('#save').download='Atomic-Odyssey-'+n+(radio?'-'+(slide+1):current===0?'-'+(angle+1):current===2&&alt?'b':'')+'.png';
+  $('#save').href=path;$('#save').download='Atomic-Odyssey-'+n+(story?'-'+(card+1):radio?'-'+(slide+1):current===0?'-'+(angle+1):current===2&&alt?'b':'')+'.png';
   $('#image').disabled=$('#zoom').disabled=true;
   poster.onload=()=>{ $('#image').disabled=$('#zoom').disabled=false;poster.style.aspectRatio=poster.naturalWidth+'/'+poster.naturalHeight;if(dialog.open)enlarge() };
   poster.onerror=()=>{if(dialog.open)dialog.close();say('Не удалось загрузить '+path)};
   poster.alt=$('#title').textContent;poster.src=path;
   document.querySelectorAll('nav button').forEach((b,i)=>{b.hidden=(i>=7)!==second;if(i===current)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
-  const key=radio&&slide?'02-'+(slide+1):current===2&&alt?'03b':current===0&&angle?'01-'+(angle+1):n;
-  history.replaceState(null,'','?day='+key+'#'+key);
+  const key=story&&card?'14-'+(card+1):radio&&slide?'02-'+(slide+1):current===2&&alt?'03b':current===0&&angle?'01-'+(angle+1):n;
+  if(key!=='14'||location.search||location.hash)history.replaceState(null,'','?day='+key+'#'+key);
 }
 document.querySelectorAll('#angles button').forEach((b,i)=>b.onclick=()=>{angle=i;show(0)});
 $('#v1').onclick=()=>{alt=false;show(2)};
 $('#v2').onclick=()=>{alt=true;show(2)};
 document.querySelectorAll('#air button').forEach((b,i)=>b.onclick=()=>{slide=i;show(1)});
+document.querySelectorAll('#cards button').forEach((b,i)=>b.onclick=()=>{card=i;show(13)});
 for(const id of ['lead','rest'])$('#'+id).onclick=async()=>{
-  const text=window.posts[current].text,split=text.indexOf('\n\nДрузья,');
+  const text=window.posts[current].text,split=text.indexOf(current===13?'\n\nПосмотрите на первый':'\n\nДрузья,');
   const part=id==='lead'?text.slice(0,split):text.slice(split+2);
   try{await navigator.clipboard.writeText(part);say('Скопировано для Telegram')}
   catch{prompt('Скопируйте текст',part)}
@@ -172,7 +177,7 @@ if(window.posts?.length===14){
     b.title=p.title;b.setAttribute('aria-label','День '+(i+1)+'. '+p.title);b.onclick=()=>jump(i);$('nav').append(b)
   });
   $('main').hidden=false;
-  const hash=()=>{const key=location.hash.slice(1)||new URLSearchParams(location.search).get('day')||'01';alt=/^03b$/.test(key);angle=/^01-[23]$/.test(key)?Number(key.slice(-1))-1:0;slide=/^02-[234]$/.test(key)?Number(key.slice(-1))-1:0;show(slide?1:alt?2:/^(0?[1-9]|1[0-4])$/.test(key)?Number(key)-1:0)};
+  const hash=()=>{const key=location.hash.slice(1)||new URLSearchParams(location.search).get('day')||'14';alt=/^03b$/.test(key);angle=/^01-[23]$/.test(key)?Number(key.slice(-1))-1:0;slide=/^02-[234]$/.test(key)?Number(key.slice(-1))-1:0;card=/^14-[234]$/.test(key)?Number(key.slice(-1))-1:0;show(card?13:slide?1:alt?2:/^(0?[1-9]|1[0-4])$/.test(key)?Number(key)-1:0)};
   hash();window.onhashchange=hash;
   document.addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||full.classList.contains('big')&&dialog.open)return;
