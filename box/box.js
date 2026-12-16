@@ -21,7 +21,7 @@ function surface(parent, cls, w, h, t) {
 for (const [i, r] of ['rotateY(-90deg)', 'rotateY(90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'].entries()) {
     const side = i < 2, w = side ? 136 : 581, h = side ? 581 : 136;
     const wall = surface(tray, 'board outside', w, h, r + ' translateZ(290px)');
-    wall.style.backgroundImage = 'url(tray-' + i + '.webp)';
+    wall.style.backgroundImage = 'url(v86/tray-' + i + '.webp)';
     surface(tray, 'board lining', w, h, r + ' translateZ(286px) rotateY(180deg)');
 }
 surface(tray, 'lip', 581, 581, 'translateZ(68px)');
