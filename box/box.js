@@ -47,7 +47,7 @@ function lidView(on){
   liner.style.backgroundImage='url('+src+'.png)'
  })
  tray.querySelectorAll('.outside').forEach((el,i)=>{
-  el.style.backgroundImage=on?'url(panels/'+['east','west105','storm','south'][i]+'.png)':'url(v97/tray-'+i+'.webp)'
+  el.style.backgroundImage=on?'url(panels/'+['east106','west106','storm108','south107'][i]+'.png)':'url(v97/tray-'+i+'.webp)'
   el.style.rotate=''
   if(!el.dataset.start)el.dataset.start=el.style.transform
   el.style.transform=el.dataset.start+(on&&i>=2?' rotateZ(180deg)':'')
@@ -310,7 +310,7 @@ function paint() {
         renderContents?.(scale);
     tray.style.transform = transform+(tray.classList.contains('turned')?' scale3d(1.016,1.016,1.029)':'');
     tray.style.setProperty('--shade', String(.68 * (1 - ease(slide * 2))));
-    const lidOffset = ' translate3d(var(--travel,0px),0,' + (6 + lift * 182) + 'px) rotateZ(' + (-slide * 9) + 'deg)';
+    const lidOffset = ' translate3d(var(--travel,0px),0,' + (10 + lift * 178) + 'px) rotateZ(' + (-slide * 9) + 'deg)';
     underside.style.transform=transform+' rotateY(180deg) translateZ(64px)';underside.hidden=!tray.hidden;
     for (const [face, n, local] of faces) {
         const rear = n.z === -1;
@@ -320,6 +320,7 @@ function paint() {
         if(rear&&tray.classList.contains('turned'))face.style.transform=transform+' '+local;face.style.backfaceVisibility = 'hidden';
         face.style.setProperty('--shadow', String(clamp(.23 - .24 * p.z + .07 * p.x + .08 * p.y, .005, .34)));
     }
+    renderShell?.(scale);
     $('#level').value = Math.round(zoom * 100) + '%';
 }
 function draw() { if (!frame)
@@ -445,4 +446,112 @@ if (location.hash === '#open') {
         unpack(); };
     Promise.allSettled([packedReady, art.decode(), stage.querySelector('img').decode()]).then(autoOpen);
 }
+
+
+// Closed model, two scene units per mm. Use the same mesh for detail exports.
+let renderShell
+async function setupShell(){
+ const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',{antialias:true,alpha:true})
+ if(!gl)return
+ const prog=gl.createProgram()
+ function shader(type,source){
+  const s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\nprecision highp float;\n'+source);gl.compileShader(s)
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
+  gl.attachShader(prog,s)
+ }
+ shader(gl.VERTEX_SHADER,`
+ layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv;
+ uniform mat4 rot; uniform vec2 extent,center;uniform float scale,dist;
+ out vec2 st;out vec3 normal;out vec3 pos;
+ void main(){
+ vec3 q=mat3(rot)*p; float w=1.-q.z/dist;
+ gl_Position=vec4((center*w+q.xy*scale)*vec2(2.,-2.)/extent,-q.z/950.,w);
+ normal=mat3(rot)*n;st=uv;pos=p;
+ }`)
+ shader(gl.FRAGMENT_SHADER,`
+ in vec2 st;in vec3 normal,pos;uniform sampler2D art,cloth;uniform vec2 dims;
+ uniform int part;out vec4 color;
+ void main(){
+ vec3 N=normalize(normal);
+ vec3 c=texture(art,st).rgb;
+ if(part==1)c=vec3(.132,.12,.11);
+ if(part==2)c*=.46+.47*smoothstep(0.,8.,-60.-pos.z);
+ float light=clamp(.78+.20*N.z-.105*N.x-.16*N.y,.53,1.08);
+ vec2 thread=st*dims/58.;
+ float weave=texture(cloth,thread).r-.5;
+ float sheen=pow(max(0.,dot(N,normalize(vec3(-.25,-.46,1.)))),16.);
+ color=vec4(c*light+weave*(.105+.065*sheen)+.031*sheen,1.);
+ }`)
+ gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog))
+ gl.useProgram(prog);gl.enable(gl.DEPTH_TEST)
+ const U=k=>gl.getUniformLocation(prog,k)
+ const images=faces.map(([f])=>f.querySelector('img'))
+ for(const url of ['linen106.png',...[0,1,2,3].map(i=>'v97/tray-'+i+'.webp')]){
+  const im=new Image();im.src=url;images.push(im)
+ }
+ await Promise.all(images.map(im=>im.decode()))
+ const tex=images.map((im,i)=>{
+  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t)
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)
+  gl.generateMipmap(gl.TEXTURE_2D)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+  if(i!==6)for(const d of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,d,gl.CLAMP_TO_EDGE)
+  const ext=gl.getExtension('EXT_texture_filter_anisotropic')
+  if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,4)
+  return t
+ })
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[6]);gl.uniform1i(U('cloth'),1);gl.activeTexture(gl.TEXTURE0)
+ const vertices=[],batches=[]
+ function shell(h,z,r,base){
+  const ticks=a=>{let t=[];for(let i=0;i<=8;i++)t.push(-a+i*r/8);return t.concat(t.slice().reverse().map(v=>-v))}
+  for(const [i,[u,v,w,sign]] of [[0,1,2,1],[0,1,2,-1],[2,1,0,-1],[2,1,0,1],[0,2,1,-1],[0,2,1,1]].entries()){
+   const X=ticks(h[u]),Y=ticks(h[v]),start=vertices.length/8
+   function point(a,b){
+    const p=[];p[w]=h[w]*sign;p[u]=a*(i===1||i===3?-1:1);p[v]=b*(i===5?-1:1)
+    const core=p.map((t,j)=>clamp(t,r-h[j],h[j]-r)),d=p.map((t,j)=>t-core[j]),len=Math.hypot(...d),n=d.map(t=>t/len)
+    const q=n.map((t,j)=>core[j]+r*t);q[2]+=z
+    vertices.push(...q,...n,.5+a/(2*h[u]),.5+b/(2*h[v]))
+   }
+   for(let j=1;j<Y.length;j++)for(let k=1;k<X.length;k++){
+    const a=X[k-1],b=X[k],c=Y[j-1],d=Y[j]
+    point(a,c);point(b,c);point(a,d);point(b,c);point(b,d);point(a,d)
+   }
+   batches.push([start,vertices.length/8-start,base&&i>1?i+5:i,base?(i>1?2:0):(i===1?1:0),2*h[u],2*h[v]])
+  }
+ }
+ shell([295,295,70],10,3.4,false);shell([290,290,68],0,1.7,true)
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW)
+ for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===2?2:3,gl.FLOAT,false,32,i*12)}
+ canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
+ camera.append(canvas)
+ const proof=location.hash==='#details106'
+ renderShell=(scale,detail)=>{
+  const visible=tray.hidden&&!busy&&!gl.isContextLost()
+  canvas.hidden=!visible;box.style.visibility=visible?'hidden':''
+  for(const [el] of faces)if(visible)el.style.visibility='hidden'
+  if(!visible)return
+  let W=camera.clientWidth,H=camera.clientHeight,D=parseFloat(camera.style.perspective)/scale,R=angle,C=[x,box.offsetTop-H/2+y],ratio=Math.min(2.5,Math.max(1.5,devicePixelRatio))
+  if(detail){
+   const [yaw,pitch,anchor,s]=detail
+   W=1200;H=740;ratio=1;D=2300;scale=s
+   R=new DOMMatrix().rotateAxisAngle(1,0,0,pitch).rotateAxisAngle(0,1,0,yaw)
+   const q=R.transformPoint(new DOMPoint(...anchor))
+   C=[-q.x*s/(1-q.z/D),-q.y*s/(1-q.z/D)]
+  }
+  if(canvas.width!==Math.round(W*ratio)||canvas.height!==Math.round(H*ratio)){canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio)}
+  gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  gl.uniformMatrix4fv(U('rot'),false,R.toFloat32Array());gl.uniform2f(U('extent'),W,H);gl.uniform2fv(U('center'),C)
+  gl.uniform1f(U('dist'),D);gl.uniform1f(U('scale'),scale)
+  for(const [start,count,i,part,a,b] of batches){
+   gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.uniform1i(U('part'),part);gl.uniform2f(U('dims'),a,b);gl.drawArrays(gl.TRIANGLES,start,count)
+  }
+ }
+ if(proof)for(const [name,params] of Object.entries({corner:[-38,-25,[267,-258,50],4],rim:[-132,-17,[274,-267,-38],4.6],linen:[-12,-6,[0,-190,80],5.5]})){
+  const btn=document.createElement('button');btn.textContent=name;btn.style.position='relative';btn.style.zIndex=100
+  btn.onclick=()=>{renderShell(1,params);const a=document.createElement('a');a.download=name+'106.png';canvas.toBlob(blob=>{a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();draw()})}
+  document.body.prepend(btn)
+ }
+ draw()
+}
+setupShell().catch(console.error)
 
