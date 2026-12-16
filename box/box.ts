@@ -24,22 +24,9 @@ for(const [i,r] of ['rotateY(-90deg)','rotateY(90deg)','rotateX(90deg)','rotateX
  surface(tray,'board lining',w,h,r+' translateZ(286px) rotateY(180deg)')
 }
 surface(tray,'lip',581,581,'translateZ(68px)')
-const bed=surface(tray,'contents',573,573,'translateZ(-24px)')
+const bed=surface(tray,'contents',573,573,'translateZ(-3px)')
 bed.setAttribute('role','img')
-bed.setAttribute('aria-label','Внутри коробки колоды в плёнке, гексы, пакеты с жетонами и картонные стенды')
-// Positions in centimetres in the packed Blender scene, including in-plane rotation.
-const stacks=[[-10.1, 8.610000000000001, 5.7, 8.9, -5, 3.01], [-3.3999999999999995, 8.99, 5.7, 8.9, 2, 2.86], [3.3000000000000007, 8.38, 5.7, 8.9, -3, 3.04], [10.000000000000002, 8.870000000000001, 5.7, 8.9, 6, 2.59], [-11.52, 0.31, 4.1, 6.3, 4, 2.79], [-6.989999999999999, 0.5700000000000001, 4.1, 6.3, -3, 2.81], [-2.459999999999999, 0.10999999999999999, 4.1, 6.3, 2, 2.68]]
-for(const [cx,cy,w,h,rot,depth] of stacks){
- const a=w*20-1,b=h*20-1,height=depth*17
- const group=surface(tray,'stack',0,0,'translate3d('+cx*20+'px,'+(-cy*20)+'px,-24px) rotateZ('+(-rot)+'deg)')
- const top=surface(group,'decktop',a,b,'translateZ('+height+'px)')
- const texture=surface(top,'printed',570,570,'rotateZ('+rot+'deg) translate('+(-20*cx)+'px,'+(20*cy)+'px)')
- texture.style.left=(a-570)/2+'px';texture.style.top=(b-570)/2+'px'
- for(const sign of [-1,1]){
-  surface(group,'edges',a,height,'translateZ('+height/2+'px) rotateX('+90*sign+'deg) translateZ('+b/2+'px)')
-  surface(group,'edges upright',height,b,'translateZ('+height/2+'px) rotateY('+90*sign+'deg) translateZ('+a/2+'px)')
- }
-}
+bed.setAttribute('aria-label','Внутри коробки листы сценариев, две стопки из пяти и четырёх гексов, колоды в плёнке, пакеты с жетонами и стенды')
 // The canvas is the 286 mm opening. Project the GLB from the CSS eye through that plane.
 const aperture=document.createElement('canvas')
 aperture.className='aperture'
@@ -51,7 +38,7 @@ let renderContents:((scale:number)=>void)|undefined
 async function loadPacked(){
  const gl=aperture.getContext('webgl2',{alpha:false,antialias:true})
  if(!gl)return
- const [file,heightMap]=await Promise.all(['packed-76.glb','height-76.png'].map(async name=>{
+ const [file,heightMap]=await Promise.all(['packed-77.glb','height-77.png'].map(async name=>{
   const res=await fetch(name)
   if(!res.ok)throw Error(name)
   return res.arrayBuffer()
@@ -339,7 +326,7 @@ resize();hint();select(location.hash==='#rear'?'rear':'home')
 document.documentElement.classList.add('ready')
 if(location.hash==='#open'){
  const art=new Image()
- art.src='inside-76.webp'
+ art.src='inside-77.webp'
  const autoOpen=()=>{if(!opened&&!busy&&mode==='home'&&zoom===1&&points.size===0)unpack()}
  Promise.allSettled([packedReady,art.decode(),stage.querySelector('img').decode()]).then(autoOpen)
 }
