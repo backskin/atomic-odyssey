@@ -94,3 +94,13 @@ html:not(.ready) .face:not(:first-child){visibility:hidden}
 .aperture{position:absolute;width:573px;height:573px;left:-286.5px;top:-286.5px;transform:translateZ(67.95px);backface-visibility:hidden}
 .solid .contents,.solid .lining{display:none}
 .solid .lip:after{content:"";position:absolute;inset:-1px;background:#1b1208;opacity:var(--shade);pointer-events:none}
+
+.paperRim,.paperFold{background-size:100% 100%;background-repeat:no-repeat}
+.paperRim{clip-path:polygon(0 0,100% 0,calc(100% - 4px) 100%,4px 100%);box-shadow:inset 0 1px #ffffff21}
+.paperFold{box-shadow:inset 0 -1px #0008,0 1px 1px #120b0438}
+.solid:not(.turned) .paperFold,.turned .aperture{display:none}
+.turned .lining,.turned .contents{display:block}
+.turned .contents{background:#c2b49d;transform:translateZ(-64px)!important;box-shadow:inset 0 0 52px #35250d88}
+#flipLid{position:absolute;z-index:4;bottom:124px;left:var(--gap);height:40px;padding:0 14px;color:var(--gold);background:var(--bg);border:1px solid var(--gold);border-radius:9px}
+#flipLid[hidden]{display:none}
+@media(max-height:560px){#flipLid{top:104px;bottom:auto}}
