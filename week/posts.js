@@ -36,17 +36,17 @@ window.posts = [
       {
         "name": "Крышка",
         "key": "01",
-        "url": "box.png?v=2cc756cc5976"
+        "url": "box.png?v=f3f59533933e"
       },
       {
         "name": "Диван",
         "key": "01-2",
-        "url": "box2.png?v=cbdd23d9f394"
+        "url": "box2.png?v=c3f14f53b656"
       },
       {
         "name": "На полке",
         "key": "01-3",
-        "url": "box4.png?v=f2a8c68f4e41"
+        "url": "box4.png?v=9547099dd419"
       }
     ]
   },
@@ -83,22 +83,22 @@ window.posts = [
       {
         "name": "Обложка",
         "key": "02",
-        "url": "radio1.png?v=e528e7425fc2"
+        "url": "radio1.png?v=551ee2832540"
       },
       {
         "name": "Карла",
         "key": "02-2",
-        "url": "radio2.png?v=7d61c409090a"
+        "url": "radio2.png?v=fc513e31ca24"
       },
       {
         "name": "Рейнджеры",
         "key": "02-3",
-        "url": "radio3.png?v=ab95ba58db55"
+        "url": "radio3.png?v=dd4d21a627be"
       },
       {
         "name": "Затишье",
         "key": "02-4",
-        "url": "radio4.png?v=73e39d0ad222"
+        "url": "radio4.png?v=81bda5fba061"
       }
     ]
   },
@@ -147,12 +147,12 @@ window.posts = [
       {
         "name": "И это всё?!",
         "key": "03",
-        "url": "01.png?v=5ca8c1f8aa14"
+        "url": "01.png?v=80642e64442b"
       },
       {
         "name": "Что вас ждёт в коробке?",
         "key": "03b",
-        "url": "01b.png?v=49d87cda0604"
+        "url": "01b.png?v=6bd6ef5377f1"
       }
     ],
     "warn": "Возможны спойлеры"
@@ -198,7 +198,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "04",
-        "url": "02.png?v=d7ecad361137"
+        "url": "02.png?v=3d3a3a6e6a89"
       }
     ],
     "warn": "Возможны спойлеры"
@@ -236,7 +236,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "05",
-        "url": "03.png?v=0adc2c68e45e"
+        "url": "03.png?v=ad941f9e754d"
       }
     ],
     "warn": "Возможны спойлеры"
@@ -278,7 +278,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "06",
-        "url": "04.png?v=4e8c46f0c072"
+        "url": "04.png?v=2ff31bca6543"
       }
     ],
     "warn": "Возможны спойлеры"
@@ -312,7 +312,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "07",
-        "url": "05.png?v=0fd87884cd19"
+        "url": "05.png?v=50c547cc75b4"
       }
     ],
     "warn": "Возможны спойлеры"
@@ -354,7 +354,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "08",
-        "url": "08.png?v=efca9b3fca15"
+        "url": "08.png?v=58a432b67419"
       }
     ],
     "warn": "Возможны спойлеры"
@@ -400,7 +400,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "09",
-        "url": "09.png?v=3ad0baf1c798"
+        "url": "09.png?v=d2bad2d0018f"
       }
     ],
     "warn": "Возможны спойлеры"
@@ -446,7 +446,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "10",
-        "url": "10.png?v=2cc1ffcd7e06"
+        "url": "10.png?v=4678af24d237"
       }
     ]
   },
@@ -491,7 +491,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "11",
-        "url": "11.png?v=5f975a511d1a"
+        "url": "11.png?v=21a5aef9824a"
       }
     ],
     "warn": "Возможны спойлеры"
@@ -525,7 +525,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "12",
-        "url": "12.png?v=28b56fcc072c"
+        "url": "12.png?v=f10f97a25fa1"
       }
     ],
     "warn": "Возможны спойлеры"
@@ -551,22 +551,22 @@ window.posts = [
       {
         "name": "Фар-Харбор",
         "key": "14",
-        "url": "14.png?v=9b54e6506279"
+        "url": "14.png?v=490484fbf1f5"
       },
       {
         "name": "Арройо",
         "key": "14-2",
-        "url": "14-2.png?v=0465cc962429"
+        "url": "14-2.png?v=9b0e11a8eaeb"
       },
       {
         "name": "Мохаве",
         "key": "14-3",
-        "url": "14-3.png?v=f7d8c35dfcfc"
+        "url": "14-3.png?v=0880d15da2a5"
       },
       {
         "name": "Финалы · спойлеры",
         "key": "14-4",
-        "url": "14-4.png?v=7959143893af"
+        "url": "14-4.png?v=8aa0d2a335d3"
       }
     ],
     "warn": "Возможны спойлеры"
@@ -604,7 +604,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "story01",
-        "url": "story01.png?v=887142f1225f"
+        "url": "story01.png?v=05e93f9aa989"
       }
     ],
     "warn": "Возможны спойлеры"
@@ -642,7 +642,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "story02",
-        "url": "story02.png?v=d50e1ff0b7c4"
+        "url": "story02.png?v=08351171e1f4"
       }
     ],
     "warn": "Возможны спойлеры"
@@ -680,7 +680,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "story03",
-        "url": "story03.png?v=6ebfcb0173e9"
+        "url": "story03.png?v=acf1596cfc37"
       }
     ],
     "warn": "Возможны спойлеры"
@@ -718,7 +718,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "story04",
-        "url": "story04.png?v=f67d58b9f9ba"
+        "url": "story04.png?v=3be749443440"
       }
     ],
     "warn": "Возможны спойлеры"
@@ -764,7 +764,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "story05",
-        "url": "story05.png?v=1dff187591a4"
+        "url": "story05.png?v=b25a244f256e"
       }
     ],
     "warn": "Возможны спойлеры"
