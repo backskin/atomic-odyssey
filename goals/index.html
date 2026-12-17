@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b1c2b">
 <meta property="og:title" content="Атомная Одиссея · Карта сверхцелей">
-<meta property="og:description" content="Два варианта карты для ленты. Как меняется «Авторынок Боба» от 222 до 250 заказов.">
-<meta property="og:image" content="https://backskin.github.io/atomic-odyssey/goals/222-day.png?v=c16782f92549">
+<meta property="og:description" content="Два варианта карты для ленты. Как меняется карта от 222 до 260 заказов.">
+<meta property="og:image" content="https://backskin.github.io/atomic-odyssey/goals/222-day.png?v=25528d4ec737">
 <link rel="icon" href="../atom.svg">
 <style>
 @font-face{font-family:Oswald;src:url(../assets/oswald-cyrillic-wght-normal-C8sJyxwB.woff2);font-weight:200 700;unicode-range:U+0400-04FF}
@@ -36,29 +36,29 @@ footer{text-align:center;color:#bfced9;font-size:14px;margin-top:22px}
  #tones{display:flex;margin:0 0 12px;gap:8px}#tones button{font:600 15px system-ui;padding:7px 15px}
  p{font-size:14px;min-height:2.9em;margin:8px auto;max-width:350px}
  h1{margin:5px 0 14px}.k{font-size:12px;letter-spacing:2px}
- footer{margin-top:14px}nav{gap:7px}button{min-width:65px;padding:7px 14px}
+ footer{margin-top:14px}nav{gap:3px}nav span{font-size:11px}button{min-width:46px;padding:7px 9px}
 }
 </style></head>
 <body><main><header>
-<div class="k">Атомная Одиссея · Макеты для ленты</div>
+<div class="k">Атомная Одиссея · Пример для ленты</div>
 <h1>Карта сверхцелей</h1>
-<nav aria-label="Число заказов в примере"><button data-n="222" aria-pressed="true">222</button><span>→</span><button data-n="249">249</button><span>→</span><button data-n="250">250</button></nav>
-<p aria-live="polite" id="caption">До открытия «Авторынка Боба» ещё 28 заказов.</p>
+<nav aria-label="Число заказов в примере"><button data-n="222" aria-pressed="true">222</button><span>→</span><button data-n="230">230</button><span>→</span><button data-n="240">240</button><span>→</span><button data-n="250">250</button><span>→</span><button data-n="260">260</button></nav>
+<p aria-live="polite" id="caption">До первого секрета ещё 8 заказов.</p>
 <nav id="tones" aria-label="Оформление"><button data-tone="day" aria-pressed="true">Светлая</button><button data-tone="blue">Синяя</button></nav>
 </header>
 <section>
-<figure id="day" class="active"><figcaption>Светлая версия<a href="222-day.png?v=c16782f92549">Открыть PNG ↗</a></figcaption><a href="222-day.png?v=c16782f92549"><img width="1080" height="1350" src="222-day.png?v=c16782f92549" alt="Светлая карта на 222 заказа"></a></figure>
-<figure id="blue"><figcaption>Синяя версия<a href="222.png?v=b28f25c57afe">Открыть PNG ↗</a></figcaption><a href="222.png?v=b28f25c57afe"><img width="1080" height="1350" src="222.png?v=b28f25c57afe" alt="Синяя карта на 222 заказа"></a></figure>
+<figure id="day" class="active"><figcaption>Светлая версия<a href="222-day.png?v=25528d4ec737">Открыть PNG ↗</a></figcaption><a href="222-day.png?v=25528d4ec737"><img width="1080" height="1350" src="222-day.png?v=25528d4ec737" alt="Светлая карта на 222 заказа"></a></figure>
+<figure id="blue"><figcaption>Синяя версия<a href="222.png?v=27e8b374dc16">Открыть PNG ↗</a></figcaption><a href="222.png?v=27e8b374dc16"><img width="1080" height="1350" src="222.png?v=27e8b374dc16" alt="Синяя карта на 222 заказа"></a></figure>
 </section>
-<footer>Нажмите на карту, чтобы открыть её в полном размере.<br>Цифры иллюстрируют этапы предзаказа. Текущий счётчик здесь не обновляется.</footer>
+<footer>Нажмите на карту, чтобы открыть её в полном размере.<br>Пример обновления каждые 10 заказов. Новые награды скрыты до анонса.</footer>
 </main>
 <script>
-const frames={"222": {"day": "222-day.png?v=c16782f92549", "blue": "222.png?v=b28f25c57afe"}, "249": {"day": "249-day.png?v=2d17089a0119", "blue": "249.png?v=2f4074877305"}, "250": {"day": "250-day.png?v=7548c2d157c2", "blue": "250.png?v=87070c4b3e7f"}};
-const captions={222:'До открытия «Авторынка Боба» ещё 28 заказов.',249:'До открытия «Авторынка Боба» один заказ.',250:'Модуль открыт! До следующей цели ещё 30 заказов.'};
+const frames={"222": {"day": "222-day.png?v=25528d4ec737", "blue": "222.png?v=27e8b374dc16"}, "230": {"day": "230-day.png?v=c77102f87ebf", "blue": "230.png?v=d261b96a5800"}, "240": {"day": "240-day.png?v=63c674fab979", "blue": "240.png?v=c3704b193718"}, "250": {"day": "250-day.png?v=0f08abebd469", "blue": "250.png?v=5b6db4318467"}, "260": {"day": "260-day.png?v=6d4200dadc23", "blue": "260.png?v=6724234b43db"}};
+const captions={222:'До первого секрета ещё 8 заказов.',230:'Первый секрет. Следующий рубеж через 10 заказов.',240:'Второй секрет. До «Авторынка Боба» ещё 10 заказов.',250:'«Авторынок Боба» открыт. До следующей цели ещё 10 заказов.',260:'Третий секрет. Все четыре рубежа пройдены.'};
 const all=s=>document.querySelectorAll(s);
 let n,tone;
 function draw(){
- const match=location.hash.match(/^#(222|249|250)(?:-(day|blue))?$/);
+ const match=location.hash.replace(/^#249(?=-|$)/,'#240').match(/^#(222|230|240|250|260)(?:-(day|blue))?$/);
  n=match?.[1]||'222';tone=match?.[2]||'day';
  document.getElementById('caption').textContent=captions[n];
  all('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===n||b.dataset.tone===tone)));
