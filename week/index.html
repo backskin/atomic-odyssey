@@ -96,7 +96,7 @@ nav{margin:10px 0 24px}#zoom img{max-height:68vh}main.portrait #zoom img{max-hei
 <footer><button id="prev">← Назад</button><small>Клавиши ← → для смены публикации</small><button id="next">Дальше →</button></footer>
 <dialog aria-label="Изображение крупно"><div class="line"><small id="info"></small><button id="scale">100%</button><button id="close">Закрыть ×</button></div><div id="scroll"><img id="full" alt=""></div></dialog>
 <div id="notice" role="status"></div>
-<script src="posts.js?v=3b94f0ebdd3508"></script>
+<script src="posts.js?v=fee4b94551852e"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), list=window.posts;
@@ -130,7 +130,7 @@ function show(i,s=0,scroll=true){
  const toggle=v=>{for(const t of ['#enlarge','#image','#zoom'])$(t).disabled=v};toggle(true);
  img.onload=()=>{toggle(false);img.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;if(dlg.open)enlarge()};
  img.onerror=()=>{dlg.close();say('Не удалось загрузить изображение')};img.alt=p.title+' · '+a.name;img.src=a.url;
- history.replaceState(null,'','?day='+a.key+'&v=3b94f0ebdd3508#'+a.key);
+ history.replaceState(null,'','?day='+a.key+'&v=fee4b94551852e#'+a.key);
  if(scroll)window.scrollTo(0,0)
 }
 function route(){let key=location.hash.slice(1)||new URLSearchParams(location.search).get('day')||'04';
