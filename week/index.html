@@ -76,7 +76,7 @@ main.portrait #zoom img{aspect-ratio:4/5}
 <main hidden>
 <section class="heading"><div class="tag" id="day"></div><h1 id="title" aria-live="polite"></h1></section>
 <figure>
-  <div id="angles" hidden><button>Крышка</button><button>Диван</button><button>На полке</button><a href="../box/show.html?v=109" target="_blank" rel="noopener">Покрутить в 3D ↗</a></div>
+  <div id="angles" hidden><button>Крышка</button><button>Диван</button><button>На полке</button><a href="../box/show.html?v=112" target="_blank" rel="noopener">Покрутить в 3D ↗</a></div>
   <div id="cards" hidden><button>Фар-Харбор</button><button>Арройо</button><button>Мохаве</button><button>Финалы · спойлеры</button></div>
   <div id="air" hidden><button>Обложка</button><button>Карла</button><button>Рейнджеры</button><button>Затишье</button></div>
   <div id="variants" role="group" aria-label="Заголовок на картинке" hidden>
@@ -99,7 +99,7 @@ main.portrait #zoom img{aspect-ratio:4/5}
   <div id="scroll"><img id="full" alt=""></div>
 </dialog>
 <div id="notice" role="status"></div>
-<script src="posts.js?v=copy17r2"></script>
+<script src="posts.js?v=box112"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
@@ -127,7 +127,7 @@ function show(index){
   poster.style.aspectRatio=current===0?'1':radio||second?'4/5':'5/3';
   $('#first').toggleAttribute('aria-current',!second);
   $('#second').toggleAttribute('aria-current',second);
-  const n=pad(current+1),p=window.posts[current],file=story&&card?'14-'+(card+1):radio?'radio'+(slide+1):current===0?['box','box2','box4'][angle]:second?n:pad(current-1)+(current===2&&alt?'b':''),path=file+'.png?v=copy17r2';
+  const n=pad(current+1),p=window.posts[current],file=story&&card?'14-'+(card+1):radio?'radio'+(slide+1):current===0?['box','box2','box4'][angle]:second?n:pad(current-1)+(current===2&&alt?'b':''),path=file+'.png?v=box112';
   $('#variants').hidden=current!==2;
   $('#angles').hidden=current!==0;
   document.querySelectorAll('#angles button').forEach((b,i)=>b.toggleAttribute('aria-current',angle===i));

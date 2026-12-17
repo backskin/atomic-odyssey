@@ -44,10 +44,10 @@ function lidView(on){
  skins.forEach(([rim,liner],i)=>{
   const src=(on?'Lid':'Bottom')+i
   rim.style.backgroundImage='url('+src+'-rim.png)'
-  liner.style.backgroundImage='url('+src+'.png)'
+  liner.style.backgroundImage='url('+src+'.png?v=112)'
  })
  tray.querySelectorAll('.outside').forEach((el,i)=>{
-  el.style.backgroundImage=on?'url(panels/'+['east106','west106','storm108','south107'][i]+'.png)':'url(v97/tray-'+i+'.webp)'
+  el.style.backgroundImage=on?'url(panels/'+['east106','west110','storm108','south107'][i]+'.png?v=112)':'url(v97/tray-'+i+'.webp)'
   el.style.rotate=''
   if(!el.dataset.start)el.dataset.start=el.style.transform
   el.style.transform=el.dataset.start+(on&&i>=2?' rotateZ(180deg)':'')

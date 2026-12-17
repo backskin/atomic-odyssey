@@ -15,7 +15,7 @@ function model(i,host,big){
   edge.style.cssText='position:absolute;background:linear-gradient(90deg,#e1ceb0,#96826c 35%,#b79f82 85%,#f4ead9);bottom:-79px;left:-3.5px;width:7px;height:'+(h-16)+'px;transform:translateX('+(dir*w/2)+'px) rotateY(90deg)'
   card.append(edge)
  }
- for(let j=0;j<2;j++)card.insertAdjacentHTML('beforeend','<img alt="" draggable="false" src="'+i+'-'+j+'.webp" style="transform:rotateY('+180*j+'deg) translateZ(3.55px) scale(.25)">')
+ for(let j=0;j<2;j++)card.insertAdjacentHTML('beforeend','<img alt="" draggable="false" src="'+i+'-'+j+'.webp?v=112" style="transform:rotateY('+180*j+'deg) translateZ(3.55px) scale(.25)">')
  for(let k=0;k<2;k++)card.insertAdjacentHTML('beforeend','<div class="lip" style="transform:rotateY('+180*k+'deg) translateZ(5px)"></div>')
  for(let k=0;k<6;k++)rig.insertAdjacentHTML('beforeend','<div class="disk '+(k===5?'lower':'')+'" style="top:'+(24+2*k)+'px"></div>')
  host.append(scene)
