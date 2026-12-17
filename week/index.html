@@ -69,136 +69,79 @@ main.portrait #zoom img{aspect-ratio:4/5}
  .heading{margin-top:16px}
  .weeks button{padding-inline:7px}
 }
+
+nav{display:flex;flex-wrap:wrap}nav button{flex:1;min-width:40px}
+[hidden]{display:none!important}.weeks button{min-width:86px}#slides{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}#slides>*{flex:auto;font-size:.86rem;padding:9px}
+#text{font-family:Georgia,"Times New Roman",serif;line-height:1.62;font-size:clamp(18px,1.43vw,21px);white-space:pre-wrap}
+#text a,details a{border:0;padding:0;background:none;color:#ffd288;font:inherit;text-decoration:underline}
+details{margin:1em 0;line-height:1.7}summary{cursor:pointer;color:var(--gold)}.line{flex-wrap:wrap}
+#select{background:#121614;color:var(--text);border:1px solid var(--edge);font:inherit;width:100%;padding:10px;max-width:100%;border-radius:8px}
+nav{margin:10px 0 24px}#zoom img{max-height:68vh}main.portrait #zoom img{max-height:68vh}
+@media(max-width:540px){.weeks button{font-size:.84rem}nav button{padding:10px 0;min-width:32px}.tools>*{font-size:.86rem}#text{font-size:18px}.weeks{gap:4px}#select{font-size:15px}}
 </style>
-<header><div><div class="tag">Fallout &nbsp; / &nbsp; Настольная игра</div><strong>Атомная Одиссея</strong></div><small>14 публикаций &nbsp; · &nbsp; VK и Telegram</small></header>
-<div class="weeks"><button id="first">Неделя 1</button><button id="second">Неделя 2</button><button onclick="jump(1)">📻 Радио Пустоши</button></div>
-<nav aria-label="Выбор публикации"></nav>
-<main hidden>
+<header><div><div class="tag">Fallout &nbsp; / &nbsp; Настольная игра</div><strong>Атомная Одиссея</strong></div><small id="countAll"></small></header>
+<div class="weeks"></div><select id="select" aria-label="Все публикации"></select><nav aria-label="Выбор публикации"></nav>
+<main class="portrait">
 <section class="heading"><div class="tag" id="day"></div><h1 id="title" aria-live="polite"></h1></section>
-<figure>
-  <div id="angles" hidden><button>Крышка</button><button>Диван</button><button>На полке</button><a href="../box/show.html?v=112" target="_blank" rel="noopener">Покрутить в 3D ↗</a></div>
-  <div id="cards" hidden><button>Фар-Харбор</button><button>Арройо</button><button>Мохаве</button><button>Финалы · спойлеры</button></div>
-  <div id="air" hidden><button>Обложка</button><button>Карла</button><button>Рейнджеры</button><button>Затишье</button></div>
-  <div id="variants" role="group" aria-label="Заголовок на картинке" hidden>
-    <button id="v1">Сколько карт в «Атомной Одиссее»?</button>
-    <button id="v2">Что вас ждёт в коробке?</button>
-  </div>
-  <button id="zoom" aria-label="Рассмотреть изображение"><img id="poster" alt=""></button>
-  <div class="tools"><button id="enlarge" disabled>Увеличить</button><button id="image" class="primary">Копировать картинку</button><a id="save" download>Скачать PNG ↓</a></div>
+<figure><div id="slides"></div>
+<button id="zoom" aria-label="Рассмотреть изображение"><img id="poster" alt=""></button>
+<div class="tools"><button id="enlarge">Увеличить</button><button id="image" class="primary">Копировать картинку</button><a id="save" download>Скачать PNG ↓</a></div>
 </figure>
 <article>
-
-  <div class="line"><button id="copy" class="primary">Копировать текст</button><small id="count"></small></div>
-  <div id="telegram" hidden><button id="lead">Telegram · Подпись к фото</button> <button id="rest">Продолжение</button></div>
-  <div id="text"></div>
-</article>
-</main>
-<footer><button id="prev">← Назад</button><small>Клавиши 1–7 или ← → для смены дня</small><button id="next">Дальше →</button></footer>
-<dialog aria-label="Изображение крупно">
-  <div class="line"><small id="info"></small><button id="scale">100%</button><button id="close">Закрыть ×</button></div>
-  <div id="scroll"><img id="full" alt=""></div>
-</dialog>
+<div class="line"><button id="copy" class="primary">Копировать текст</button><button id="link">Ссылка на пост</button><small id="count"></small></div>
+<div id="telegram"></div>
+<div id="text"></div>
+<details id="sources"><summary>Источники и материалы</summary><ul></ul></details>
+</article></main>
+<footer><button id="prev">← Назад</button><small>Клавиши ← → для смены публикации</small><button id="next">Дальше →</button></footer>
+<dialog aria-label="Изображение крупно"><div class="line"><small id="info"></small><button id="scale">100%</button><button id="close">Закрыть ×</button></div><div id="scroll"><img id="full" alt=""></div></dialog>
 <div id="notice" role="status"></div>
-<script src="posts.js?v=art1712b"></script>
+<script src="posts.js?v=f0fb2e6c22f857"></script>
 <script>
 'use strict';
-const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
-let card=0,slide=0,current=0, timer, alt=false, angle=0;
-const dialog=$('dialog'),full=$('#full'),poster=$('#poster');
-function say(msg){
-  clearTimeout(timer);$('#notice').textContent=msg;
-  if(msg)timer=setTimeout(()=>say(''),5000);
+const $=s=>document.querySelector(s), list=window.posts;
+const img=$('#poster'),dlg=$('dialog'),full=$('#full'), sel=$('#select');
+let pos=0,slide=0, timer;
+function say(t){clearTimeout(timer);$('#notice').textContent=t;timer=setTimeout(()=>$('#notice').textContent='',3200)}
+function el(tag,label,parent){const n=document.createElement(tag);n.textContent=label;parent.append(n);return n}
+function button(label,parent,fn,active=false){const b=el('button',label,parent);b.onclick=fn;b.toggleAttribute('aria-current',active);return b}
+function anchor(title,url,parent){const a=el('a',title,parent);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+function copy(txt){navigator.clipboard.writeText(txt).then(()=>say('Скопировано'),()=>say('Не удалось скопировать. Выделите текст вручную.'))}
+function enlarge(){full.src=img.src;full.alt=img.alt;full.classList.remove('big');$('#scale').textContent='100%';$('#info').textContent=img.naturalWidth+' × '+img.naturalHeight+' px';if(!dlg.open)dlg.showModal()}
+function show(i,s=0,scroll=true){
+ pos=(i+list.length)%list.length;const p=list[pos];slide=s>=0&&s<p.images.length?s:0;
+ const a=p.images[slide];sel.value=p.id;
+ for(const n of ['nav','.weeks','#slides','#telegram','#sources ul','#text'])$(n).replaceChildren();
+ for(const group of new Set(list.map(x=>x.group)))button(group,$('.weeks'),()=>show(list.findIndex(x=>x.group===group)),p.group===group);
+ list.forEach((v,k)=>{if(v.group===p.group){let b=button(v.number,$('nav'),()=>show(k),k===pos);b.title=v.title;b.setAttribute('aria-label',v.label+'. '+v.title)}});
+ if(p.images.length>1)p.images.forEach((v,k)=>button(v.name,$('#slides'),()=>show(pos,k,false),slide===k));
+ if(p.id==='01')anchor('Покрутить в 3D ↗','../box/show.html?v=112',$('#slides'));
+ $('#slides').hidden=p.images.length===1;
+ $('#day').textContent=p.label+(p.warn?'  /  '+p.warn:'');$('#title').textContent=p.title;
+ $('#count').textContent=Array.from(p.text).length+' зн.';
+ const article=$('#text');let body=p.text.startsWith(p.title+'\n\n')?p.text.slice(p.title.length+2):p.text;
+ for(const t of body.split(/(https?:\/\/[^\s)]+)/g)){if(t.startsWith('http'))anchor('источник',t,article);else article.append(t)}
+ $('#sources').open=false;$('#sources').hidden=!p.sources?.length;
+ for(const src of p.sources||[])anchor(src.title,src.url,el('li','',$('#sources ul')));
+ $('#telegram').hidden=!p.parts?.length;
+ (p.parts||[]).forEach((part,k)=>button('Telegram · '+(k+1)+' из '+p.parts.length,$('#telegram'),()=>copy(part)));
+ $('#save').href=a.url;$('#save').download='Atomic-Odyssey-'+a.key+'.png';
+ const toggle=v=>{for(const t of ['#enlarge','#image','#zoom'])$(t).disabled=v};toggle(true);
+ img.onload=()=>{toggle(false);img.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;if(dlg.open)enlarge()};
+ img.onerror=()=>{dlg.close();say('Не удалось загрузить изображение')};img.alt=p.title+' · '+a.name;img.src=a.url;
+ history.replaceState(null,'','?day='+a.key+'#'+a.key);
+ if(scroll)window.scrollTo(0,0)
 }
-function enlarge(){
-  full.src=poster.src;full.alt=poster.alt;full.classList.remove('big');
-  $('#scale').textContent='100%';$('#info').textContent=poster.naturalWidth+' × '+poster.naturalHeight+' px';
-  if(!dialog.open)dialog.showModal();
-}
-$('#enlarge').onclick=enlarge;
-function show(index){
-  current=(index+14)%14;
-  const second=current>=7, radio=current===1, story=current===13;
-  $('#air').hidden=!radio;
-  $('#telegram').hidden=!radio&&!story;
-  $('#cards').hidden=!story;
-  document.querySelectorAll('#cards button').forEach((b,i)=>b.toggleAttribute('aria-current',card===i));
-  document.querySelectorAll('#air button').forEach((b,i)=>b.toggleAttribute('aria-current',slide===i));
-  $('main').classList.toggle('portrait',current!==2);
-  poster.style.aspectRatio=current===0?'1':current===2?'5/3':'4/5';
-  $('#first').toggleAttribute('aria-current',!second);
-  $('#second').toggleAttribute('aria-current',second);
-  const n=pad(current+1),p=window.posts[current],file=story&&card?'14-'+(card+1):radio?'radio'+(slide+1):current===0?['box','box2','box4'][angle]:second?n:pad(current-1)+(current===2&&alt?'b':''),path=file+'.png?v=art1712b';
-  $('#variants').hidden=current!==2;
-  $('#angles').hidden=current!==0;
-  document.querySelectorAll('#angles button').forEach((b,i)=>b.toggleAttribute('aria-current',angle===i));
-  $('#v1').setAttribute('aria-pressed',String(!alt));
-  $('#v2').setAttribute('aria-pressed',String(alt));
-  say(''); $('#day').textContent='День '+n+' / 14';
-  $('#title').textContent=current===2&&alt?$('#v2').textContent:p.title;$('#text').textContent=p.text;
-  $('#count').textContent=Array.from(p.text).length+' зн.';
-  $('#save').href=path;$('#save').download='Atomic-Odyssey-'+n+(story?'-'+(card+1):radio?'-'+(slide+1):current===0?'-'+(angle+1):current===2&&alt?'b':'')+'.png';
-  $('#enlarge').disabled=$('#image').disabled=$('#zoom').disabled=true;
-  poster.onload=()=>{ $('#enlarge').disabled=$('#image').disabled=$('#zoom').disabled=false;poster.style.aspectRatio=poster.naturalWidth+'/'+poster.naturalHeight;if(dialog.open)enlarge() };
-  poster.onerror=()=>{if(dialog.open)dialog.close();say('Не удалось загрузить '+path)};
-  poster.alt=$('#title').textContent;poster.src=path;
-  document.querySelectorAll('nav button').forEach((b,i)=>{b.hidden=(i>=7)!==second;if(i===current)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
-  const key=story&&card?'14-'+(card+1):radio&&slide?'02-'+(slide+1):current===2&&alt?'03b':current===0&&angle?'01-'+(angle+1):n;
-  if(key!=='14'||location.search||location.hash)history.replaceState(null,'','?day='+key+'#'+key);
-}
-document.querySelectorAll('#angles button').forEach((b,i)=>b.onclick=()=>{angle=i;show(0)});
-$('#v1').onclick=()=>{alt=false;show(2)};
-$('#v2').onclick=()=>{alt=true;show(2)};
-document.querySelectorAll('#air button').forEach((b,i)=>b.onclick=()=>{slide=i;show(1)});
-document.querySelectorAll('#cards button').forEach((b,i)=>b.onclick=()=>{card=i;show(13)});
-for(const id of ['lead','rest'])$('#'+id).onclick=async()=>{
-  const part=window.posts[current].parts[id==='lead'?0:1];
-  try{await navigator.clipboard.writeText(part);say('Скопировано для Telegram')}
-  catch{prompt('Скопируйте текст',part)}
-};
-$('#copy').onclick=async()=>{
-  const t=$('#text').textContent,day=current;
-  try{await navigator.clipboard.writeText(t);if(day===current)say('Текст скопирован')}
-  catch{
-    if(day!==current)return;
-    const sel=getSelection(),range=document.createRange();
-    range.selectNodeContents($('#text'));sel.removeAllRanges();sel.addRange(range);
-    let ok=false;try{ok=document.execCommand('copy')}catch{}
-    say(ok?'Текст скопирован':'Текст выделен. Скопируйте его вручную.');
-  }
-};
-$('#image').onclick=async()=>{
-  const day=current,source=poster.src;
-  try{
-    if(!navigator.clipboard?.write||!window.ClipboardItem)throw Error();
-    const data=fetch(source).then(r=>{if(!r.ok)throw Error();return r.blob()});
-    await navigator.clipboard.write([new ClipboardItem({'image/png':data})]);
-    if(day===current&&source===poster.src)say('Картинка скопирована');
-  }catch{if(day===current)say('Браузер не дал скопировать картинку. Нажмите «Скачать PNG».')}
-};
-$('#zoom').onclick=enlarge;
-$('#close').onclick=()=>dialog.close();
-$('#scale').onclick=full.onclick=e=>{
-  const box=full.getBoundingClientRect(),pane=$('#scroll');
-  const x=e.target===full?(e.clientX-box.left)/box.width:.5,y=e.target===full?(e.clientY-box.top)/box.height:.5;
-  const big=full.classList.toggle('big');$('#scale').textContent=big?'Вписать':'100%';
-  if(big)pane.scrollTo(x*full.naturalWidth-pane.clientWidth/2,y*full.naturalHeight-pane.clientHeight/2);
-};
-function jump(i){show(i);if(!dialog.open)window.scrollTo(0,0)}
-$('#prev').onclick=()=>jump(current-1);$('#next').onclick=()=>jump(current+1);
-$('#first').onclick=()=>jump(0);$('#second').onclick=()=>jump(7);
-if(window.posts?.length===14){
-  window.posts.forEach((p,i)=>{
-    const b=document.createElement('button');b.innerHTML='<span>День </span>'+pad(i+1);
-    b.title=p.title;b.setAttribute('aria-label','День '+(i+1)+'. '+p.title);b.onclick=()=>jump(i);$('nav').append(b)
-  });
-  $('main').hidden=false;
-  const hash=()=>{const key=location.hash.slice(1)||new URLSearchParams(location.search).get('day')||'14';alt=/^03b$/.test(key);angle=/^01-[23]$/.test(key)?Number(key.slice(-1))-1:0;slide=/^02-[234]$/.test(key)?Number(key.slice(-1))-1:0;card=/^14-[234]$/.test(key)?Number(key.slice(-1))-1:0;show(card?13:slide?1:alt?2:/^(0?[1-9]|1[0-4])$/.test(key)?Number(key)-1:0)};
-  hash();window.onhashchange=hash;
-  document.addEventListener('keydown',e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||full.classList.contains('big')&&dialog.open)return;
-    if(e.key==='ArrowLeft')jump(current-1);else if(e.key==='ArrowRight')jump(current+1);else if(/^[1-7]$/.test(e.key))jump((current>=7?7:0)+Number(e.key)-1);
-  });
-}else{$('main').textContent='Не удалось загрузить публикации.';$('footer').hidden=true}
-</script>
-</html>
-
+function route(){let key=location.hash.slice(1)||new URLSearchParams(location.search).get('day')||'04';
+ let i=list.findIndex(v=>v.images.some(a=>a.key===key));if(i<0)i=list.findIndex(v=>v.id===(key==='13'?'14':'04'));
+ show(i,list[i].images.findIndex(a=>a.key===key))}
+$('#countAll').textContent=list.length+' публикаций · VK и Telegram';
+list.forEach(p=>{el('option',p.label+'   ·   '+p.title,sel).value=p.id});sel.onchange=()=>show(sel.selectedIndex);
+$('#prev').onclick=()=>show(pos-1);$('#next').onclick=()=>show(pos+1);$('#copy').onclick=()=>copy(list[pos].text);
+$('#link').onclick=()=>copy(location.href);$('#enlarge').onclick=$('#zoom').onclick=enlarge;$('#close').onclick=()=>dlg.close();
+$('#scale').onclick=full.onclick=e=>{const box=full.getBoundingClientRect(),pane=$('#scroll'),x=e.target===full?(e.clientX-box.left)/box.width:.5,y=e.target===full?(e.clientY-box.top)/box.height:.5;
+const big=full.classList.toggle('big');$('#scale').textContent=big?'Вписать':'100%';if(big)pane.scrollTo(x*full.naturalWidth-pane.clientWidth/2,y*full.naturalHeight-pane.clientHeight/2)};
+$('#image').onclick=async()=>{try{const data=fetch(img.src).then(r=>{if(!r.ok)throw Error();return r.blob()});await navigator.clipboard.write([new ClipboardItem({'image/png':data})]);say('Картинка скопирована')}catch{say('Не удалось скопировать. Нажмите «Скачать PNG».')}};
+window.onhashchange=route;document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target===sel||full.classList.contains('big')&&dlg.open)return;if(e.key==='ArrowLeft')show(pos-1);if(e.key==='ArrowRight')show(pos+1);if(/^[1-7]$/.test(e.key))$('nav').children[+e.key-1]?.click()});
+route();
+</script></html>
