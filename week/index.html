@@ -99,7 +99,7 @@ main.portrait #zoom img{aspect-ratio:4/5}
   <div id="scroll"><img id="full" alt=""></div>
 </dialog>
 <div id="notice" role="status"></div>
-<script src="posts.js?v=box112"></script>
+<script src="posts.js?v=art1712b"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
@@ -123,11 +123,11 @@ function show(index){
   $('#cards').hidden=!story;
   document.querySelectorAll('#cards button').forEach((b,i)=>b.toggleAttribute('aria-current',card===i));
   document.querySelectorAll('#air button').forEach((b,i)=>b.toggleAttribute('aria-current',slide===i));
-  $('main').classList.toggle('portrait',radio||second||current===0);
-  poster.style.aspectRatio=current===0?'1':radio||second?'4/5':'5/3';
+  $('main').classList.toggle('portrait',current!==2);
+  poster.style.aspectRatio=current===0?'1':current===2?'5/3':'4/5';
   $('#first').toggleAttribute('aria-current',!second);
   $('#second').toggleAttribute('aria-current',second);
-  const n=pad(current+1),p=window.posts[current],file=story&&card?'14-'+(card+1):radio?'radio'+(slide+1):current===0?['box','box2','box4'][angle]:second?n:pad(current-1)+(current===2&&alt?'b':''),path=file+'.png?v=box112';
+  const n=pad(current+1),p=window.posts[current],file=story&&card?'14-'+(card+1):radio?'radio'+(slide+1):current===0?['box','box2','box4'][angle]:second?n:pad(current-1)+(current===2&&alt?'b':''),path=file+'.png?v=art1712b';
   $('#variants').hidden=current!==2;
   $('#angles').hidden=current!==0;
   document.querySelectorAll('#angles button').forEach((b,i)=>b.toggleAttribute('aria-current',angle===i));
