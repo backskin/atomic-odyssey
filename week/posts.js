@@ -622,7 +622,7 @@ window.posts = [
       {
         "name": "Иллюстрация",
         "key": "story02",
-        "url": "story02.png?v=c60f81f6bcc2"
+        "url": "story02.png?v=d50e1ff0b7c4"
       }
     ],
     "warn": "Возможны спойлеры"
