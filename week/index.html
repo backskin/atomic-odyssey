@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#131815">
 <meta name="robots" content="noindex">
-<title>Атомная Одиссея · Две недели публикаций</title>
+<title>Атомная Одиссея · Публикации и истории Fallout</title>
 <style>
 :root{color-scheme:dark;--bg:#121614;--text:#f8f0d9;--muted:#b7bdb0;--gold:#ffc670;--edge:#424a42;--panel:#1e2621;--mono:Consolas,"Courier New",monospace}
 *{box-sizing:border-box}
@@ -91,12 +91,12 @@ nav{margin:10px 0 24px}#zoom img{max-height:68vh}main.portrait #zoom img{max-hei
 <div class="line"><button id="copy" class="primary">Копировать текст</button><button id="link">Ссылка на пост</button><small id="count"></small></div>
 <div id="telegram"></div>
 <div id="text"></div>
-<details id="sources"><summary>Источники и материалы</summary><ul></ul></details>
+<details id="sources"><summary>Источники и материалы</summary><ul></ul><button id="refs">Копировать источники</button></details>
 </article></main>
 <footer><button id="prev">← Назад</button><small>Клавиши ← → для смены публикации</small><button id="next">Дальше →</button></footer>
 <dialog aria-label="Изображение крупно"><div class="line"><small id="info"></small><button id="scale">100%</button><button id="close">Закрыть ×</button></div><div id="scroll"><img id="full" alt=""></div></dialog>
 <div id="notice" role="status"></div>
-<script src="posts.js?v=f0fb2e6c22f857"></script>
+<script src="posts.js?v=3687b4f0c8e4fe"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), list=window.posts;
@@ -117,6 +117,7 @@ function show(i,s=0,scroll=true){
  if(p.images.length>1)p.images.forEach((v,k)=>button(v.name,$('#slides'),()=>show(pos,k,false),slide===k));
  if(p.id==='01')anchor('Покрутить в 3D ↗','../box/show.html?v=112',$('#slides'));
  $('#slides').hidden=p.images.length===1;
+ document.title=p.title+' · Атомная Одиссея';
  $('#day').textContent=p.label+(p.warn?'  /  '+p.warn:'');$('#title').textContent=p.title;
  $('#count').textContent=Array.from(p.text).length+' зн.';
  const article=$('#text');let body=p.text.startsWith(p.title+'\n\n')?p.text.slice(p.title.length+2):p.text;
@@ -129,16 +130,17 @@ function show(i,s=0,scroll=true){
  const toggle=v=>{for(const t of ['#enlarge','#image','#zoom'])$(t).disabled=v};toggle(true);
  img.onload=()=>{toggle(false);img.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;if(dlg.open)enlarge()};
  img.onerror=()=>{dlg.close();say('Не удалось загрузить изображение')};img.alt=p.title+' · '+a.name;img.src=a.url;
- history.replaceState(null,'','?day='+a.key+'#'+a.key);
+ history.replaceState(null,'','?day='+a.key+'&v=3687b4f0c8e4fe#'+a.key);
  if(scroll)window.scrollTo(0,0)
 }
 function route(){let key=location.hash.slice(1)||new URLSearchParams(location.search).get('day')||'04';
  let i=list.findIndex(v=>v.images.some(a=>a.key===key));if(i<0)i=list.findIndex(v=>v.id===(key==='13'?'14':'04'));
- show(i,list[i].images.findIndex(a=>a.key===key))}
+ show(i,list[i].images.findIndex(a=>a.key===key));if(key==='13')say('День 13 отложен. Открыли следующий пост.')}
 $('#countAll').textContent=list.length+' публикаций · VK и Telegram';
 list.forEach(p=>{el('option',p.label+'   ·   '+p.title,sel).value=p.id});sel.onchange=()=>show(sel.selectedIndex);
 $('#prev').onclick=()=>show(pos-1);$('#next').onclick=()=>show(pos+1);$('#copy').onclick=()=>copy(list[pos].text);
 $('#link').onclick=()=>copy(location.href);$('#enlarge').onclick=$('#zoom').onclick=enlarge;$('#close').onclick=()=>dlg.close();
+$('#refs').onclick=()=>copy(list[pos].sources.map(item=>item.title+'\n'+item.url).join('\n\n'));
 $('#scale').onclick=full.onclick=e=>{const box=full.getBoundingClientRect(),pane=$('#scroll'),x=e.target===full?(e.clientX-box.left)/box.width:.5,y=e.target===full?(e.clientY-box.top)/box.height:.5;
 const big=full.classList.toggle('big');$('#scale').textContent=big?'Вписать':'100%';if(big)pane.scrollTo(x*full.naturalWidth-pane.clientWidth/2,y*full.naturalHeight-pane.clientHeight/2)};
 $('#image').onclick=async()=>{try{const data=fetch(img.src).then(r=>{if(!r.ok)throw Error();return r.blob()});await navigator.clipboard.write([new ClipboardItem({'image/png':data})]);say('Картинка скопирована')}catch{say('Не удалось скопировать. Нажмите «Скачать PNG».')}};
