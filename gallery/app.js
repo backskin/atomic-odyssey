@@ -1,53 +1,98 @@
 "use strict";
 const $=s=>document.getElementById(s), viewer=$('viewer'), list=$('list'), mobile=matchMedia('(max-width:960px)');
-const sections={sheets:'Листы сценария',postcards:'Открытки',quests:'Задания',encounters:'Встречи',items:'Снаряжение',perks:'Преимущества',enemies:'Враги',hexes:'Гексы'};
+const sections={sheets:'Листы сценария',postcards:'Открытки',quests:'Задания',encounters:'Встречи',items:'Снаряжение',perks:'Преимущества',enemies:'Враги',hexes:'Гексы',references:'Памятки',special:'Особые карты',people:'Выжившие',stands:'Стенды',tokens:'Жетоны',backs:'Рубашки',errata:'Исправления'};
 const symbols=['M4 3H20V21H4Z M7 8H17 M7 12H16 M7 16H12','M2 5H22V19H2Z M2 5L12 13 22 5','M5 4H19V21H5Z M9 2H15V6H9Z M8 13L11 16 16 10','M3 3H21V21H3Z M7 7H8V8H7Z M16 16H17V17H16Z M12 12H12.3','M3 8H21V20H3Z M8 8V4H16V8 M3 12H21 M10 12V14H14V12','M12 2L15 9 22 10 17 15 18 22 12 18 6 22 7 15 2 10 9 9Z','M5 16C-2 1 26 1 19 16L16 17V21H8V17Z M8 12H9 M15 12H16 M12 18V21','M12 2L21 7V17L12 22 3 17V7Z'];
+symbols.push('M5 3H20V21H5Z M9 8H16 M9 12H16 M9 16H13','M12 2L22 12 12 22 2 12Z M12 7V14 M12 16V17','M8 8A4 4 0 1 1 16 8A4 4 0 1 1 8 8 M4 21V19Q4 14 12 14T20 19V21','M3 19H21V22H3Z M7 19V4H17V19','M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12 M8 12H16','M4 6H16V21H4Z M8 3H20V18','M4 20L5 15 18 2 22 6 9 19Z');
 const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const clean=s=>s.toLowerCase().replaceAll('ё','е').replaceAll('–','-');
-// mojave-v1
-let hw,nv,isNV=false;
-const sectionHash=k=>isNV?(k==='all'?'mojave':'mojave-'+k):k;
+const extras=new Map();
+let hw,nv,isNV=false,extra=null;
+const sectionHash=k=>{
+ const prefix=extra?'set'+extra.m:isNV?'mojave':'';
+ return prefix?prefix+(k==='all'?'':'-'+k):k
+};
+const hasGraph=d=>d.cards.some(c=>c.cat==='quests'||c.cat==='encounters')&&d.relations.length>0;
+const decodeId=id=>{try{return decodeURIComponent(id||'')}catch{return ''}};
+const cardTypes=['quests','encounters','items','perks','people','references','special','backs','errata'];
+const tokenTypes=['tokens','enemies','hexes','stands'];
 let reader,data,shown=[],current,group='',graphBuilt=false;
 const radioTabs={radio:'Все карты','radio-a':'Голубая','radio-b':'Фиолетовая','radio-x':'Набор X','radio-y':'Набор Y','radio-odds':'Вероятности'};
 const hwTabs=$('tabs').innerHTML;
 const radioCards=cards.map(c=>({...c,cat:'radio',title:c.code+' · '+c.name,label:c.note,text:c.body,faces:[c.id,c.id[0]+'-back']}));
 const isRadio=()=>Object.hasOwn(radioTabs,group);
 // catalog-v1
-const catalogs={'all-postcards':'Открытки','all-sheets':'Листы сценариев','steel':'Среднезападная Сталь'};
+const catalogs={'all-postcards':'Открытки','all-sheets':'Листы сценариев'};
 const inCatalog=()=>Object.hasOwn(catalogs,group);
-const collection=()=>inCatalog()?window.publicSet.filter(x=>group==='steel'?x.m===3:group==='all-'+x.cat):isRadio()?radioCards:data.cards;
+const collection=()=>inCatalog()?window.publicSet.filter(x=>group==='all-'+x.cat):isRadio()?radioCards:data.cards;
 function useModule(){
  const radio=isRadio();
+ const subset=$('subset');
+ subset.hidden=!extra||![6,21,22].includes(extra.m);
+ subset.replaceChildren();
+ if(!subset.hidden){
+   subset.add(new Option(extra.m===21?'Все истории':extra.m===6?'Все приключения':'Все наборы',''));
+   for(const name of new Set(extra.cards.map(x=>x.group).filter(Boolean)))subset.add(new Option(name,name));
+   subset.onchange=render;
+ }
  if(inCatalog()){
    $('trail').textContent=catalogs[group];
    $('types').hidden=$('types').previousElementSibling.hidden=true;
    $('search').placeholder='Сценарий или фракция';
    $('search').setAttribute('aria-label',$('search').placeholder);
-   $('tabs').innerHTML='<a href="#all-postcards">Открытки</a><a href="#all-sheets">Листы</a><a href="#steel">Сталь</a>';
+   $('tabs').innerHTML='<a href="#all-postcards">Открытки</a><a href="#all-sheets">Листы</a>';
    return;
  }
- $('trail').textContent=radio?'Радио Пустоши':isNV?'Пустошь Мохаве':'Голливудская пустошь';
+ $('trail').textContent=radio?'Радио Пустоши':extra?extra.title:isNV?'Пустошь Мохаве':'Голливудская пустошь';
  $('search').placeholder=radio?'Поиск по передачам':'Поиск по сценарию';
  $('search').setAttribute('aria-label',$('search').placeholder);
- $('tabs').innerHTML=radio?Object.entries(radioTabs).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join(''):isNV?hwTabs.replace(/href="#(\w+)"/g,(_,k)=>'href="#'+sectionHash(k)+'"'):hwTabs;
- if(isNV&&!data.memo)$('tabs').querySelector('[href="#mojave-rules"]')?.remove();
+ $('tabs').innerHTML=radio?Object.entries(radioTabs).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join(''):hwTabs.replace(/href="#(\w+)"/g,(_,k)=>'href="#'+sectionHash(k)+'"');
+ if(!radio){
+  for(const [k,show] of Object.entries({
+   rules:!!data.memo,plot:!extra||hasGraph(data),
+   cards:data.cards.some(c=>cardTypes.includes(c.cat)),tokens:data.cards.some(c=>tokenTypes.includes(c.cat))
+  }))if(!show)$('tabs').querySelector('[href="#'+sectionHash(k)+'"]')?.remove()
+ }
  showTypes();
  $('types').hidden=radio;
  $('types').previousElementSibling.hidden=radio;
 }
-const path=(c,i=0,small=false)=>c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png':(c.m===0?'mojave/':'hollywood/')+c.faces[i]+(small?'-small':'')+'.webp';
+const mediaBase=(window.extraMediaBase||'./').replace(/\/?$/,'/');
+const path=(c,i=0,small=false)=>c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png':(c.m===0?'mojave/':extras.has(c.m)?mediaBase+'set'+c.m+'/':'hollywood/')+c.faces[i]+(small?'-small':'')+'.webp';
 const fold=x=>{document.body.classList.toggle('fold',x);$('fold').setAttribute('aria-expanded',String(!x));$('sidebar').inert=x};
 fold(mobile.matches); mobile.onchange=()=>fold(mobile.matches);
 $('fold').onclick=()=>fold(!document.body.classList.contains('fold'));$('shade').onclick=()=>fold(true);
 $('size').oninput=()=>document.body.style.setProperty('--width',$('size').value+'px');
-function init([x,y]){
+async function init([x,y]){
+ const entries=await fetch('ready.json').then(r=>r.json());
+ const bundles=await Promise.allSettled(entries.map(async e=>{
+   if(!Number.isInteger(e.m)||e.m===18)throw Error('Неверный номер набора');
+   const r=await fetch('set'+e.m+'.json');
+   if(!r.ok)throw Error('Нет набора '+e.m);
+   const set=await r.json();
+   if(!set.cards.length)throw Error('Пустой набор '+e.m);
+   for(const c of set.cards)c.m=e.m;
+   return {...set,...e,relations:set.relations||[],memo:set.memo||''};
+ }));
+ for(const bundle of bundles){
+   if(bundle.status!=='fulfilled'){console.error(bundle.reason);continue}
+   const e=bundle.value;
+   extras.set(e.m,e);
+   const a=document.createElement('a');
+   a.id='setHome'+e.m;a.href='#set'+e.m;
+   const img=document.createElement('img'),label=document.createElement('span');
+   img.src=e.m+'.svg';img.alt='';label.textContent=e.title;
+   a.append(img,label);
+   $(e.module?'moreModules':'moreScenarios').append(a);
+ }
  hw=x;nv=y;data=hw;
  for(const c of nv.cards)c.m=0;
  reader=createReader();
  radioStats(cards,$('stats'));
- $('wait').innerHTML=['Нашествие гулей','Город моторов','Красная угроза'].map(t=>'<div aria-disabled="true" title="Пока недоступно">'+icon('M5 10H19V21H5Z M8 10V7A4 4 0 0 1 16 7V10 M12 14V17')+t+'</div>').join('');
-
+ $('fold').onclick=()=>{
+   fold(!document.body.classList.contains('fold'));
+   if(!document.body.classList.contains('fold'))$('sidebar').querySelector('a[aria-current]')?.scrollIntoView({block:'nearest'});
+ };
  $('search').oninput=render;
  document.addEventListener('click',e=>{
   const a=e.target.closest('nav a,#tabs a');if(!a)return;
@@ -57,27 +102,49 @@ function init([x,y]){
  window.addEventListener('hashchange',route);route()
 }
 function showTypes(){
- $('types').innerHTML=Object.entries(sections).map(([k,v],i)=>'<a href="#'+sectionHash(k)+'">'+icon(symbols[i])+'<span>'+v+'</span><b>'+data.cards.filter(c=>c.cat===k).length+'</b></a>').filter((_,i)=>data.cards.some(c=>c.cat===Object.keys(sections)[i])).join('');
+ $('types').innerHTML=Object.entries(sections).map(([k,v],i)=>{
+    const count=data.cards.filter(c=>c.cat===k).length;
+    return count?'<a href="#'+sectionHash(k==='tokens'?'markers':k)+'">'+icon(symbols[i])+'<span>'+v+'</span><b>'+count+'</b></a>':''
+ }).join('');
 }
 function route(){
- const [raw,id,back]=location.hash.slice(1).split('/');
+ const [routeKey,rawId,back]=location.hash.slice(1).split('/');
+ let id=decodeId(rawId);
+ if(routeKey==='steel'&&id){
+   const legacy=window.publicSet.find(c=>c.id===id&&c.m===3);
+   if(legacy?.cat==='postcards')id='postcard-'+id;
+   if(legacy?.cat==='sheets')id=extras.get(3)?.cards.filter(c=>c.cat==='sheets')[Number(id.split('-').pop())]?.id||id;
+ }
+ const raw=routeKey==='steel'?'set3':routeKey;
  const nextNV=raw==='mojave'||raw.startsWith('mojave-');
- const changed=nextNV!==isNV;
- isNV=nextNV;data=isNV?nv:hw;
- const key=isNV?(raw.slice(7)||'all'):raw;
- const section=[...Object.keys(catalogs),...Object.keys(radioTabs),...Object.keys(sections),'all','cards','tokens','plot','rules'].includes(key)?key:'all';
+ const nextSet=/^set(\d+)(?:-(.+))?$/.exec(raw);
+ const selected=nextSet?extras.get(Number(nextSet[1]))||null:null;
+ const changed=nextNV!==isNV||selected!==extra;
+ extra=selected;isNV=nextNV;data=extra||(isNV?nv:hw);
+ const key=extra?(nextSet[2]||'all'):isNV?(raw.slice(7)||'all'):raw;
+ const valid=[...Object.keys(sections),'all','cards','tokens','markers','plot','rules'];
+ if(!extra&&!isNV)valid.push(...Object.keys(catalogs),...Object.keys(radioTabs));
+ const section=valid.includes(key)&&!(extra&&key==='plot'&&!hasGraph(extra))?key:'all';
  if(changed||group!==section){group=section;useModule();$('search').value='';render()}
- if(id&&collection().some(c=>c.id===id))reader.open(collection().find(c=>c.id===id),back==='back');else viewer.close()
+ if(id&&collection().some(c=>c.id===id))reader.open(collection().find(c=>c.id===id),back==='back'?1:back==='3'?2:0);else viewer.close()
 }
 function render(){
  reader.reset()
- document.querySelectorAll('nav a,#tabs a').forEach(a=>{if(a.hash==='#'+sectionHash(group)||!inCatalog()&&a.id===(isRadio()?'radioHome':isNV?'nvHome':'home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.querySelectorAll('nav a,#tabs a').forEach(a=>{if(a.hash==='#'+sectionHash(group)||!inCatalog()&&a.id===(isRadio()?'radioHome':extra?'setHome'+extra.m:isNV?'nvHome':'home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('content').scrollTop=0;
  const stats=group==='radio-odds';
  $('odds').hidden=!stats;
  if(stats){$('graph').hidden=list.hidden=$('tools').hidden=true;shown=[];return}
  const plot=group==='plot', rules=group==='rules';
  $('graph').hidden=!plot;list.hidden=plot;$('tools').hidden=plot||rules;
+ if(plot&&extra){
+   shown=data.cards.filter(c=>['quests','encounters'].includes(c.cat)||(data.m===21&&c.cat==='items'));
+   if(graphBuilt!==extra.m){
+     $('graph').replaceChildren();
+     window.renderStoryGraph($('graph'),openCard,data);graphBuilt=extra.m;
+   }
+   return
+ }
  if(plot&&isNV){
    shown=data.cards.filter(c=>/^NV\d\d$/.test(c.id));
    if(graphBuilt!=='mojave'){window.renderMojave($('graph'),openCard,data);graphBuilt='mojave'}
@@ -88,25 +155,29 @@ function render(){
   shown=data.cards;list.innerHTML=data.memo.split(/\n+/).filter(Boolean).map(s=>{let t=s.startsWith('#')?'h3':'p';return '<'+t+'>'+esc(s.replace(/^#+ /,'')).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/H\d{2}/g,k=>'<a style="color:var(--sand);text-decoration:underline" href="#rules/'+k+'">'+k+'</a>')+'</'+t+'>'}).join('');return
  }
  const q=clean($('search').value.trim()).replace(/^н(?=\d)/,'h');
- const cats=inCatalog()?['postcards','sheets']:isRadio()?['radio']:group==='all'?Object.keys(sections):group==='cards'?['quests','encounters','items','perks']:group==='tokens'?['enemies','hexes']:[group];
+ const cats=inCatalog()?['postcards','sheets']:isRadio()?['radio']:group==='all'?Object.keys(sections):group==='cards'?cardTypes:group==='tokens'?tokenTypes:group==='markers'?['tokens']:[group];
  shown=[];list.replaceChildren();
  for(const cat of cats){
   const arr=collection().filter(c=>{
    if(c.cat!==cat)return false;
+   if($('subset').value&&c.group!==$('subset').value)return false;
    if(cat==='radio'){
     const deck=group.split('-')[1];
     const mix=(c.id[0]==='a')===(Number(c.id.slice(1))%2===1)?'x':'y';
     if(deck&&deck!==mix&&c.id[0]!==deck)return false;
    }
-   return clean([c.id,c.title,c.label,c.text,sections[cat]].join(' ')).includes(q)
+   return clean([c.id,c.title,c.group,c.label,c.text,sections[cat]].join(' ')).includes(q)
   });if(!arr.length)continue;
   shown.push(...arr);
   const section=document.createElement('section');
   section.innerHTML='<h3>'+(cat==='radio'?({radio:'Все передачи','radio-a':'Голубая колода','radio-b':'Фиолетовая колода','radio-x':'Набор X · нечётные А и чётные Б','radio-y':'Набор Y · чётные А и нечётные Б'})[group]:sections[cat])+' <span>'+arr.length+'</span></h3><div class="grid '+cat+'"></div>';
   for(const c of arr){
    const a=document.createElement('article');a.dataset.key=c.id;
-   const id=/^(?:H|NV)\d\d$|^A\d+$/.test(c.id)?'<b>'+c.id+'</b> · ':'';
+   const id=(['quests','encounters'].includes(c.cat)||/^A\d+$/.test(c.id))?'<b>'+esc(c.id)+'</b> · ':'';
    a.innerHTML='<button class="open" aria-label="Открыть '+esc(c.title)+'"><img loading="lazy" alt="'+esc(c.title)+'" src="'+path(c,0,true)+'"></button><h4>'+id+esc(c.title)+'</h4><small>'+esc(c.label)+'</small><div class="controls"></div>';
+   if(c.group&&extra&&[6,21,22].includes(extra.m)){
+     const caption=a.querySelector('small');caption.textContent=c.group+' · '+caption.textContent;
+   }
    reader.mount(c,a);section.lastChild.append(a)
   }list.append(section)
  }

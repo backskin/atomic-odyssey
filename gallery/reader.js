@@ -123,14 +123,16 @@ function createReader(){
  const button=(label,fn)=>{const b=make('button','',label);b.type='button';b.onclick=fn;return b};
  const source=f=>f.p;
  const hwRelations=[["sheet174", "H01", "Открыть при подготовке"], ["sheet174", "H15", "Добавить в колоду Пустоши"], ["sheet174", "H19", "Добавить в колоду Пустоши"], ["sheet174", "H22", "Добавить в колоду поселений"], ["09a", "H01", "Первое задание Братства"], ["09b", "H01", "Первое задание НКР"], ["H01", "H02", "1 · Расспросить осведомителя Братства"], ["H01", "H03", "2 · Найти Уилзига через торговцев"], ["H02", "H04", "1 · Сдать голову Уилзига Братству"], ["H02", "H06", "2 · Нанять охотников за 3 крышки, добавить встречу"], ["H02", "H03", "3 · Укрыть раненого"], ["H03", "H04", "1 · Передать учёного Братству, сохранить план"], ["H03", "H05", "2 · Доставить учёного и сохранить план или 3 · Вывести его из Филли без плана"], ["H04", "H07", "1 · Вызвать подкрепление, добавить встречу"], ["H04", "H09", "2 · Выдать маршрут конвоя"], ["H05", "H07", "1 · Выманить охрану, добавить встречу"], ["H05", "H09", "2 · Навести дозорных на разведчиков"], ["H06", "H05", "1 · Провести Люси к Молдейвер"], ["H06", "H04", "2 · Показать патрулю настоящий свёрток"], ["H07", "H08", "1 · Опечатать склад"], ["H07", "H09", "2 · Выкрасть ампулу, без плана получить 2 урона"], ["H08", "H11", "1 · Отправить груз в бункер, код не введён"], ["H08", "H09", "2 · Подменить ящик и доставить ампулу"], ["H09", "H10", "1 · Дать Молдейвер рассказать о Роуз, сразу разыграть встречу"], ["H09", "H12", "2 · Вывести Хэнка тайком или 3 · Освободить силой, код не введён"], ["H10", "H11", "1 · Оставить ворота открытыми, положить крышку за введённый код"], ["H10", "H12", "2 · Заблокировать вход, положить крышку за введённый код"], ["H11", "H13", "1 · Обстрел независимо от кода или 2 · Сапёры, если на задании нет крышки"], ["H11", "H14", "2 · Вывести сапёров к залу, если на задании есть крышка"], ["H12", "H13", "1 · Вооружить добровольцев независимо от кода или 2 · Собрать проводников, если на задании нет крышки"], ["H12", "H14", "2 · Собрать проводников, если на задании есть крышка"], ["H15", "H17", "1 · Победить Заглота, добавить встречу"], ["H15", "H16", "2 · Выследить Заглота"], ["H16", "H17", "1 · Найти историю болезни, когда сняты все крышки, добавить встречу"], ["H16", "A167", "1 · Найти историю болезни после снятия всех крышек и получить рюкзак"], ["H16", "H18", "2 · Найти записи о пропавших"], ["H17", "H18", "1 · Успешно расспросить санитара или 2 · Нанять проводника и положить крышку"], ["H19", "H20", "2 · Победить двух врагов подряд, добавить встречу и оказаться в розыске"], ["H19", "H21", "3 · Успешно отпереть кузов"], ["H20", "H21", "1 · Застрелить Букера или 2 · Запугать его. При успехе снять розыск"], ["H22", "H23", "1 · Прочесть приговор или 2 · Успешно потребовать долю"], ["H23", "H24", "1 · Закупить провиант и сохранить накладную или 2 · Договориться о работе. Добавить встречу"]];
- const scenarioCards=[...hw.cards,...nv.cards];
+ const allSets=[{m:2,cards:hw.cards,relations:hwRelations},{...nv,m:0},...extras.values()];
+ const setsById=new Map(allSets.map(set=>[set.m,set]));
+ const scenarioCards=allSets.flatMap(set=>set.cards);
  const byId=new Map(),models=new Map(),pngCache=new Map();
  for(const c of [...scenarioCards,...window.publicSet,...radioCards]){
-    const x={raw:c,code:c.id,m:c.m??2,title:c.title,cat:c.cat,type:c.label,group:c.label,
-      faces:c.faces.map((file,i)=>({label:i?(deckCard(c)?'Рубашка':'Оборот'):c.title,p:{src:c.cat==='postcards'&&i?c.id+'-e1.png':file,cache:path(c,i),preview:path(c,i,true)}}))};
+    const x={raw:c,code:c.id,m:c.m??2,title:c.title,cat:c.cat,type:c.label,group:c.group||c.label,
+      faces:c.faces.map((file,i)=>({label:c.faceLabels?.[i]||(i?(deckCard(c)?'Рубашка':'Оборот'):c.title),p:{src:c.cat==='postcards'&&i?c.id+'-e1.png':file,cache:path(c,i),preview:path(c,i,true)}}))};
     models.set(c,x);if(scenarioCards.includes(c))byId.set(x.m+"/"+c.id,x);
  }
- const library={rows:[...byId.values()],scans:[],edges:[...hwRelations.map(([a,b])=>['2/'+a,'2/'+b]),...nv.relations.map(([a,b])=>['0/'+a,'0/'+b])]};
+ const library={rows:[...byId.values()],scans:[],edges:allSets.flatMap(set=>set.relations.map(([a,b])=>[set.m+'/'+a,set.m+'/'+b]))};
  "use strict";
 function printedCardCode(x) {
     if (['quests', 'encounters', 'postcards'].includes(x.cat) && ((x.m === 2 && /^H[1-9]$/.test(x.code)) || (x.m === 3 && /^FT[1-9]$/.test(x.code))))
@@ -139,7 +141,7 @@ function printedCardCode(x) {
 }
 const cardPaths = (() => {
     const key = (x) => x.m + '/' + (x.code || x.title);
-    const byKey = new Map([...library.rows, ...library.scans].filter(x => (x.code || x.obtain || document.body.dataset.cq) && ['quests', 'encounters', 'references', 'items', 'sheets', 'postcards'].includes(x.cat)).map(x => [key(x), x]));
+    const byKey = new Map([...library.rows, ...library.scans].filter(x => (x.code || x.obtain || document.body.dataset.cq) && Object.hasOwn(sections,x.cat)).map(x => [key(x), x]));
     const from = new Map(), to = new Map();
     function push(map, a, b) {
         const target = byKey.get(b);
@@ -280,7 +282,7 @@ const tiles = new Map();
         if (count > 1) {
             const next = (sheetSide(x) + 1) % count;
             const peek = deckCard(x) && x.faces[1]?.label.startsWith('Рубашка');
-            const flip = button(peek ? (next ? '↻ Рубашка' : '↻ Лицо') : '↻ Перевернуть', () => {
+            const flip = button(count>2?'↻ '+(x.raw.faceLabels?.[next]||((idx(x)+1)+' из '+count)):peek ? (next ? '↻ Рубашка' : '↻ Лицо') : '↻ Перевернуть', () => {
                 const owner = inDialog ? dialog : tiles.get(x);
                 const selector = inDialog ? '#stage .art' : '.open .art';
                 const old = owner?.querySelector(selector);
@@ -376,11 +378,11 @@ const tiles = new Map();
  const stage=$('stage'),stack=[],faceUrls=new Map();
  let active=null,first=false;
  const locationOf=x=>x.raw?.thumbs||x.cat==='radio'?group:(isRadio()||inCatalog()?'all':group);
- const stateUrl=x=>'#'+sectionHash(locationOf(x))+'/'+x.code+(idx(x)?'/back':'');
+ const stateUrl=x=>'#'+sectionHash(locationOf(x))+'/'+encodeURIComponent(x.code)+(idx(x)===2?'/3':idx(x)?'/back':'');
  function updateTools(){
    const allBack=[...tiles.keys()].every(x=>x.faces.length<2||idx(x));
    deckFlip.hidden=![...tiles.keys()].some(x=>x.faces.length>1);
-   paired.hidden=![...tiles.keys()].some(x=>x.cat==='postcards');
+   paired.hidden=![...tiles.keys()].some(x=>!!starter(x));
    deckFlip.textContent=['postcards','all-postcards'].includes(group)?(allBack?'Прологи':'Эпилоги'):(allBack?'Лица':'Обороты');
    deckFlip.setAttribute('aria-pressed',String(allBack))
  }
@@ -404,7 +406,7 @@ const tiles = new Map();
  function art(x,full=false){
     const f=x.faces[idx(x)],img=make('img','art');
     img.alt=x.title;img.draggable=false;img.loading=full?'eager':'lazy';
-    if(!full)img.style.aspectRatio=({radio:'504/760',sheets:'2200/2783',postcards:'12/7',items:'41/63',perks:'63/41',enemies:'1',hexes:'2398/2740'})[x.cat]||'57/89';
+    if(!full)img.style.aspectRatio=({tokens:'1',people:'41/63',stands:'1',radio:'504/760',sheets:'2200/2783',postcards:'12/7',items:'41/63',perks:'63/41',enemies:'1',hexes:'2398/2740'})[x.cat]||'57/89';
     img.classList.toggle('bleed',x.cat==='radio'&&(full||idx(x)===1));
     if(!full)img.classList.toggle('turned',turned.has(f));
     if(upright.has(f)){
@@ -414,13 +416,13 @@ const tiles = new Map();
     return img
  }
  function pathsFor(x){
-    if(!byId.has(x.m+"/"+x.code)||!(cardPaths.story(x)||x.m===0||['sheet174','09a','09b','A167'].includes(x.code)))return;
+    if(x.raw?.thumbs||!byId.has(x.m+"/"+x.code)||!(cardPaths.story(x)||extras.has(x.m)||x.m===0||['sheet174','09a','09b','A167'].includes(x.code)))return;
     const root=cardPaths.panels(byId.get(x.m+"/"+x.code),target=>jump(target,x));
     for(const d of root.querySelectorAll('details')){
        const incoming=d.dataset.direction==='in';
        for(const b of d.querySelectorAll('button')){
-          const target=b.dataset.target.split('/')[1];
-          const rel=(x.m===0?nv.relations:hwRelations).find(([a,k])=>incoming?k===x.code&&a===target:a===x.code&&k===target);
+          const target=b.dataset.target.slice(b.dataset.target.indexOf('/')+1);
+          const rel=setsById.get(x.m).relations.find(([a,k])=>incoming?k===x.code&&a===target:a===x.code&&k===target);
           if(!rel)throw Error('Нет перехода '+x.code+' '+target);
           b.append(make('small','reason',rel[2]))
        }
@@ -435,6 +437,14 @@ const tiles = new Map();
  }
  function starter(x){
     if(x.cat!=='postcards')return;
+    if(extras.has(x.m)&&!x.raw.thumbs){
+       const q=byId.get(x.m+'/'+x.raw.starter);
+       if(q)return {...q,faces:q.faces.slice(0,1)}
+       if(x.m===22){
+         const entry=window.publicSet.find(c=>'postcard-'+c.id===x.code&&c.code===x.raw.starter&&c.task);
+         if(entry)return {cat:'quests',title:'Первое задание '+entry.code,code:entry.code,faces:[{p:{cache:entry.task,preview:entry.task}}]}
+       }
+    }
     if(x.m===0||x.code==='09a'||x.code==='09b'){
        const firstCard=byId.get(x.m===0?'0/NV01':'2/H01');
        return {...firstCard,faces:firstCard.faces.slice(0,1)}
@@ -494,6 +504,7 @@ const tiles = new Map();
        const flip=bar.querySelector('.cardFlip');if(flip)flip.id='reverse';
        const turn=bar.querySelector('.rotate180');if(turn)turn.id='rotate'
     }
+    if(x.raw.faceLabels?.length>1&&!first)$('title').textContent+=' · '+x.faces[idx(x)].label;
     $('actions').replaceChildren(bar);
     $('links').replaceChildren();
     if(stack.length){
@@ -505,17 +516,18 @@ const tiles = new Map();
        $('links').append(button(first?'К открытке':'Первое задание · '+q.code,toggleFirst));
        if(!first)bar.append(modalPair);
        if(compare||first){const save=button('Копировать '+q.code+' PNG',()=>copy(save,q));bar.append(save)}
-       $('links').append(button('Лист сценария',()=>location.hash=x.raw.thumbs?'all-sheets/map-'+x.raw.m+'-0':x.m===0?'mojave-sheets/sheet69':'sheets/sheet174'))
+       const edition=x.m===22?window.publicSet.find(c=>'postcard-'+c.id===x.code)?.m:x.m;
+       if(edition!=null)$('links').append(button('Лист сценария',()=>location.hash=x.m===22?'all-sheets/map-'+edition+'-0':x.raw.thumbs?'all-sheets/map-'+x.raw.m+'-0':extra?sectionHash('sheets'):x.m===0?'mojave-sheets/sheet69':'sheets/sheet174'))
     }else if(x.raw.thumbs){
        for(const c of window.publicSet.filter(c=>c.m===x.raw.m&&c.task))$('links').append(button(c.title,()=>location.hash='all-postcards/'+c.id))
     }
     const links=pathsFor(first&&q?q:x);if(links)$('links').append(links);
-    if(cardPaths.story(x)&&!first)$('links').append(button('Граф квеста',()=>{closeView();location.hash=sectionHash('plot')}))
+    if(cardPaths.story(x)&&!first&&(!extra||hasGraph(extra)))$('links').append(button('Граф квеста',()=>{closeView();location.hash=sectionHash('plot')}))
  }
  function open(c,back){
     const x=models.get(c);if(!x)return;
     stack.length=0;
-    if(back!==undefined){side.set(x,Number(back&&x.faces.length>1));refresh(x)}
+    if(back!==undefined){side.set(x,Number(back)<x.faces.length?Number(back):0);refresh(x)}
     present(x)
  }
  return {mount,open,updateTools,reset(){tiles.clear();updateTools()},move(n){
