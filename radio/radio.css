@@ -58,3 +58,19 @@ dt{font-weight:700;color:var(--gold)}dd{margin:0 0 10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 @media(max-width:365px){.tools button{font-size:11px;padding:12px 5px}.tools{gap:4px}}
+.odds{margin-left:auto;color:var(--gold);font-size:14px;padding:10px 0}
+#odds{margin-top:60px;padding-top:32px;border-top:1px solid var(--line)}
+#odds h2{margin:10px 0;font-size:clamp(28px,4vw,50px);text-transform:uppercase}
+#odds p{max-width:80ch;line-height:1.6;color:#c1d0cc}
+.scroll{overflow:auto;border-radius:10px;border:1px solid var(--line);margin:24px 0}
+table{border-collapse:collapse;width:100%;text-align:center;min-width:790px;font-variant-numeric:tabular-nums}
+td,th{padding:12px 8px;border-bottom:1px solid var(--line);width:13%}
+th{background:#1d3436;font-size:14px}
+th:first-child{position:sticky;left:0;text-align:left;width:22%;padding-left:16px}
+td{font-weight:700;background:#112327}
+tr:nth-child(even) td{background:#152b2f}
+tr>:nth-child(3){color:#8dd1ff}tr>:nth-child(6){color:#dcb0fc}
+tr:nth-child(8) th, tr:nth-child(10) th{color:var(--gold)}
+small{display:block;color:#9cafac;font-size:12px;font-weight:500}
+tr:hover td{background:#274143}
+@media(max-width:750px){.odds{justify-content:center;width:100%;padding-bottom:0}#odds p{font-size:14px}th:first-child{width:135px;padding-left:7px}td,th{font-size:13px}table{min-width:655px}}
