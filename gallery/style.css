@@ -37,3 +37,28 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
 @media(max-width:960px){main{margin:0}header{padding-left:66px;gap:10px}body:not(.fold) #shade{display:block;position:fixed;inset:0;background:#0009;height:100%;z-index:3;border:0}#trail{font-size:24px}}
 @media(max-width:680px){header,.fold header{padding:10px 10px 10px 14px}#trail{margin-left:49px;line-height:42px}#tabs{font-size:12px;gap:3px}#tabs a{padding:7px 6px}#fold{top:8px}#tools label{display:none}.sheets,.postcards{grid-template-columns:1fr}.bar{gap:4px;padding:7px;font-size:12px}.bar button{padding:0 7px}.grid{gap:21px 12px}.grid:not(.sheets,.postcards,.perks){grid-template-columns:repeat(2,minmax(0,1fr))}article .controls button{font-size:11px;padding:0 5px}article h4{font-size:15px}}
 @media(max-width:365px){#tabs a{padding:6px 4px;font-size:11px}.bar strong{font-size:17px}}
+#tabs{max-width:100%}
+#tabs a[href="#radio-a"]:not([aria-current]){color:#91caf7}
+#tabs a[href="#radio-b"]:not([aria-current]){color:#d7adff}
+.radio .open img{border-radius:5%/3.32%}
+img.bleed{clip-path:inset(3.37% 4.76% round 4.5% / 3%)}
+#odds{padding:20px 0;--gold:var(--sand)}
+#odds h2{font:550 30px cond;color:var(--sand);margin:5px 0}
+#odds p{line-height:1.6;max-width:82ch;font-weight:500}
+#odds .scroll{overflow:auto;border-radius:10px;border:1px solid var(--line);margin:18px 0}
+#odds table{border-collapse:collapse;width:100%;text-align:center;min-width:750px;font-variant-numeric:tabular-nums}
+#odds :is(td,th){padding:11px 7px;border-bottom:1px solid var(--line);width:13%;font-size:14px}
+#odds th{background:#1d3436}
+#odds th:first-child{position:sticky;left:0;text-align:left;width:22%;padding-left:12px}
+#odds td{background:#112327}
+#odds tr:nth-child(even) td{background:#152b2f}
+#odds tr>:nth-child(3){color:#8dd1ff}
+#odds tr>:nth-child(6){color:#dcb0fc}
+#odds tr:is(:nth-child(8),:nth-child(10)) th{color:var(--sand)}
+#odds small{display:block;color:#9cafac;font-size:12px;font-weight:500}
+#odds tr:hover td{background:#274143}
+@media(max-width:750px){#odds table{min-width:655px}#odds :is(td,th){font-size:12px}#odds th:first-child{width:130px}#odds p{font-size:14px}}
+@media(max-width:620px){
+ #tabs:has(a[href="#radio"]){display:grid;grid-template-columns:repeat(3,1fr);width:100%;text-align:center}
+ #tabs a[href^="#radio"]{padding-inline:2px}
+}

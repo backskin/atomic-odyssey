@@ -6,28 +6,50 @@ const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></sv
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const clean=s=>s.toLowerCase().replaceAll('ё','е').replaceAll('–','-');
 let data,shown=[],current,side=0,group='',graphBuilt=false;
-const path=(c,i=0,small=false)=>'hollywood/'+c.faces[i]+(small?'-small':'')+'.webp';
+const radioTabs={radio:'Все карты','radio-a':'Голубая','radio-b':'Фиолетовая','radio-x':'Набор X','radio-y':'Набор Y','radio-odds':'Вероятности'};
+const hwTabs=$('tabs').innerHTML;
+const radioCards=cards.map(c=>({...c,cat:'radio',title:c.code+' · '+c.name,label:c.note,text:c.body,faces:[c.id,c.id[0]+'-back']}));
+const isRadio=()=>Object.hasOwn(radioTabs,group);
+const collection=()=>isRadio()?radioCards:data.cards;
+function useModule(){
+ const radio=isRadio();
+ $('trail').textContent=radio?'Радио Пустоши':'Голливудская пустошь';
+ $('search').placeholder=radio?'Поиск по передачам':'Поиск по сценарию';
+ $('search').setAttribute('aria-label',$('search').placeholder);
+ $('tabs').innerHTML=radio?Object.entries(radioTabs).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join(''):hwTabs;
+ $('types').hidden=radio;
+ $('types').previousElementSibling.hidden=radio;
+}
+const path=(c,i=0,small=false)=>c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png':'hollywood/'+c.faces[i]+(small?'-small':'')+'.webp';
 const fold=x=>{document.body.classList.toggle('fold',x);$('fold').setAttribute('aria-expanded',String(!x));$('sidebar').inert=x};
 fold(mobile.matches); mobile.onchange=()=>fold(mobile.matches);
 $('fold').onclick=()=>fold(!document.body.classList.contains('fold'));$('shade').onclick=()=>fold(true);
 $('size').oninput=()=>document.body.style.setProperty('--width',$('size').value+'px');
 function init(x){
  data=x;
+ radioStats(cards,$('stats'));
  $('wait').innerHTML=['Пустошь Мохаве','Нашествие гулей','Сталь Среднего Запада','Город моторов','Красная угроза'].map(t=>'<div aria-disabled="true" title="Пока недоступно">'+icon('M5 10H19V21H5Z M8 10V7A4 4 0 0 1 16 7V10 M12 14V17')+t+'</div>').join('');
  $('types').innerHTML=Object.entries(sections).map(([k,v],i)=>'<a href="#'+k+'">'+icon(symbols[i])+'<span>'+v+'</span><b>'+data.cards.filter(c=>c.cat===k).length+'</b></a>').join('');
  $('search').oninput=render;
- document.querySelectorAll('nav a,#tabs a').forEach(a=>a.onclick=()=>{if(mobile.matches)fold(true);$('search').value='';if(a.hash===location.hash)render()});
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('nav a,#tabs a');if(!a)return;
+  if(mobile.matches)fold(true);
+  $('search').value='';if(a.hash===location.hash)render()
+ });
  window.addEventListener('hashchange',route);route()
 }
 function route(){
  const [key,id,back]=location.hash.slice(1).split('/');
- const section=[...Object.keys(sections),'all','cards','tokens','plot','rules'].includes(key)?key:'all';
- if(group!==section){group=section;$('search').value='';render()}
- if(id&&data.cards.some(c=>c.id===id)){show(id);if(back==='back'&&current.faces.length>1){side=1;paint()}}else viewer.close()
+ const section=[...Object.keys(radioTabs),...Object.keys(sections),'all','cards','tokens','plot','rules'].includes(key)?key:'all';
+ if(group!==section){group=section;useModule();$('search').value='';render()}
+ if(id&&collection().some(c=>c.id===id)){show(id);if(back==='back'&&current.faces.length>1){side=1;paint()}}else viewer.close()
 }
 function render(){
- document.querySelectorAll('nav a,#tabs a').forEach(a=>{if(a.hash==='#'+group||a.id==='home')a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.querySelectorAll('nav a,#tabs a').forEach(a=>{if(a.hash==='#'+group||a.id===(isRadio()?'radioHome':'home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('content').scrollTop=0;
+ const stats=group==='radio-odds';
+ $('odds').hidden=!stats;
+ if(stats){$('graph').hidden=list.hidden=$('tools').hidden=true;shown=[];return}
  const plot=group==='plot', rules=group==='rules';
  $('graph').hidden=!plot;list.hidden=plot;$('tools').hidden=plot||rules;
  if(plot){shown=data.cards.filter(c=>/^H\d\d$/.test(c.id));if(!graphBuilt){window.renderGraph($('graph'),openCard);graphBuilt=true}return}
@@ -35,23 +57,31 @@ function render(){
   shown=data.cards;list.innerHTML=data.memo.split(/\n+/).filter(Boolean).map(s=>{let t=s.startsWith('#')?'h3':'p';return '<'+t+'>'+esc(s.replace(/^#+ /,'')).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/H\d{2}/g,k=>'<a style="color:var(--sand);text-decoration:underline" href="#rules/'+k+'">'+k+'</a>')+'</'+t+'>'}).join('');return
  }
  const q=clean($('search').value.trim()).replace(/^н(?=\d)/,'h');
- const cats=group==='all'?Object.keys(sections):group==='cards'?['quests','encounters','items','perks']:group==='tokens'?['enemies','hexes']:[group];
+ const cats=isRadio()?['radio']:group==='all'?Object.keys(sections):group==='cards'?['quests','encounters','items','perks']:group==='tokens'?['enemies','hexes']:[group];
  shown=[];list.replaceChildren();
  for(const cat of cats){
-  const arr=data.cards.filter(c=>c.cat===cat&&clean([c.id,c.title,c.label,c.text,sections[cat]].join(' ')).includes(q));if(!arr.length)continue;
+  const arr=collection().filter(c=>{
+   if(c.cat!==cat)return false;
+   if(cat==='radio'){
+    const deck=group.split('-')[1];
+    const mix=(c.id[0]==='a')===(Number(c.id.slice(1))%2===1)?'x':'y';
+    if(deck&&deck!==mix&&c.id[0]!==deck)return false;
+   }
+   return clean([c.id,c.title,c.label,c.text,sections[cat]].join(' ')).includes(q)
+  });if(!arr.length)continue;
   shown.push(...arr);
   const section=document.createElement('section');
-  section.innerHTML='<h3>'+sections[cat]+' <span>'+arr.length+'</span></h3><div class="grid '+cat+'"></div>';
+  section.innerHTML='<h3>'+(cat==='radio'?({radio:'Все передачи','radio-a':'Голубая колода','radio-b':'Фиолетовая колода','radio-x':'Набор X · нечётные А и чётные Б','radio-y':'Набор Y · чётные А и нечётные Б'})[group]:sections[cat])+' <span>'+arr.length+'</span></h3><div class="grid '+cat+'"></div>';
   for(const c of arr){
    const a=document.createElement('article');a.dataset.key=c.id;
    const id=/^H\d\d$|^A\d+$/.test(c.id)?'<b>'+c.id+'</b> · ':'';
    a.innerHTML='<button class="open" aria-label="Открыть '+esc(c.title)+'"><img loading="lazy" alt="'+esc(c.title)+'" src="'+path(c,0,true)+'"></button><h4>'+id+esc(c.title)+'</h4><small>'+esc(c.label)+'</small><div class="controls"></div>';
    const img=a.querySelector('img');let i=0;
-   img.style.aspectRatio=({sheets:'2200/2783',postcards:'12/7',items:'41/63',perks:'63/41',enemies:'1',hexes:'2398/2740'})[cat]||'57/89'; img.style.objectFit='contain';
+   img.style.aspectRatio=({radio:'504/760',sheets:'2200/2783',postcards:'12/7',items:'41/63',perks:'63/41',enemies:'1',hexes:'2398/2740'})[cat]||'57/89'; img.style.objectFit='contain';
    const controls=a.querySelector('.controls');
    function action(name,fn){let b=document.createElement('button');b.textContent=name;b.onclick=()=>fn(b);controls.append(b)}
    const back=cat==='sheets'||cat==='hexes'?'Оборот':cat==='postcards'?'Эпилоги':'Рубашка';
-   if(c.faces.length>1)action('↻ '+back,b=>{i=1-i;img.src=path(c,i,true);b.textContent=i?'↻ Лицо':'↻ '+back});
+   if(c.faces.length>1)action('↻ '+back,b=>{i=1-i;img.classList.toggle('bleed',cat==='radio'&&!!i);img.src=path(c,i,true);b.textContent=i?'↻ Лицо':'↻ '+back});
    action('PNG',b=>copy(c,i,b));controls.lastChild.title='Копировать PNG';controls.lastChild.setAttribute('aria-label','Копировать PNG · '+c.title);
    a.querySelector('.open').onclick=()=>{openCard(c.id);if(i){side=i;paint();history.replaceState(null,'','#'+group+'/'+c.id+'/back')}};section.lastChild.append(a)
   }list.append(section)
@@ -60,9 +90,10 @@ function render(){
  if(!shown.length)list.innerHTML='<p>Совпадений в этом разделе нет. Попробуйте другой запрос или откройте вкладку «Всё».</p>'
 }
 function openCard(id){history[viewer.open?'replaceState':'pushState'](null,'','#'+group+'/'+id);show(id)}
-function show(id){current=data.cards.find(c=>c.id===id);if(!current)return;side=0;if(!viewer.open)viewer.showModal();paint()}
+function show(id){current=collection().find(c=>c.id===id);if(!current)return;side=0;if(!viewer.open)viewer.showModal();paint()}
 function paint(){
  $('title').textContent=(/^[HA]\d/.test(current.id)?current.id+' · ':'')+current.title;
+ $('large').classList.toggle('bleed',current.cat==='radio');
  $('large').src=path(current,side);$('large').alt=current.title;
  $('large').style.transform='';$('stage').className='';$('zoom').textContent='Увеличить';
  $('reverse').hidden=current.faces.length===1;$('reverse').textContent=side?'↻ Лицо':'↻ Перевернуть';
@@ -77,7 +108,7 @@ $('stage').onclick=e=>{if(e.target===$('stage'))closeView()};
 $('reverse').onclick=()=>{if(current.faces.length>1){side=1-side;paint();history.replaceState(null,'','#'+group+'/'+current.id+(side?'/back':''))}};
 $('rotate').onclick=()=>{$('large').style.transform=$('large').style.transform?'':'rotate(180deg)'};
 $('zoom').onclick=$('large').onclick=()=>{$('zoom').textContent=$('stage').classList.toggle('big')?'Вписать':'Увеличить'};
-function move(d){const arr=shown.includes(current)?shown:data.cards;openCard(arr[(arr.indexOf(current)+d+arr.length)%arr.length].id)}
+function move(d){const arr=shown.includes(current)?shown:collection();openCard(arr[(arr.indexOf(current)+d+arr.length)%arr.length].id)}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 window.onkeydown=e=>{if(viewer.open){if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);if(e.key==='f')$('reverse').click()}else if(e.key==='Escape'&&mobile.matches)fold(true)};
 $('copy').onclick=()=>copy(current,side,$('copy'));
