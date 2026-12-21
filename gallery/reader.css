@@ -1,0 +1,84 @@
+dialog :is(#stage,#zoom:has(>.clip)){
+ overflow:clip!important;overscroll-behavior:contain;touch-action:none;user-select:none;min-width:0
+}
+dialog :is(#stage,#zoom:has(>.clip)),dialog :is(#stage,#zoom:has(>.clip)) *{
+ cursor:grab!important;-webkit-user-drag:none
+}
+dialog :is(#stage,#zoom)[data-dragging],dialog :is(#stage,#zoom)[data-dragging] *{cursor:grabbing!important}
+#modal[open]:has(#zoom>.clip){display:flex;flex-direction:column;width:96vw;height:97dvh}
+#modal #zoom:has(>.clip){flex:1;min-height:0;container-type:size;display:grid;place-items:center;grid-template-columns:100%}
+#modal #zoom .clip{min-width:0;width:min(100%,64cqh)}
+
+.cardPaths{display:grid;gap:6px;margin:10px auto 0;text-align:left;min-width:0;max-width:100%;color:#ebeddf;font:15px/1.28 demi,Arial,sans-serif}
+.cardPaths .pathList{min-width:0;border:1px solid #405854;background:#142426;border-radius:7px;overflow-wrap:anywhere}
+.cardPaths .pathList summary{color:#9cdebf;font:inherit;cursor:pointer;padding:8px 10px}
+.cardPaths .pathList summary:hover,.cardPaths .pathList summary:focus-visible{color:#fff}
+.cardPaths .pathList p{font:14px/1.4 system-ui,sans-serif;color:#b4c6be;padding:8px 10px;margin:0;border-top:1px solid #354849}
+.cardPaths .pathList .pathJump{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px;padding:8px 10px;width:100%;height:auto;white-space:normal;text-align:left;border:none;border-top:1px solid #354849;border-radius:0;background:transparent;cursor:pointer;font:inherit;color:#e4efea}
+.cardPaths .pathList .pathJump:hover,.cardPaths .pathList .pathJump:focus-visible{background:#27453d;color:white}
+.pathJump b{color:#f5ce85;font-weight:400;text-decoration:underline;text-underline-offset:3px}
+.pathJump span{font-size:14px}
+.cardPaths .pathJump small{flex-basis:100%;margin:1px 0 0;color:#b1c8c0;font:13px/1.32 system-ui,sans-serif;text-transform:none}
+footer:has(.cardPaths){flex-wrap:wrap;align-content:flex-start;align-items:flex-start;gap:8px 14px;max-height:44dvh;overflow:auto;padding:9px 12px}
+footer:has(.cardPaths) .actions{margin:0}
+footer .cardPaths{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;width:min(100%,560px);margin:0}
+footer .pathBack{color:var(--sand)}
+dialog:has(.cardPaths) #stage{container-type:size}
+dialog:has(.cardPaths) #stage .art{width:min(100%,100cqh * var(--ratio))}
+@media(max-width:510px){footer .cardPaths{grid-template-columns:1fr;gap:4px}footer .pathList summary{padding:6px 10px}footer:has(.cardPaths) .actions>*{padding:0 6px;font-size:14px}}
+
+#stage{container-type:size;align-items:center;justify-content:center;gap:14px}
+#stage .art{display:block;max-width:100%;max-height:100%;margin:0;object-fit:contain;user-select:none}
+#stage.turned .art:not(.starterRight),article .art.turned{transform:rotate(180deg)}
+.art{transition:transform .23s ease}
+.flipGhost img{object-fit:contain;display:block}
+#stage.paired .art:first-child{width:64%}
+#stage.paired .starterRight{width:32%}
+#viewer .bottom{padding:8px 10px;max-height:29dvh;overflow:auto}
+#links{display:flex;max-height:32dvh;overflow:auto;align-items:flex-start}
+#viewer .cardPaths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;width:min(100%,650px);align-items:start}
+#viewer .cardPaths:has(>:only-child){grid-template-columns:1fr;width:min(100%,360px)}
+#viewer .cardPaths .pathJump,.cardPaths .pathList summary{font-size:13px;line-height:1.4}
+.cardPaths .pathList .pathJump .reason{color:var(--sand);font-size:12px}
+.cardPaths .pathJump b{font-weight:700}
+.cardPaths .pathJump span{font-size:12px}
+.actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.actions.prologue :is(.rotate180,.bothUp){display:none}
+.actions button[aria-pressed=true]{color:var(--sand);border-color:var(--sand)}
+article .controls button{height:auto;min-height:31px;font-size:12px;padding:6px}
+article .cardPaths{width:100%;font-weight:650}
+.grid{align-items:start}
+#tools button{padding:0 9px}
+#tools #search{flex-basis:200px}
+#tools label{order:5}
+main.compare .grid.postcards{grid-template-columns:1fr}
+article.paired{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:20px;align-items:start}
+article.paired>*{grid-column:1}
+article.paired>.starterPanel{grid-column:2;grid-row:1 / span 6}
+.showStarter{width:100%;padding:0;height:auto;display:block;background:none;border:0}
+.showStarter img{width:100%}
+.starterPanel>button+button{font-size:13px;max-width:100%;height:auto;padding:6px}
+#viewer .bar strong{max-width:calc(100vw - 150px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewer .bar button{height:auto;min-height:32px}
+#viewer .bar.bottom{gap:6px}
+@media (max-width:650px){
+  #tools{gap:6px}#tools button{font-size:12px;height:32px}
+  #viewer .cardPaths{grid-template-columns:1fr;gap:4px}
+  #links{gap:4px;max-height:30dvh}
+  #links button,#viewer .bar button{font-size:12px}
+  #viewer .actions{gap:4px}
+  #viewer #prev,#viewer #next{font-size:22px}
+  #viewer .bar{padding:5px}
+  .cardPaths .pathList summary{padding:6px;font-size:12px}
+  article .controls button{font-size:11px;padding:5px}
+  article.paired{column-gap:8px}
+  article.paired>.starterPanel button{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.art{transition:none}}
+#links .pathJump{height:auto}
+#viewer #stage .art{min-width:0;width:auto}
+#viewer #stage.paired .art:first-child{width:64%;max-width:64%}
+#viewer #stage.paired .starterRight{width:32%;max-width:32%}
+#viewer .bar button:hover{color:#112122}
+#viewer #stage{gap:min(2vw,14px)}
+
