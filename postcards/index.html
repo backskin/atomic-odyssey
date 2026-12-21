@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сценарные открытки · Атомная Одиссея</title>
+<meta name="theme-color" content="#101a20">
+<meta name="description" content="Сценарные листы, первые задания и 14 открыток к настольной Fallout. Выберите свою сторону, прочтите пролог, а после партии откройте свой финал.">
+<link rel="icon" href="../atom.svg">
+<style>
+@font-face{font-family:Oswald;src:url(../assets/oswald-cyrillic-wght-normal-C8sJyxwB.woff2);font-weight:200 700;font-display:swap}
+@font-face{font-family:Oswald;src:url(../assets/oswald-latin-wght-normal-CzS3kehr.woff2);font-weight:200 700;font-display:swap;unicode-range:U+0000-00FF}
+@font-face{font-family:Manrope;src:url(../assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:Manrope;src:url(../assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2);font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f7ecd5;--gold:#ffcb6b;--sage:#a9c5bb;--edge:#42534f;--display:Oswald,'Arial Narrow',sans-serif}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 65% 35%,#263635,transparent 65%),#0f191e;font:600 15px Manrope,Arial,sans-serif;min-height:100vh}
+button,select,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button,select{background:#1b2b30;border:1px solid var(--edge);border-radius:8px;min-height:42px;padding:0 13px}
+button,a,.row,.bar,header,nav,.steps{display:flex;align-items:center;gap:10px}
+button{justify-content:center}
+button:hover,a:hover,select:hover{color:var(--gold);border-color:var(--gold)}
+:focus-visible{outline:3px solid #99e4db;outline-offset:3px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header,.row,.bar{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--edge);padding:0 3vw;background:#101a20}
+.brand{font:500 22px var(--display);text-transform:uppercase;letter-spacing:.025em}
+.brand img{width:40px}
+.brand small{display:block;color:var(--sage);font:700 10px Manrope,sans-serif;letter-spacing:.19em}
+.steps{gap:6px}
+.steps button{width:42px}
+#count{font:500 16px var(--display);letter-spacing:.08em;margin-right:10px;color:var(--sage)}
+main{display:grid;grid-template-columns:clamp(244px,21vw,322px) minmax(0,1fr);gap:3vw;padding:26px 3vw;max-width:1850px;margin:auto}
+aside{border-right:1px solid var(--edge);padding-right:1.5vw;max-height:calc(100dvh - 126px);overflow:auto;scrollbar-width:thin;scrollbar-color:#556b65 transparent}
+h2,.kicker{color:var(--gold);font:500 15px var(--display);text-transform:uppercase;letter-spacing:.11em;margin:0 0 7px}
+h2:not(:first-child){margin-top:19px}
+aside a{padding:7px 8px;border-radius:7px;line-height:1.25;font-size:14px;border:1px solid transparent}
+aside img{width:57px;aspect-ratio:12/7;border-radius:3px}
+aside a:hover{background:#203334}
+aside a[aria-current]{background:#314139;border-color:#938354;color:var(--gold)}
+article{width:min(100%,max(740px,calc((100dvh - 282px)*12/7)));margin:0 auto}
+.kicker{margin:0}
+h1{font:500 clamp(26px,2.4vw,40px)/1.2 var(--display);margin:2px 0 0}
+#zoom{flex:none}
+.frame{margin:19px auto;position:relative;display:block;width:100%;padding:0;border:0;border-radius:2.6% / 4.5%;box-shadow:0 15px 34px #0006;overflow:hidden;background:#101919;cursor:zoom-in;aspect-ratio:12/7}
+.picture{width:100%;display:block}
+.loss .picture{transform:rotate(180deg)}
+.hideEnd .picture{clip-path:inset(0 0 50% 0)}
+.hideEnd.loss .picture{clip-path:inset(50% 0 0 0)}
+.hideEnd::after{content:'Второй исход скрыт';display:grid;place-items:center;position:absolute;inset:50% 0 0;background:repeating-linear-gradient(135deg,#203030 0 2px,#1c292a 2px 12px);color:var(--sage);font:500 clamp(14px,1.5vw,24px) var(--display);text-transform:uppercase;letter-spacing:.12em}
+nav{gap:5px}
+nav button[aria-pressed=true]{color:#1b241f;background:var(--gold);border-color:var(--gold)}
+#all{border-color:transparent;background:none;color:var(--sage);font-size:14px}
+#all:hover{color:var(--gold)}
+[hidden],#choose{display:none}
+dialog{padding:0;border:none;color:inherit;background:#0b1417;max-width:none;max-height:none;width:100%;height:100%;overflow:auto}
+body:has(dialog[open]){overflow:hidden}
+dialog button{position:fixed;right:14px;top:14px;z-index:2;box-shadow:0 3px 12px #0007}
+#large{position:relative;width:max(100%,min(155vw,2400px),760px);cursor:zoom-out}
+#large.hideEnd{aspect-ratio:24/7;overflow:hidden}
+#large.hideEnd:after{display:none}
+@media(max-width:980px){
+aside,.wide,.kicker{display:none}
+main{display:block;padding:18px 3vw}
+header{height:63px}
+#choose{display:block;width:100%;margin-bottom:14px;min-height:46px;color:var(--gold);font-size:16px}
+#zoom{width:44px}
+.frame{margin:14px auto}
+}
+@media(max-width:600px){
+header{padding:0 12px}
+.brand{font-size:17px;gap:6px}
+.brand small{font-size:9px}
+.brand img{width:30px}
+#count{font-size:14px;margin-right:3px}
+.steps{gap:4px}
+.steps button{width:35px}
+h1{font-size:23px}
+.bar{flex-direction:column;gap:4px}
+nav{width:100%}
+nav button{flex:1;padding:0 4px;font-size:14px}
+#choose{font-size:14px;padding:0 5px}
+}
+
+.sections{display:flex;gap:18px;height:100%}
+.sections a{border-bottom:3px solid transparent;padding:3px 4px 0}
+.sections a[aria-current=page]{color:var(--gold);border-color:currentColor}
+.row>div{margin-right:auto;min-width:0}
+#quest{color:var(--gold);flex:none}
+#faces{margin:12px auto;flex-wrap:wrap}
+#faces button{flex:1 1 auto;padding:6px 9px}
+.sheets .frame{border-radius:0;background:none;box-shadow:none;aspect-ratio:auto;margin:8px auto}
+.sheets .frame img{object-fit:contain;max-height:max(380px,calc(100dvh - 260px))}
+.sheets aside a{padding:13px;font-size:16px}
+.sheets aside span{font:500 17px var(--display);opacity:.7}
+#fit{right:78px}
+dialog.quest #large{width:100%;height:100%;cursor:zoom-in;padding:66px 10px 10px}
+dialog.quest img{height:100%;object-fit:contain}
+dialog.quest.enlarged #large{width:max(100%,760px);height:auto;cursor:zoom-out}
+dialog.quest.enlarged img{height:auto;max-width:1250px;margin:auto}
+.sheets dialog.enlarged #large{width:max(1100px,min(145vw,2400px))}
+.sheets dialog.enlarged img{max-width:none}
+@media(max-width:850px){
+header{flex-wrap:wrap;height:auto;gap:5px;padding-top:8px}
+.sections{order:3;justify-content:center;width:100%;height:43px;font-size:14px}
+}
+@media(max-width:600px){
+.row{flex-wrap:wrap;gap:6px}
+.row>div{max-width:calc(100% - 50px)}
+#quest{order:3;width:100%}
+#faces button{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header>
+<a href="../" class="brand"><img src="../atom.svg" alt=""><span>Атомная Одиссея<small>Настольная Fallout</small></span></a>
+<div class="sections"><a id="cards">Открытки</a><a id="sheets">Листы сценариев</a></div>
+<div class="steps"><span id="count"></span>
+<button id="prev" title="Назад (←)" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="next" title="Вперёд (→)" aria-label="Вперёд"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+</header>
+<main>
+<aside aria-label="Сценарии"></aside>
+<article>
+<select id="choose" aria-label="Сценарий и сторона"></select>
+<div class="row"><div><div class="kicker"></div><h1 aria-live="polite"></h1></div>
+<button id="quest"></button><button id="zoom" aria-label="Увеличить"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg><span class="wide">Увеличить</span></button></div>
+<nav id="faces" aria-label="Сторона листа"></nav><button class="frame" aria-label="Увеличить изображение"><img class="picture" alt=""></button>
+<div class="bar"><nav id="story" aria-label="Часть истории"><button>Пролог</button><button>Победа</button><button>Поражение</button></nav>
+<button id="all" hidden>Открыть весь оборот</button></div>
+</article>
+</main>
+<dialog aria-label="Увеличенное изображение"><button aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button><button id="fit" hidden>Увеличить</button><div id="large"><img class="picture" alt=""></div></dialog>
+<script src="data.js?v=sheets1"></script>
+<script>
+const cards=window.POSTCARDS, sheets=window.SHEETS, $=s=>document.querySelector(s), tabs=[...document.querySelectorAll('#story button')], dialog=$('dialog');
+let index,side,whole=false,isSheet,links,items;
+const remembered=new Map();
+const hashFor=c=>isSheet?'sheets/'+c.m+'/0':c.id;
+function list(){
+  $('aside').replaceChildren();$('#choose').replaceChildren();
+  links=items.map((c,i)=>{
+    const link=document.createElement('a');
+    if(isSheet){
+      const number=document.createElement('span');number.textContent=String(i+1).padStart(2,'0');
+      link.append(number,c.scenario);
+    }else{
+      if(c.scenario!==cards[i-1]?.scenario){
+        const h=document.createElement('h2');h.textContent=c.scenario;$('aside').append(h);
+      }
+      const img=new Image();img.src=c.thumb;img.alt='';link.append(img,c.team);
+    }
+    link.href='#'+hashFor(c);
+    $('aside').append(link);$('#choose').add(new Option(isSheet?c.scenario:c.scenario+' · '+c.team,hashFor(c)));
+    return link;
+  });
+}
+function show(){
+  const [id,s,t]=location.hash.slice(1).split('/');
+  const mode=id==='sheets';
+  if(mode!==isSheet){isSheet=mode;items=mode?sheets:cards;list()}
+  index=Math.max(0,items.findIndex(c=>isSheet?String(c.m)===s:c.id===id));
+  const c=items[index];
+  side=isSheet?(c.faces[Number(t)]?Number(t):0):(['1','2'].includes(s)?Number(s):0);
+  whole=false;
+  if(!isSheet)remembered.set(String(c.m),c.id+(side?'/'+side:''));
+  $('#cards').href='#'+(remembered.get(String(c.m))||cards.find(r=>String(r.m)===String(c.m))?.id||cards[0].id);
+  $('#sheets').href='#sheets/'+c.m+'/0';
+  $('#cards').setAttribute('aria-current',isSheet?'false':'page');
+  $('#sheets').setAttribute('aria-current',isSheet?'page':'false');
+  document.body.classList.toggle('sheets',isSheet);
+  $('.kicker').textContent=isSheet?'Лист сценария':c.scenario;
+  $('h1').textContent=isSheet?c.scenario:c.team;
+  document.title=(isSheet?c.scenario:c.team+' · '+c.scenario)+' — Атомная Одиссея';
+  $('#choose').value=hashFor(c);
+  $('#count').textContent=String(index+1).padStart(2,'0')+' / '+items.length;
+  $('#quest').hidden=isSheet||!c.quest;
+  $('#quest').textContent=isSheet?'':'Первое задание · '+c.code;
+  $('.bar').hidden=isSheet;
+  $('#faces').hidden=!isSheet;
+  $('#faces').replaceChildren();
+  if(isSheet)c.faces.forEach((face,i)=>{
+    const b=document.createElement('button');b.textContent=face.label||'Сторона '+(i+1);
+    b.setAttribute('aria-pressed',String(i===side));b.onclick=()=>location.hash='sheets/'+c.m+'/'+i;
+    $('#faces').append(b);
+  });
+  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===side)));
+  links.forEach((a,i)=>i===index?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  links[index].scrollIntoView({block:'nearest'});
+  mask();
+  load($('.frame img'),isSheet?c.faces[side].src:(side?c.back:c.front),isSheet?c.scenario+' · '+c.faces[side].label:c.team+' · '+tabs[side].textContent);
+}
+function load(pic,file,alt){
+  pic.alt=alt;
+  if(pic.getAttribute('src')!==file){
+    pic.style.visibility='hidden';
+    pic.onload=()=>{pic.style.visibility='visible'};
+    pic.src=file;
+  }
+}
+function mask(){
+  $('#all').hidden=!side;
+  $('#all').textContent=whole?'Скрыть второй исход':'Открыть весь оборот';
+  for(const box of [$('.frame'),$('#large')]){
+    box.classList.toggle('loss',!isSheet&&side===2);
+    box.classList.toggle('hideEnd',!isSheet&&!!side&&!whole);
+  }
+}
+function move(step){location.hash=hashFor(items[(index+step+items.length)%items.length])}
+$('#choose').onchange=e=>location.hash=e.target.value;
+$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);
+tabs.forEach((b,i)=>b.onclick=()=>location.hash=cards[index].id+(i?'/'+i:''));
+$('#all').onclick=()=>{whole=!whole;mask()};
+function openImage(quest){
+  mask();
+  if(quest)$('#large').classList.remove('loss','hideEnd');
+  dialog.classList.toggle('quest',quest||isSheet);
+  dialog.classList.remove('enlarged');
+  $('#fit').hidden=!quest&&!isSheet;
+  $('#fit').textContent='Увеличить';
+  const img=$('.frame img'), c=items[index];
+  load($('#large img'),quest?c.quest:img.src,quest?'Первое задание '+c.code:img.alt);
+  dialog.showModal();
+  if(isSheet)$('#fit').click();
+  dialog.scrollTo(!quest&&!isSheet&&innerWidth<640?Math.round($('#large').offsetWidth*.33):0,0);
+}
+$('.frame').onclick=$('#zoom').onclick=()=>openImage(false);
+$('#quest').onclick=()=>openImage(true);
+$('dialog button').onclick=()=>dialog.close();
+$('#fit').onclick=()=>{
+  $('#fit').textContent=dialog.classList.toggle('enlarged')?'Вписать':'Увеличить';
+  dialog.scrollTo(0,0);
+};
+$('#large').onclick=()=>dialog.classList.contains('quest')?$('#fit').click():dialog.close();
+window.onkeydown=e=>{
+  if(dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT')return;
+  if(e.key==='ArrowLeft')move(-1);
+  if(e.key==='ArrowRight')move(1);
+};
+window.onhashchange=()=>{dialog.close();show()};
+show();
+</script>
+</body></html>
