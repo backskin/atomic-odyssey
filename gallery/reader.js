@@ -115,20 +115,22 @@
 })();
 
 
+// mojave-v1
 function createReader(){
  const dialog=viewer,main=document.querySelector('main'),bleed=false,side=new Map(),idx=x=>side.get(x)||0,sheetSide=idx,sheetLabel=(x,i)=>x.faces[i].label;
  const deckCard=x=>['quests','encounters','items','perks','radio'].includes(x.cat),blank=()=>false;
  const make=(tag,cl='',text='')=>{const n=document.createElement(tag);n.className=cl;n.textContent=text;return n};
  const button=(label,fn)=>{const b=make('button','',label);b.type='button';b.onclick=fn;return b};
  const source=f=>f.p;
- const relations=[["sheet174", "H01", "Открыть при подготовке"], ["sheet174", "H15", "Добавить в колоду Пустоши"], ["sheet174", "H19", "Добавить в колоду Пустоши"], ["sheet174", "H22", "Добавить в колоду поселений"], ["09a", "H01", "Первое задание Братства"], ["09b", "H01", "Первое задание НКР"], ["H01", "H02", "1 · Расспросить осведомителя Братства"], ["H01", "H03", "2 · Найти Уилзига через торговцев"], ["H02", "H04", "1 · Сдать голову Уилзига Братству"], ["H02", "H06", "2 · Нанять охотников за 3 крышки, добавить встречу"], ["H02", "H03", "3 · Укрыть раненого"], ["H03", "H04", "1 · Передать учёного Братству, сохранить план"], ["H03", "H05", "2 · Доставить учёного и сохранить план или 3 · Вывести его из Филли без плана"], ["H04", "H07", "1 · Вызвать подкрепление, добавить встречу"], ["H04", "H09", "2 · Выдать маршрут конвоя"], ["H05", "H07", "1 · Выманить охрану, добавить встречу"], ["H05", "H09", "2 · Навести дозорных на разведчиков"], ["H06", "H05", "1 · Провести Люси к Молдейвер"], ["H06", "H04", "2 · Показать патрулю настоящий свёрток"], ["H07", "H08", "1 · Опечатать склад"], ["H07", "H09", "2 · Выкрасть ампулу, без плана получить 2 урона"], ["H08", "H11", "1 · Отправить груз в бункер, код не введён"], ["H08", "H09", "2 · Подменить ящик и доставить ампулу"], ["H09", "H10", "1 · Дать Молдейвер рассказать о Роуз, сразу разыграть встречу"], ["H09", "H12", "2 · Вывести Хэнка тайком или 3 · Освободить силой, код не введён"], ["H10", "H11", "1 · Оставить ворота открытыми, положить крышку за введённый код"], ["H10", "H12", "2 · Заблокировать вход, положить крышку за введённый код"], ["H11", "H13", "1 · Обстрел независимо от кода или 2 · Сапёры, если на задании нет крышки"], ["H11", "H14", "2 · Вывести сапёров к залу, если на задании есть крышка"], ["H12", "H13", "1 · Вооружить добровольцев независимо от кода или 2 · Собрать проводников, если на задании нет крышки"], ["H12", "H14", "2 · Собрать проводников, если на задании есть крышка"], ["H15", "H17", "1 · Победить Заглота, добавить встречу"], ["H15", "H16", "2 · Выследить Заглота"], ["H16", "H17", "1 · Найти историю болезни, когда сняты все крышки, добавить встречу"], ["H16", "A167", "1 · Найти историю болезни после снятия всех крышек и получить рюкзак"], ["H16", "H18", "2 · Найти записи о пропавших"], ["H17", "H18", "1 · Успешно расспросить санитара или 2 · Нанять проводника и положить крышку"], ["H19", "H20", "2 · Победить двух врагов подряд, добавить встречу и оказаться в розыске"], ["H19", "H21", "3 · Успешно отпереть кузов"], ["H20", "H21", "1 · Застрелить Букера или 2 · Запугать его. При успехе снять розыск"], ["H22", "H23", "1 · Прочесть приговор или 2 · Успешно потребовать долю"], ["H23", "H24", "1 · Закупить провиант и сохранить накладную или 2 · Договориться о работе. Добавить встречу"]];
+ const hwRelations=[["sheet174", "H01", "Открыть при подготовке"], ["sheet174", "H15", "Добавить в колоду Пустоши"], ["sheet174", "H19", "Добавить в колоду Пустоши"], ["sheet174", "H22", "Добавить в колоду поселений"], ["09a", "H01", "Первое задание Братства"], ["09b", "H01", "Первое задание НКР"], ["H01", "H02", "1 · Расспросить осведомителя Братства"], ["H01", "H03", "2 · Найти Уилзига через торговцев"], ["H02", "H04", "1 · Сдать голову Уилзига Братству"], ["H02", "H06", "2 · Нанять охотников за 3 крышки, добавить встречу"], ["H02", "H03", "3 · Укрыть раненого"], ["H03", "H04", "1 · Передать учёного Братству, сохранить план"], ["H03", "H05", "2 · Доставить учёного и сохранить план или 3 · Вывести его из Филли без плана"], ["H04", "H07", "1 · Вызвать подкрепление, добавить встречу"], ["H04", "H09", "2 · Выдать маршрут конвоя"], ["H05", "H07", "1 · Выманить охрану, добавить встречу"], ["H05", "H09", "2 · Навести дозорных на разведчиков"], ["H06", "H05", "1 · Провести Люси к Молдейвер"], ["H06", "H04", "2 · Показать патрулю настоящий свёрток"], ["H07", "H08", "1 · Опечатать склад"], ["H07", "H09", "2 · Выкрасть ампулу, без плана получить 2 урона"], ["H08", "H11", "1 · Отправить груз в бункер, код не введён"], ["H08", "H09", "2 · Подменить ящик и доставить ампулу"], ["H09", "H10", "1 · Дать Молдейвер рассказать о Роуз, сразу разыграть встречу"], ["H09", "H12", "2 · Вывести Хэнка тайком или 3 · Освободить силой, код не введён"], ["H10", "H11", "1 · Оставить ворота открытыми, положить крышку за введённый код"], ["H10", "H12", "2 · Заблокировать вход, положить крышку за введённый код"], ["H11", "H13", "1 · Обстрел независимо от кода или 2 · Сапёры, если на задании нет крышки"], ["H11", "H14", "2 · Вывести сапёров к залу, если на задании есть крышка"], ["H12", "H13", "1 · Вооружить добровольцев независимо от кода или 2 · Собрать проводников, если на задании нет крышки"], ["H12", "H14", "2 · Собрать проводников, если на задании есть крышка"], ["H15", "H17", "1 · Победить Заглота, добавить встречу"], ["H15", "H16", "2 · Выследить Заглота"], ["H16", "H17", "1 · Найти историю болезни, когда сняты все крышки, добавить встречу"], ["H16", "A167", "1 · Найти историю болезни после снятия всех крышек и получить рюкзак"], ["H16", "H18", "2 · Найти записи о пропавших"], ["H17", "H18", "1 · Успешно расспросить санитара или 2 · Нанять проводника и положить крышку"], ["H19", "H20", "2 · Победить двух врагов подряд, добавить встречу и оказаться в розыске"], ["H19", "H21", "3 · Успешно отпереть кузов"], ["H20", "H21", "1 · Застрелить Букера или 2 · Запугать его. При успехе снять розыск"], ["H22", "H23", "1 · Прочесть приговор или 2 · Успешно потребовать долю"], ["H23", "H24", "1 · Закупить провиант и сохранить накладную или 2 · Договориться о работе. Добавить встречу"]];
+ const scenarioCards=[...hw.cards,...nv.cards];
  const byId=new Map(),models=new Map(),pngCache=new Map();
- for(const c of [...data.cards,...window.publicSet,...radioCards]){
+ for(const c of [...scenarioCards,...window.publicSet,...radioCards]){
     const x={raw:c,code:c.id,m:c.m??2,title:c.title,cat:c.cat,type:c.label,group:c.label,
       faces:c.faces.map((file,i)=>({label:i?(deckCard(c)?'Рубашка':'Оборот'):c.title,p:{src:c.cat==='postcards'&&i?c.id+'-e1.png':file,cache:path(c,i),preview:path(c,i,true)}}))};
-    models.set(c,x);if(data.cards.includes(c))byId.set(c.id,x);
+    models.set(c,x);if(scenarioCards.includes(c))byId.set(x.m+"/"+c.id,x);
  }
- const library={rows:[...byId.values()],scans:[],edges:relations.map(([a,b])=>['2/'+a,'2/'+b])};
+ const library={rows:[...byId.values()],scans:[],edges:[...hwRelations.map(([a,b])=>['2/'+a,'2/'+b]),...nv.relations.map(([a,b])=>['0/'+a,'0/'+b])]};
  "use strict";
 function printedCardCode(x) {
     if (['quests', 'encounters', 'postcards'].includes(x.cat) && ((x.m === 2 && /^H[1-9]$/.test(x.code)) || (x.m === 3 && /^FT[1-9]$/.test(x.code))))
@@ -374,7 +376,7 @@ const tiles = new Map();
  const stage=$('stage'),stack=[],faceUrls=new Map();
  let active=null,first=false;
  const locationOf=x=>x.raw?.thumbs||x.cat==='radio'?group:(isRadio()||inCatalog()?'all':group);
- const stateUrl=x=>'#'+locationOf(x)+'/'+x.code+(idx(x)?'/back':'');
+ const stateUrl=x=>'#'+sectionHash(locationOf(x))+'/'+x.code+(idx(x)?'/back':'');
  function updateTools(){
    const allBack=[...tiles.keys()].every(x=>x.faces.length<2||idx(x));
    deckFlip.hidden=![...tiles.keys()].some(x=>x.faces.length>1);
@@ -412,19 +414,20 @@ const tiles = new Map();
     return img
  }
  function pathsFor(x){
-    if(!byId.has(x.code)||!(cardPaths.story(x)||['sheet174','09a','09b','A167'].includes(x.code)))return;
-    const root=cardPaths.panels(byId.get(x.code),target=>jump(target,x));
+    if(!byId.has(x.m+"/"+x.code)||!(cardPaths.story(x)||x.m===0||['sheet174','09a','09b','A167'].includes(x.code)))return;
+    const root=cardPaths.panels(byId.get(x.m+"/"+x.code),target=>jump(target,x));
     for(const d of root.querySelectorAll('details')){
        const incoming=d.dataset.direction==='in';
        for(const b of d.querySelectorAll('button')){
           const target=b.dataset.target.split('/')[1];
-          const rel=relations.find(([a,k])=>incoming?k===x.code&&a===target:a===x.code&&k===target);
+          const rel=(x.m===0?nv.relations:hwRelations).find(([a,k])=>incoming?k===x.code&&a===target:a===x.code&&k===target);
           if(!rel)throw Error('Нет перехода '+x.code+' '+target);
           b.append(make('small','reason',rel[2]))
        }
        if(d.querySelector('p')){
          const finish={H13:'Финал основного сюжета. Запуска нет.',H14:'Финал основного сюжета. Судьбу города определяет выбранная цель.',H18:'Завершение истории Убежища 4. Награда — замысел.',H21:'Завершение истории гулей. Награда — замысел.',H24:'Завершение истории с пайками. Замысел выдаётся при успехе.'};
-         if(!incoming&&finish[x.code])d.querySelector('p').textContent=finish[x.code];
+         if(!incoming&&['NV22','NV23'].includes(x.code))d.querySelector('p').textContent='Эпилог битвы за дамбу Гувера.';
+         else if(!incoming&&finish[x.code])d.querySelector('p').textContent=finish[x.code];
          else d.remove()
        }
     }
@@ -432,7 +435,10 @@ const tiles = new Map();
  }
  function starter(x){
     if(x.cat!=='postcards')return;
-    if(x.code==='09a'||x.code==='09b')return {...byId.get('H01'),faces:byId.get('H01').faces.slice(0,1)};
+    if(x.m===0||x.code==='09a'||x.code==='09b'){
+       const firstCard=byId.get(x.m===0?'0/NV01':'2/H01');
+       return {...firstCard,faces:firstCard.faces.slice(0,1)}
+    }
     if(!x.raw.task)return;
     return {cat:'quests',title:'Первое задание '+x.raw.code,code:x.raw.code,faces:[{p:{cache:x.raw.task,preview:x.raw.task}}]}
  }
@@ -481,7 +487,7 @@ const tiles = new Map();
     stage.firstElementChild?.removeAttribute('id');stage.className='';stage.replaceChildren(el);
     stage.classList.toggle('turned',!first&&turned.has(x.faces[idx(x)]));
     if(q&&compare&&!first){stage.classList.add('paired');stage.append(startArt(q,true))}
-    $('title').textContent=first&&q?'Первое задание · '+q.code:((/^[HA]\d/.test(x.code)?x.code+' · ':x.raw.thumbs?x.raw.label+' · ':'')+x.title);
+    $('title').textContent=first&&q?'Первое задание · '+q.code:((/^(?:NV|H|A)\d/.test(x.code)?x.code+' · ':x.raw.thumbs?x.raw.label+' · ':'')+x.title);
     const bar=first?make('div','actions'):tools(x,true);
     if(!first){
        bar.lastChild.id='copy';
@@ -499,12 +505,12 @@ const tiles = new Map();
        $('links').append(button(first?'К открытке':'Первое задание · '+q.code,toggleFirst));
        if(!first)bar.append(modalPair);
        if(compare||first){const save=button('Копировать '+q.code+' PNG',()=>copy(save,q));bar.append(save)}
-       $('links').append(button('Лист сценария',()=>location.hash=x.raw.thumbs?'all-sheets/map-'+x.raw.m+'-0':'sheets/sheet174'))
+       $('links').append(button('Лист сценария',()=>location.hash=x.raw.thumbs?'all-sheets/map-'+x.raw.m+'-0':x.m===0?'mojave-sheets/sheet69':'sheets/sheet174'))
     }else if(x.raw.thumbs){
        for(const c of window.publicSet.filter(c=>c.m===x.raw.m&&c.task))$('links').append(button(c.title,()=>location.hash='all-postcards/'+c.id))
     }
     const links=pathsFor(first&&q?q:x);if(links)$('links').append(links);
-    if(cardPaths.story(x)&&!first)$('links').append(button('Граф квеста',()=>{closeView();location.hash='plot'}))
+    if(cardPaths.story(x)&&!first)$('links').append(button('Граф квеста',()=>{closeView();location.hash=sectionHash('plot')}))
  }
  function open(c,back){
     const x=models.get(c);if(!x)return;

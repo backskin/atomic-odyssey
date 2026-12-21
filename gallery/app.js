@@ -5,6 +5,9 @@ const symbols=['M4 3H20V21H4Z M7 8H17 M7 12H16 M7 16H12','M2 5H22V19H2Z M2 5L12 
 const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const clean=s=>s.toLowerCase().replaceAll('ё','е').replaceAll('–','-');
+// mojave-v1
+let hw,nv,isNV=false;
+const sectionHash=k=>isNV?(k==='all'?'mojave':'mojave-'+k):k;
 let reader,data,shown=[],current,group='',graphBuilt=false;
 const radioTabs={radio:'Все карты','radio-a':'Голубая','radio-b':'Фиолетовая','radio-x':'Набор X','radio-y':'Набор Y','radio-odds':'Вероятности'};
 const hwTabs=$('tabs').innerHTML;
@@ -24,23 +27,27 @@ function useModule(){
    $('tabs').innerHTML='<a href="#all-postcards">Открытки</a><a href="#all-sheets">Листы</a><a href="#steel">Сталь</a>';
    return;
  }
- $('trail').textContent=radio?'Радио Пустоши':'Голливудская пустошь';
+ $('trail').textContent=radio?'Радио Пустоши':isNV?'Пустошь Мохаве':'Голливудская пустошь';
  $('search').placeholder=radio?'Поиск по передачам':'Поиск по сценарию';
  $('search').setAttribute('aria-label',$('search').placeholder);
- $('tabs').innerHTML=radio?Object.entries(radioTabs).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join(''):hwTabs;
+ $('tabs').innerHTML=radio?Object.entries(radioTabs).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join(''):isNV?hwTabs.replace(/href="#(\w+)"/g,(_,k)=>'href="#'+sectionHash(k)+'"'):hwTabs;
+ if(isNV&&!data.memo)$('tabs').querySelector('[href="#mojave-rules"]')?.remove();
+ showTypes();
  $('types').hidden=radio;
  $('types').previousElementSibling.hidden=radio;
 }
-const path=(c,i=0,small=false)=>c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png':'hollywood/'+c.faces[i]+(small?'-small':'')+'.webp';
+const path=(c,i=0,small=false)=>c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png':(c.m===0?'mojave/':'hollywood/')+c.faces[i]+(small?'-small':'')+'.webp';
 const fold=x=>{document.body.classList.toggle('fold',x);$('fold').setAttribute('aria-expanded',String(!x));$('sidebar').inert=x};
 fold(mobile.matches); mobile.onchange=()=>fold(mobile.matches);
 $('fold').onclick=()=>fold(!document.body.classList.contains('fold'));$('shade').onclick=()=>fold(true);
 $('size').oninput=()=>document.body.style.setProperty('--width',$('size').value+'px');
-function init(x){
- data=x;reader=createReader();
+function init([x,y]){
+ hw=x;nv=y;data=hw;
+ for(const c of nv.cards)c.m=0;
+ reader=createReader();
  radioStats(cards,$('stats'));
- $('wait').innerHTML=['Пустошь Мохаве','Нашествие гулей','Город моторов','Красная угроза'].map(t=>'<div aria-disabled="true" title="Пока недоступно">'+icon('M5 10H19V21H5Z M8 10V7A4 4 0 0 1 16 7V10 M12 14V17')+t+'</div>').join('');
- $('types').innerHTML=Object.entries(sections).map(([k,v],i)=>'<a href="#'+k+'">'+icon(symbols[i])+'<span>'+v+'</span><b>'+data.cards.filter(c=>c.cat===k).length+'</b></a>').join('');
+ $('wait').innerHTML=['Нашествие гулей','Город моторов','Красная угроза'].map(t=>'<div aria-disabled="true" title="Пока недоступно">'+icon('M5 10H19V21H5Z M8 10V7A4 4 0 0 1 16 7V10 M12 14V17')+t+'</div>').join('');
+
  $('search').oninput=render;
  document.addEventListener('click',e=>{
   const a=e.target.closest('nav a,#tabs a');if(!a)return;
@@ -49,22 +56,34 @@ function init(x){
  });
  window.addEventListener('hashchange',route);route()
 }
+function showTypes(){
+ $('types').innerHTML=Object.entries(sections).map(([k,v],i)=>'<a href="#'+sectionHash(k)+'">'+icon(symbols[i])+'<span>'+v+'</span><b>'+data.cards.filter(c=>c.cat===k).length+'</b></a>').filter((_,i)=>data.cards.some(c=>c.cat===Object.keys(sections)[i])).join('');
+}
 function route(){
- const [key,id,back]=location.hash.slice(1).split('/');
+ const [raw,id,back]=location.hash.slice(1).split('/');
+ const nextNV=raw==='mojave'||raw.startsWith('mojave-');
+ const changed=nextNV!==isNV;
+ isNV=nextNV;data=isNV?nv:hw;
+ const key=isNV?(raw.slice(7)||'all'):raw;
  const section=[...Object.keys(catalogs),...Object.keys(radioTabs),...Object.keys(sections),'all','cards','tokens','plot','rules'].includes(key)?key:'all';
- if(group!==section){group=section;useModule();$('search').value='';render()}
+ if(changed||group!==section){group=section;useModule();$('search').value='';render()}
  if(id&&collection().some(c=>c.id===id))reader.open(collection().find(c=>c.id===id),back==='back');else viewer.close()
 }
 function render(){
  reader.reset()
- document.querySelectorAll('nav a,#tabs a').forEach(a=>{if(a.hash==='#'+group||!inCatalog()&&a.id===(isRadio()?'radioHome':'home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.querySelectorAll('nav a,#tabs a').forEach(a=>{if(a.hash==='#'+sectionHash(group)||!inCatalog()&&a.id===(isRadio()?'radioHome':isNV?'nvHome':'home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('content').scrollTop=0;
  const stats=group==='radio-odds';
  $('odds').hidden=!stats;
  if(stats){$('graph').hidden=list.hidden=$('tools').hidden=true;shown=[];return}
  const plot=group==='plot', rules=group==='rules';
  $('graph').hidden=!plot;list.hidden=plot;$('tools').hidden=plot||rules;
- if(plot){shown=data.cards.filter(c=>/^H\d\d$/.test(c.id));if(!graphBuilt){window.renderGraph($('graph'),openCard);graphBuilt=true}return}
+ if(plot&&isNV){
+   shown=data.cards.filter(c=>/^NV\d\d$/.test(c.id));
+   if(graphBuilt!=='mojave'){window.renderMojave($('graph'),openCard,data);graphBuilt='mojave'}
+   return
+ }
+ if(plot){shown=data.cards.filter(c=>/^H\d\d$/.test(c.id));if(graphBuilt!==true){window.renderGraph($('graph'),openCard);graphBuilt=true}return}
  if(rules){
   shown=data.cards;list.innerHTML=data.memo.split(/\n+/).filter(Boolean).map(s=>{let t=s.startsWith('#')?'h3':'p';return '<'+t+'>'+esc(s.replace(/^#+ /,'')).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/H\d{2}/g,k=>'<a style="color:var(--sand);text-decoration:underline" href="#rules/'+k+'">'+k+'</a>')+'</'+t+'>'}).join('');return
  }
@@ -86,7 +105,7 @@ function render(){
   section.innerHTML='<h3>'+(cat==='radio'?({radio:'Все передачи','radio-a':'Голубая колода','radio-b':'Фиолетовая колода','radio-x':'Набор X · нечётные А и чётные Б','radio-y':'Набор Y · чётные А и нечётные Б'})[group]:sections[cat])+' <span>'+arr.length+'</span></h3><div class="grid '+cat+'"></div>';
   for(const c of arr){
    const a=document.createElement('article');a.dataset.key=c.id;
-   const id=/^H\d\d$|^A\d+$/.test(c.id)?'<b>'+c.id+'</b> · ':'';
+   const id=/^(?:H|NV)\d\d$|^A\d+$/.test(c.id)?'<b>'+c.id+'</b> · ':'';
    a.innerHTML='<button class="open" aria-label="Открыть '+esc(c.title)+'"><img loading="lazy" alt="'+esc(c.title)+'" src="'+path(c,0,true)+'"></button><h4>'+id+esc(c.title)+'</h4><small>'+esc(c.label)+'</small><div class="controls"></div>';
    reader.mount(c,a);section.lastChild.append(a)
   }list.append(section)
@@ -95,7 +114,7 @@ function render(){
  if(!shown.length)list.innerHTML='<p>Совпадений в этом разделе нет. Попробуйте другой запрос или откройте вкладку «Всё».</p>'
 }
 function openCard(id){const c=collection().find(x=>x.id===id);if(c)reader.open(c)}
-function closeView(){viewer.close();history.replaceState(null,'','#'+group)}
+function closeView(){viewer.close();history.replaceState(null,'','#'+sectionHash(group))}
 viewer.oncancel=e=>{e.preventDefault();closeView()};$('close').onclick=closeView;
 $('stage').onclick=e=>{if(e.target===$('stage'))closeView()};
 $('prev').onclick=()=>reader.move(-1);$('next').onclick=()=>reader.move(1);
@@ -103,4 +122,7 @@ window.onkeydown=e=>{if(viewer.open){if(e.key==='ArrowLeft')reader.move(-1);if(e
 for(const [id,key] of [['bigger','+'],['smaller','-'],['zoom','0']])$(id).onclick=()=>viewer.dispatchEvent(new KeyboardEvent('keydown',{key}));
 function notice(b,msg){const old=b.textContent;b.textContent=msg;setTimeout(()=>b.textContent=old,1800)}
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);notice($('share'),'Готово')}catch{prompt('Ссылка на карту',location.href)}};
-fetch('hollywood.json').then(r=>r.json()).then(init).catch(e=>{console.error(e);list.textContent='Не удалось открыть галерею. Обновите страницу.'})
+Promise.all(['hollywood','mojave'].map(async name=>{
+ try{const response=await fetch(name+'.json');if(!response.ok)throw Error(name);return await response.json()}
+ catch(error){if(name==='hollywood')throw error;$('nvHome').hidden=true;return {cards:[],relations:[],memo:''}}
+})).then(init).catch(e=>{console.error(e);list.textContent='Не удалось открыть галерею. Обновите страницу.'})
