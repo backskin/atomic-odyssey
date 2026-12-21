@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101f23">
+<title>Радио Пустоши · Атомная Одиссея</title>
+<meta name="description" content="24 истории из Пустоши. Голубая и фиолетовая колоды событий для кооперативной игры в Fallout и два смешанных набора.">
+<link rel="icon" href="../atom.svg">
+<link rel="stylesheet" href="radio.css">
+<header><a href="../"><img src="../atom.svg" alt="" width="32" height="32">Атомная Одиссея</a><button id="help"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>Как играть</button></header>
+<main>
+<section class="hero">
+<div><div class="signal"><i></i>В ЭФИРЕ <span></span> 24 ПЕРЕДАЧИ</div>
+<h1>Радио <em>Пустоши</em></h1></div>
+<div class="tuner" aria-hidden="true"><div class="numbers"><b>88</b><b>92</b><b>96</b><b>100</b><b>104</b><b>108</b></div><div class="scale"></div><div class="numbers lower"> <b>54</b><b>70</b><b>90</b><b>110</b><b>130</b><b>160</b></div><div class="needle"></div></div>
+</section>
+<nav aria-label="Выбор колоды">
+<button data-f="all">Все карты</button><button data-f="a"><i></i>Голубая</button><button data-f="b"><i></i>Фиолетовая</button><button data-f="x">Набор X</button><button data-f="y">Набор Y</button>
+</nav>
+<div id="grid"></div>
+</main>
+<footer><span>Радио Пустоши · Фанатский модуль для Fallout</span><a href="#">Наверх ↑</a></footer>
+<dialog id="view" aria-label="Просмотр карты">
+<div class="bar"><span id="position"></span><button class="exit" aria-label="Закрыть">×</button></div>
+<div class="frame"><button id="prev" aria-label="Предыдущая карта">‹</button><button id="picture" aria-label="Увеличить карту"><img id="face" alt=""></button><button id="next" aria-label="Следующая карта">›</button></div>
+<div class="tools"><button id="flip">↻ Перевернуть</button><button id="share">Скопировать ссылку</button></div>
+</dialog>
+<dialog id="rules" aria-labelledby="how"><div class="bar"><h2 id="how">Как играть</h2><button class="exit" aria-label="Закрыть">×</button></div>
+<p>Подготовьте совместную партию для 1–4 выживших. Вместо восьми карт активации «Атомных уз» выберите одну колоду из 12 передач.</p>
+<dl><dt>Голубая · обычная</dt><dd>Все карты А.</dd><dt>Наборы X и Y · средняя</dt><dd>В X входят нечётные А и чётные Б, в Y — чётные А и нечётные Б. Чтобы скрыть разные рубашки, используйте одинаковые непрозрачные протекторы.</dd><dt>Фиолетовая · трудная</dt><dd>Все карты Б.</dd></dl>
+<p>Перемешайте колоду и положите её перед первым игроком лицом вниз. В конце каждого раунда он открывает передачу. Разыграйте значки слева направо. Активируйте открытых врагов каждого типа, затем откройте закрытых. Они пока не действуют. Жетоны, выложенные взакрытую при этой активации, оставьте закрытыми.</p><p>Пропустите знак союзников. При знаке противника активируйте его врагов, продвиньте жетон его могущества на одно деление и выполните указание листа сценария. Если партия продолжается, прочитайте историю вслух и примените эффект в указанный срок.</p>
+<p>Если значков нет, сразу переходите к истории. Когда колода закончится, перемешайте сброс той же колоды.</p></dialog>
+<script src="cards.js"></script><script src="radio.js"></script>
+</html>
+
