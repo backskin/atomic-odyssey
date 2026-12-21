@@ -10,9 +10,20 @@ const radioTabs={radio:'Все карты','radio-a':'Голубая','radio-b':
 const hwTabs=$('tabs').innerHTML;
 const radioCards=cards.map(c=>({...c,cat:'radio',title:c.code+' · '+c.name,label:c.note,text:c.body,faces:[c.id,c.id[0]+'-back']}));
 const isRadio=()=>Object.hasOwn(radioTabs,group);
-const collection=()=>isRadio()?radioCards:data.cards;
+// catalog-v1
+const catalogs={'all-postcards':'Открытки','all-sheets':'Листы сценариев','steel':'Среднезападная Сталь'};
+const inCatalog=()=>Object.hasOwn(catalogs,group);
+const collection=()=>inCatalog()?window.publicSet.filter(x=>group==='steel'?x.m===3:group==='all-'+x.cat):isRadio()?radioCards:data.cards;
 function useModule(){
  const radio=isRadio();
+ if(inCatalog()){
+   $('trail').textContent=catalogs[group];
+   $('types').hidden=$('types').previousElementSibling.hidden=true;
+   $('search').placeholder='Сценарий или фракция';
+   $('search').setAttribute('aria-label',$('search').placeholder);
+   $('tabs').innerHTML='<a href="#all-postcards">Открытки</a><a href="#all-sheets">Листы</a><a href="#steel">Сталь</a>';
+   return;
+ }
  $('trail').textContent=radio?'Радио Пустоши':'Голливудская пустошь';
  $('search').placeholder=radio?'Поиск по передачам':'Поиск по сценарию';
  $('search').setAttribute('aria-label',$('search').placeholder);
@@ -20,7 +31,7 @@ function useModule(){
  $('types').hidden=radio;
  $('types').previousElementSibling.hidden=radio;
 }
-const path=(c,i=0,small=false)=>c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png':'hollywood/'+c.faces[i]+(small?'-small':'')+'.webp';
+const path=(c,i=0,small=false)=>c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png':'hollywood/'+c.faces[i]+(small?'-small':'')+'.webp';
 const fold=x=>{document.body.classList.toggle('fold',x);$('fold').setAttribute('aria-expanded',String(!x));$('sidebar').inert=x};
 fold(mobile.matches); mobile.onchange=()=>fold(mobile.matches);
 $('fold').onclick=()=>fold(!document.body.classList.contains('fold'));$('shade').onclick=()=>fold(true);
@@ -28,7 +39,7 @@ $('size').oninput=()=>document.body.style.setProperty('--width',$('size').value+
 function init(x){
  data=x;
  radioStats(cards,$('stats'));
- $('wait').innerHTML=['Пустошь Мохаве','Нашествие гулей','Сталь Среднего Запада','Город моторов','Красная угроза'].map(t=>'<div aria-disabled="true" title="Пока недоступно">'+icon('M5 10H19V21H5Z M8 10V7A4 4 0 0 1 16 7V10 M12 14V17')+t+'</div>').join('');
+ $('wait').innerHTML=['Пустошь Мохаве','Нашествие гулей','Город моторов','Красная угроза'].map(t=>'<div aria-disabled="true" title="Пока недоступно">'+icon('M5 10H19V21H5Z M8 10V7A4 4 0 0 1 16 7V10 M12 14V17')+t+'</div>').join('');
  $('types').innerHTML=Object.entries(sections).map(([k,v],i)=>'<a href="#'+k+'">'+icon(symbols[i])+'<span>'+v+'</span><b>'+data.cards.filter(c=>c.cat===k).length+'</b></a>').join('');
  $('search').oninput=render;
  document.addEventListener('click',e=>{
@@ -40,12 +51,12 @@ function init(x){
 }
 function route(){
  const [key,id,back]=location.hash.slice(1).split('/');
- const section=[...Object.keys(radioTabs),...Object.keys(sections),'all','cards','tokens','plot','rules'].includes(key)?key:'all';
+ const section=[...Object.keys(catalogs),...Object.keys(radioTabs),...Object.keys(sections),'all','cards','tokens','plot','rules'].includes(key)?key:'all';
  if(group!==section){group=section;useModule();$('search').value='';render()}
  if(id&&collection().some(c=>c.id===id)){show(id);if(back==='back'&&current.faces.length>1){side=1;paint()}}else viewer.close()
 }
 function render(){
- document.querySelectorAll('nav a,#tabs a').forEach(a=>{if(a.hash==='#'+group||a.id===(isRadio()?'radioHome':'home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.querySelectorAll('nav a,#tabs a').forEach(a=>{if(a.hash==='#'+group||!inCatalog()&&a.id===(isRadio()?'radioHome':'home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('content').scrollTop=0;
  const stats=group==='radio-odds';
  $('odds').hidden=!stats;
@@ -57,7 +68,7 @@ function render(){
   shown=data.cards;list.innerHTML=data.memo.split(/\n+/).filter(Boolean).map(s=>{let t=s.startsWith('#')?'h3':'p';return '<'+t+'>'+esc(s.replace(/^#+ /,'')).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/H\d{2}/g,k=>'<a style="color:var(--sand);text-decoration:underline" href="#rules/'+k+'">'+k+'</a>')+'</'+t+'>'}).join('');return
  }
  const q=clean($('search').value.trim()).replace(/^н(?=\d)/,'h');
- const cats=isRadio()?['radio']:group==='all'?Object.keys(sections):group==='cards'?['quests','encounters','items','perks']:group==='tokens'?['enemies','hexes']:[group];
+ const cats=inCatalog()?['postcards','sheets']:isRadio()?['radio']:group==='all'?Object.keys(sections):group==='cards'?['quests','encounters','items','perks']:group==='tokens'?['enemies','hexes']:[group];
  shown=[];list.replaceChildren();
  for(const cat of cats){
   const arr=collection().filter(c=>{
@@ -82,6 +93,7 @@ function render(){
    function action(name,fn){let b=document.createElement('button');b.textContent=name;b.onclick=()=>fn(b);controls.append(b)}
    const back=cat==='sheets'||cat==='hexes'?'Оборот':cat==='postcards'?'Эпилоги':'Рубашка';
    if(c.faces.length>1)action('↻ '+back,b=>{i=1-i;img.classList.toggle('bleed',cat==='radio'&&!!i);img.src=path(c,i,true);b.textContent=i?'↻ Лицо':'↻ '+back});
+   if(c.task||['09a','09b'].includes(c.id))action('Первое задание',()=>{openCard(c.id);$('links').querySelector('button').click()});
    action('PNG',b=>copy(c,i,b));controls.lastChild.title='Копировать PNG';controls.lastChild.setAttribute('aria-label','Копировать PNG · '+c.title);
    a.querySelector('.open').onclick=()=>{openCard(c.id);if(i){side=i;paint();history.replaceState(null,'','#'+group+'/'+c.id+'/back')}};section.lastChild.append(a)
   }list.append(section)
@@ -94,12 +106,31 @@ function show(id){current=collection().find(c=>c.id===id);if(!current)return;sid
 function paint(){
  $('title').textContent=(/^[HA]\d/.test(current.id)?current.id+' · ':'')+current.title;
  $('large').classList.toggle('bleed',current.cat==='radio');
- $('large').src=path(current,side);$('large').alt=current.title;
+ $('large').src=path(current,side);$('large').alt=current.title;if(current.thumbs)$('title').textContent=current.label+' · '+current.title;
  $('large').style.transform='';$('stage').className='';$('zoom').textContent='Увеличить';
  $('reverse').hidden=current.faces.length===1;$('reverse').textContent=side?'↻ Лицо':'↻ Перевернуть';
  $('rotate').hidden=!(current.cat==='postcards'&&side);
  $('links').replaceChildren();
- const links=[...new Set(current.text.match(/H\d\d/g)||[])].filter(k=>data.cards.some(c=>c.id===k));
+ const entry=current.task?current:window.publicSet.find(c=>c.id===current.id&&c.task);
+ if(entry){
+  const button=document.createElement('button');
+  button.textContent='Первое задание · '+entry.code;
+  button.onclick=()=>{
+   if(button.dataset.active){paint();return}
+   $('large').src=entry.task;$('large').alt='Первое задание '+entry.code;
+   $('large').style.transform='';$('stage').className='';
+   $('reverse').hidden=$('rotate').hidden=$('copy').hidden=true;
+   $('zoom').textContent='Увеличить';button.dataset.active='1';button.textContent='К открытке';
+  };
+  $('links').append(button);
+  let link=document.createElement('button');link.textContent='Лист сценария';link.onclick=()=>location.hash='all-sheets/map-'+entry.m+'-0';$('links').append(link);
+ }else if(current.thumbs){
+  for(const c of window.publicSet.filter(x=>x.m===current.m&&x.task)){
+   let b=document.createElement('button');b.textContent=c.title;b.onclick=()=>location.hash='all-postcards/'+c.id;$('links').append(b);
+  }
+ }
+ $('copy').hidden=false;
+ const links=inCatalog()?[]:[...new Set(current.text.match(/H\d\d/g)||[])].filter(k=>data.cards.some(c=>c.id===k));
  if(links.length){$('links').append('Связанные карты');for(const k of links){let b=document.createElement('button');b.textContent=k;b.onclick=()=>openCard(k);$('links').append(b)}}
 }
 function closeView(){viewer.close();history.replaceState(null,'','#'+group)}
