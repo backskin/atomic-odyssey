@@ -16,7 +16,7 @@ const hasGraph=d=>d.cards.some(c=>c.cat==='quests'||c.cat==='encounters')&&d.rel
 function canonicalId(id){
  const exact=collection().find(c=>c.id===id);
  if(exact)return id;
- const padded=id.replace(/^(Z|D|E|FT)([0-9])$/i,(_,prefix,digit)=>prefix+'0'+digit).replace(/^A([0-9]{2})$/i,'A0$1');
+ const padded=id.replace(/^(Z|D|E|FT)([0-9])$/i,(_,prefix,digit)=>prefix+'0'+digit).replace(/^A0([0-9]{2})$/i,'A$1');
  return collection().find(c=>c.id.toUpperCase()===padded.toUpperCase())?.id||id;
 }
 const decodeId=id=>{try{return decodeURIComponent(id||'')}catch{return ''}};
@@ -173,14 +173,14 @@ function render(){
     const mix=(c.id[0]==='a')===(Number(c.id.slice(1))%2===1)?'x':'y';
     if(deck&&deck!==mix&&c.id[0]!==deck)return false;
    }
-   return clean([c.id,c.title,c.group,c.label,c.text,sections[cat]].join(' ')).includes(q)
+   return clean([c.cat==='items'?'':c.id,c.title,c.group,c.label,c.text,sections[cat]].join(' ')).includes(q)
   });if(!arr.length)continue;
   shown.push(...arr);
   const section=document.createElement('section');
   section.innerHTML='<h3>'+(cat==='radio'?({radio:'Все передачи','radio-a':'Голубая колода','radio-b':'Фиолетовая колода','radio-x':'Набор X · нечётные А и чётные Б','radio-y':'Набор Y · чётные А и нечётные Б'})[group]:sections[cat])+' <span>'+arr.length+'</span></h3><div class="grid '+cat+'"></div>';
   for(const c of arr){
    const a=document.createElement('article');a.dataset.key=c.id;
-   const id=(['quests','encounters'].includes(c.cat)||/^A\d+$/.test(c.id))?'<b>'+esc(c.id)+'</b> · ':'';
+   const id=(['quests','encounters'].includes(c.cat))?'<b>'+esc(c.id)+'</b> · ':'';
    a.innerHTML='<button class="open" aria-label="Открыть '+esc(c.title)+'"><img loading="lazy" alt="'+esc(c.title)+'" src="'+path(c,0,true)+'"></button><h4>'+id+esc(c.title)+'</h4><small>'+esc(c.label)+'</small><div class="controls"></div>';
    if(c.group&&extra&&[6,21,22].includes(extra.m)){
      const caption=a.querySelector('small');caption.textContent=c.group+' · '+caption.textContent;

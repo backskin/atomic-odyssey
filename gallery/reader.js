@@ -135,6 +135,7 @@ function createReader(){
  const library={rows:[...byId.values()],scans:[],edges:allSets.flatMap(set=>set.relations.map(([a,b])=>[set.m+'/'+a,set.m+'/'+b]))};
  "use strict";
 function printedCardCode(x) {
+    if(x.cat==='items')return '';
     if (['quests', 'encounters', 'postcards'].includes(x.cat) && ((x.m === 2 && /^H[1-9]$/.test(x.code)) || (x.m === 3 && /^FT[1-9]$/.test(x.code))))
         return x.code.slice(0, -1) + '0' + x.code.slice(-1);
     return x.code;
@@ -200,7 +201,7 @@ const cardPaths = (() => {
                 type.textContent = kind(y);
                 link.append(id, type);
                 const name = y.cat === 'sheets' ? y.faces[0].label : y.title;
-                if (y.code && name && name !== y.type && !['Задания', 'Встречи', 'Встреча', y.code].includes(name)) {
+                if (printedCardCode(y) && name && name !== y.type && !['Задания', 'Встречи', 'Встреча', y.code].includes(name)) {
                     const title = document.createElement('small');
                     title.textContent = name;
                     link.append(title);
@@ -497,7 +498,7 @@ const tiles = new Map();
     stage.firstElementChild?.removeAttribute('id');stage.className='';stage.replaceChildren(el);
     stage.classList.toggle('turned',!first&&turned.has(x.faces[idx(x)]));
     if(q&&compare&&!first){stage.classList.add('paired');stage.append(startArt(q,true))}
-    $('title').textContent=first&&q?'Первое задание · '+q.code:((/^(?:NV|H|A)\d/.test(x.code)?x.code+' · ':x.raw.thumbs?x.raw.label+' · ':'')+x.title);
+    $('title').textContent=first&&q?'Первое задание · '+q.code:((/^(?:NV|H)\d/.test(x.code)?x.code+' · ':x.raw.thumbs?x.raw.label+' · ':'')+x.title);
     const bar=first?make('div','actions'):tools(x,true);
     if(!first){
        bar.lastChild.id='copy';
@@ -508,7 +509,7 @@ const tiles = new Map();
     $('actions').replaceChildren(bar);
     $('links').replaceChildren();
     if(stack.length){
-       const prev=stack[stack.length-1];$('links').append(button('← Назад · '+prev.x.code,()=>{
+       const prev=stack[stack.length-1];$('links').append(button('← Назад · '+(printedCardCode(prev.x)||prev.x.title),()=>{
           stack.pop();side.set(prev.x,prev.side);refresh(prev.x);present(prev.x);if(prev.first)toggleFirst();$('links').querySelectorAll('details').forEach((d,i)=>d.open=prev.open[i]);$('links').scrollTop=prev.scroll
        }))
     }
