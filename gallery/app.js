@@ -159,7 +159,7 @@ function render(){
  }
  if(plot){shown=data.cards.filter(c=>/^H\d\d$/.test(c.id));if(graphBuilt!==true){window.renderGraph($('graph'),openCard);graphBuilt=true}return}
  if(rules){
-  shown=data.cards;list.innerHTML=data.memo.split(/\n+/).filter(Boolean).map(s=>{let t=s.startsWith('#')?'h3':'p';return '<'+t+'>'+esc(s.replace(/^#+ /,'')).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/H\d{2}/g,k=>'<a style="color:var(--sand);text-decoration:underline" href="#rules/'+k+'">'+k+'</a>')+'</'+t+'>'}).join('');return
+  shown=data.cards;list.innerHTML=data.memo.split(/\n+/).filter(Boolean).map(s=>{let t=s.startsWith('#')?'h3':'p';return '<'+t+'>'+esc(s.replace(/^#+ /,'')).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/(?:NV|H)\d{2}/g,k=>'<a style="color:var(--sand);text-decoration:underline" href="#'+sectionHash('rules')+'/'+k+'">'+k+'</a>')+'</'+t+'>'}).join('');return
  }
  const q=clean(canonicalId($('search').value.trim())).replace(/^н(?=\d)/,'h');
  const cats=inCatalog()?['postcards','sheets']:isRadio()?['radio']:group==='all'?Object.keys(sections):group==='cards'?cardTypes:group==='tokens'?tokenTypes:group==='markers'?['tokens']:[group];

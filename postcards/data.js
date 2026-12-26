@@ -8,7 +8,7 @@ window.POSTCARDS=[
   "thumb": "07a-p1-ed6ed67ea1.webp",
   "m": 0,
   "code": "NV01",
-  "quest": "quest-NV01-27beb95df2.png"
+  "quest": "quest-NV01-23d5a0ba1a.png"
  },
  {
   "id": "07b",
@@ -19,7 +19,7 @@ window.POSTCARDS=[
   "thumb": "07b-p1-4a78d19463.webp",
   "m": 0,
   "code": "NV01",
-  "quest": "quest-NV01-27beb95df2.png"
+  "quest": "quest-NV01-23d5a0ba1a.png"
  },
  {
   "id": "07c",
@@ -30,7 +30,7 @@ window.POSTCARDS=[
   "thumb": "07c-p1-b2d5182fe2.webp",
   "m": 0,
   "code": "NV01",
-  "quest": "quest-NV01-27beb95df2.png"
+  "quest": "quest-NV01-23d5a0ba1a.png"
  },
  {
   "id": "01a",
@@ -161,27 +161,27 @@ window.SHEETS=[
   "faces": [
    {
     "label": "Карта Пустоши",
-    "src": "sheet-0-0-e2326a4aac.png"
+    "src": "sheet-0-0-d9bf6ca4b8.png"
    },
    {
     "label": "Соперничество",
-    "src": "sheet-0-1-f1c14286ba.png"
+    "src": "sheet-0-1-0bdfd37b41.png"
    },
    {
     "label": "Карта Пустоши · дополнено",
-    "src": "sheet-0-2-33b12cc7c5.png"
+    "src": "sheet-0-2-435190a412.png"
    },
    {
     "label": "Независимый Вегас",
-    "src": "sheet-0-3-826a37283d.png"
+    "src": "sheet-0-3-faea42158c.png"
    },
    {
     "label": "Легион Цезаря",
-    "src": "sheet-0-4-44f837e084.png"
+    "src": "sheet-0-4-fd5d37901c.png"
    },
    {
     "label": "Новая Калифорнийская Республика",
-    "src": "sheet-0-5-120b403fe8.png"
+    "src": "sheet-0-5-abda8ab3f8.png"
    }
   ]
  },
