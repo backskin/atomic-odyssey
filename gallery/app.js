@@ -1,8 +1,9 @@
 "use strict";
 const $=s=>document.getElementById(s), viewer=$('viewer'), list=$('list'), mobile=matchMedia('(max-width:960px)');
-const sections={sheets:'Листы сценария',postcards:'Открытки',quests:'Задания',encounters:'Встречи',items:'Снаряжение',perks:'Преимущества',enemies:'Враги',hexes:'Гексы',references:'Памятки',special:'Особые карты',people:'Выжившие',stands:'Стенды',tokens:'Жетоны',backs:'Рубашки',errata:'Исправления'};
+const sections={sheets:'Листы сценария',postcards:'Открытки',quests:'Задания',encounters:'Встречи',items:'Снаряжение',perks:'Преимущества',enemies:'Враги',hexes:'Гексы',references:'Памятки',special:'Особые карты',people:'Выжившие',stands:'Стенды',tokens:'Жетоны',backs:'Рубашки',errata:'Эррата',branches:'Побочные задания'};
 const symbols=['M4 3H20V21H4Z M7 8H17 M7 12H16 M7 16H12','M2 5H22V19H2Z M2 5L12 13 22 5','M5 4H19V21H5Z M9 2H15V6H9Z M8 13L11 16 16 10','M3 3H21V21H3Z M7 7H8V8H7Z M16 16H17V17H16Z M12 12H12.3','M3 8H21V20H3Z M8 8V4H16V8 M3 12H21 M10 12V14H14V12','M12 2L15 9 22 10 17 15 18 22 12 18 6 22 7 15 2 10 9 9Z','M5 16C-2 1 26 1 19 16L16 17V21H8V17Z M8 12H9 M15 12H16 M12 18V21','M12 2L21 7V17L12 22 3 17V7Z'];
 symbols.push('M5 3H20V21H5Z M9 8H16 M9 12H16 M9 16H13','M12 2L22 12 12 22 2 12Z M12 7V14 M12 16V17','M8 8A4 4 0 1 1 16 8A4 4 0 1 1 8 8 M4 21V19Q4 14 12 14T20 19V21','M3 19H21V22H3Z M7 19V4H17V19','M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12 M8 12H16','M4 6H16V21H4Z M8 3H20V18','M4 20L5 15 18 2 22 6 9 19Z');
+symbols.push('M4 20V4H7V10H14V5L21 11L14 17V13H7V20Z');
 const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const clean=s=>s.toLowerCase().replaceAll('ё','е').replaceAll('–','-');
@@ -20,7 +21,7 @@ function canonicalId(id){
  return collection().find(c=>c.id.toUpperCase()===padded.toUpperCase())?.id||id;
 }
 const decodeId=id=>{try{return decodeURIComponent(id||'')}catch{return ''}};
-const cardTypes=['quests','encounters','items','perks','people','references','special','backs','errata'];
+const cardTypes=['quests','encounters','items','perks','people','references','special','backs','errata','branches'];
 const tokenTypes=['tokens','enemies','hexes','stands'];
 let reader,data,shown=[],current,group='',graphBuilt=false;
 const radioTabs={radio:'Все карты','radio-a':'Голубая','radio-b':'Фиолетовая','radio-x':'Набор X','radio-y':'Набор Y','radio-odds':'Вероятности'};
@@ -73,7 +74,7 @@ async function init([x,y]){
  const entries=await fetch('ready.json?v=pleiades-1').then(r=>r.json());
  const bundles=await Promise.allSettled(entries.map(async e=>{
    if(!Number.isInteger(e.m)||e.m===18)throw Error('Неверный номер набора');
-   const r=await fetch('set'+e.m+'.json?v=maze-2');
+   const r=await fetch('set'+e.m+'.json?v=branches-8');
    if(!r.ok)throw Error('Нет набора '+e.m);
    const set=await r.json();
    if(!set.cards.length)throw Error('Пустой набор '+e.m);
@@ -182,7 +183,7 @@ function render(){
   section.innerHTML='<h3>'+(cat==='radio'?({radio:'Все передачи','radio-a':'Голубая колода','radio-b':'Фиолетовая колода','radio-x':'Набор X · нечётные А и чётные Б','radio-y':'Набор Y · чётные А и нечётные Б'})[group]:sections[cat])+' <span>'+arr.length+'</span></h3><div class="grid '+cat+'"></div>';
   for(const c of arr){
    const a=document.createElement('article');a.dataset.key=c.id;
-   const id=(['quests','encounters'].includes(c.cat))?'<b>'+esc(c.id)+'</b> · ':'';
+   const id=(['quests','encounters','branches','errata'].includes(c.cat))?'<b>'+esc(c.id)+(c.cat==='branches'?'′':'')+'</b> · ':'';
    a.innerHTML='<button class="open" aria-label="Открыть '+esc(c.title)+'"><img loading="lazy" alt="'+esc(c.title)+'" src="'+path(c,0,true)+'"></button><h4>'+id+esc(c.title)+'</h4><small>'+esc(c.label)+'</small><div class="controls"></div>';
    if(c.group&&extra&&[6,21,22].includes(extra.m)){
      const caption=a.querySelector('small');caption.textContent=c.group+' · '+caption.textContent;
@@ -203,6 +204,6 @@ for(const [id,key] of [['bigger','+'],['smaller','-'],['zoom','0']])$(id).onclic
 function notice(b,msg){const old=b.textContent;b.textContent=msg;setTimeout(()=>b.textContent=old,1800)}
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);notice($('share'),'Готово')}catch{prompt('Ссылка на карту',location.href)}};
 Promise.all(['hollywood','mojave'].map(async name=>{
- try{const response=await fetch(name+'.json?v=maze-2');if(!response.ok)throw Error(name);return await response.json()}
+ try{const response=await fetch(name+'.json?v=branches-8');if(!response.ok)throw Error(name);return await response.json()}
  catch(error){if(name==='hollywood')throw error;$('nvHome').hidden=true;return {cards:[],relations:[],memo:''}}
 })).then(init).catch(e=>{console.error(e);list.textContent='Не удалось открыть галерею. Обновите страницу.'})
