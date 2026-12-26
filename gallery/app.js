@@ -70,7 +70,7 @@ fold(mobile.matches); mobile.onchange=()=>fold(mobile.matches);
 $('fold').onclick=()=>fold(!document.body.classList.contains('fold'));$('shade').onclick=()=>fold(true);
 $('size').oninput=()=>document.body.style.setProperty('--width',$('size').value+'px');
 async function init([x,y]){
- const entries=await fetch('ready.json').then(r=>r.json());
+ const entries=await fetch('ready.json?v=pleiades-1').then(r=>r.json());
  const bundles=await Promise.allSettled(entries.map(async e=>{
    if(!Number.isInteger(e.m)||e.m===18)throw Error('Неверный номер набора');
    const r=await fetch('set'+e.m+'.json');
@@ -78,7 +78,9 @@ async function init([x,y]){
    const set=await r.json();
    if(!set.cards.length)throw Error('Пустой набор '+e.m);
    for(const c of set.cards)c.m=e.m;
-   return {...set,...e,relations:set.relations||[],memo:set.memo||''};
+   // The module ID is stable even when the browser has an older catalogue.
+   const title=e.m===6?'Плеяда приключений':e.title;
+   return {...set,...e,title,relations:set.relations||[],memo:set.memo||''};
  }));
  for(const bundle of bundles){
    if(bundle.status!=='fulfilled'){console.error(bundle.reason);continue}
