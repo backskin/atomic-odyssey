@@ -13,6 +13,12 @@ const sectionHash=k=>{
  return prefix?prefix+(k==='all'?'':'-'+k):k
 };
 const hasGraph=d=>d.cards.some(c=>c.cat==='quests'||c.cat==='encounters')&&d.relations.length>0;
+function canonicalId(id){
+ const exact=collection().find(c=>c.id===id);
+ if(exact)return id;
+ const padded=id.replace(/^(Z|D|E|FT)([0-9])$/i,(_,prefix,digit)=>prefix+'0'+digit).replace(/^A([0-9]{2})$/i,'A0$1');
+ return collection().find(c=>c.id.toUpperCase()===padded.toUpperCase())?.id||id;
+}
 const decodeId=id=>{try{return decodeURIComponent(id||'')}catch{return ''}};
 const cardTypes=['quests','encounters','items','perks','people','references','special','backs','errata'];
 const tokenTypes=['tokens','enemies','hexes','stands'];
@@ -126,6 +132,7 @@ function route(){
  if(!extra&&!isNV)valid.push(...Object.keys(catalogs),...Object.keys(radioTabs));
  const section=valid.includes(key)&&!(extra&&key==='plot'&&!hasGraph(extra))?key:'all';
  if(changed||group!==section){group=section;useModule();$('search').value='';render()}
+ if(id)id=canonicalId(id);
  if(id&&collection().some(c=>c.id===id))reader.open(collection().find(c=>c.id===id),back==='back'?1:back==='3'?2:0);else viewer.close()
 }
 function render(){
@@ -154,7 +161,7 @@ function render(){
  if(rules){
   shown=data.cards;list.innerHTML=data.memo.split(/\n+/).filter(Boolean).map(s=>{let t=s.startsWith('#')?'h3':'p';return '<'+t+'>'+esc(s.replace(/^#+ /,'')).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/H\d{2}/g,k=>'<a style="color:var(--sand);text-decoration:underline" href="#rules/'+k+'">'+k+'</a>')+'</'+t+'>'}).join('');return
  }
- const q=clean($('search').value.trim()).replace(/^н(?=\d)/,'h');
+ const q=clean(canonicalId($('search').value.trim())).replace(/^н(?=\d)/,'h');
  const cats=inCatalog()?['postcards','sheets']:isRadio()?['radio']:group==='all'?Object.keys(sections):group==='cards'?cardTypes:group==='tokens'?tokenTypes:group==='markers'?['tokens']:[group];
  shown=[];list.replaceChildren();
  for(const cat of cats){

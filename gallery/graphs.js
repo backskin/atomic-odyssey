@@ -4,7 +4,7 @@
  window.renderStoryGraph=function(container,openCard,data){
   const m=Number(data.m), all=data.cards.filter(c=>m===21||['quests','encounters'].includes(c.cat));
   const links=data.relations;
-  const story={1:/^Z([1-9]|1[0-3])$/,3:/^FT\d+$/,4:/^D([1-9]|10)$/,5:/^RM(?!10)\d+$/}[m];
+  const story={1:/^Z(0[1-9]|1[0-3])$/,3:/^FT\d+$/,4:/^D(0[1-9]|10)$/,5:/^RM(?!10)\d+$/}[m];
   const root=document.createElement('section');
   root.className='storyGraph';
   root.innerHTML=`<style>
@@ -52,7 +52,7 @@
     if(main)main.setAttribute('aria-pressed',String(onlyStory));
     if(filter)filter.value=group;
     pan.replaceChildren();
-    info.textContent=m===4&&!onlyStory?'D4 → D12 действует только с дополнительной веткой после любой выполненной цели D4.':'Наведите указатель на карту, чтобы увидеть связи.';
+    info.textContent=m===4&&!onlyStory?'D04 → D12 действует только с дополнительной веткой после любой выполненной цели D04.':'Наведите указатель на карту, чтобы увидеть связи.';
     for(const g of group?[group]:groups.length?groups:['']){
       const subset=all.filter(x=>(!onlyStory||story.test(x.id))&&(!g||x.group===g));
       if(g)el(pan,'h4',g);
@@ -124,7 +124,7 @@
         if(k!==a&&k!==z)return;
         if(k===a)outgoing.push(z);else incoming.push(a);
         const p=svg.children[i+1];p.setAttribute('stroke',a===k?'#ffcd70':'#94f4d0');p.setAttribute('stroke-width','3');
-        if(a==='D4'&&z==='D12'||a==='V076'&&z==='V069')note.push(msg);
+        if(a==='D04'&&z==='D12'||a==='V076'&&z==='V069')note.push(msg);
       });
       info.textContent=[k===c.title?k:k+' · '+c.title,incoming.length&&'Из '+incoming.join(', '),outgoing.length&&'К '+outgoing.join(', '),...note].filter(Boolean).join('   ·   ');
     }

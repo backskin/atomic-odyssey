@@ -163,7 +163,7 @@ const cardPaths = (() => {
     function start(x) {
         if (document.body.dataset.cq && x.cat === 'items')
             return 'Обычная карта спутника. Номер на ней указывает личное задание.';
-        if (x.code === 'Z0')
+        if (x.code === 'Z00')
             return 'При первом заражении выжившего.';
         if (x.code === '★')
             return 'Стартовая встреча · ' + x.group;
