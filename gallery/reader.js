@@ -407,8 +407,8 @@ const tiles = new Map();
  function art(x,full=false){
     const f=x.faces[idx(x)],img=make('img','art');
     img.alt=x.title;img.draggable=false;img.loading=full?'eager':'lazy';
-    if(!full)img.style.aspectRatio=({tokens:'1',people:'41/63',stands:'1',radio:'504/760',sheets:'2200/2783',postcards:'12/7',items:'41/63',perks:'63/41',enemies:'1',hexes:'2398/2740'})[x.cat]||'57/89';
-    img.classList.toggle('bleed',x.cat==='radio'&&(full||idx(x)===1));
+    if(!full)img.style.aspectRatio=({tokens:'1',people:'41/63',stands:'1',radio:idx(x)===1?'504/760':'57/89',sheets:'2200/2783',postcards:'12/7',items:'41/63',perks:'63/41',enemies:'1',hexes:'2398/2740'})[x.cat]||'57/89';
+    img.classList.toggle('bleed',x.cat==='radio'&&idx(x)===1);
     if(!full)img.classList.toggle('turned',turned.has(f));
     if(upright.has(f)){
       if(!faceUrls.has(f))faceUrls.set(f,pairPNG(f).then(b=>URL.createObjectURL(b)));

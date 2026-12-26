@@ -15,7 +15,7 @@ function filter(key){
     const b=document.createElement('button'),img=new Image();
     img.alt=card.code+' · '+card.name;
     img.loading=i<4?'eager':'lazy';
-    img.src='img/'+card.id+'-sm.png';
+    img.src='img/'+card.id+'-sm.png?v=megaton-1';
     b.append(img);b.onclick=()=>openCard(i);return b;
   }));
 }
@@ -25,7 +25,7 @@ function openCard(i,reverse=false){
   const card=list[index];
   view.classList.remove('zoom');
   picture.setAttribute('aria-label','Увеличить карту');
-  face.src='img/'+(back?card.id[0]+'-back':card.id)+'.png';
+  face.src='img/'+(back?card.id[0]+'-back':card.id)+'.png?v=megaton-1';
   face.alt=back?'Рубашка':card.name+' — '+card.note+'. '+card.body;
   picture.setAttribute('aria-description',face.alt);
   $('position').textContent=card.code+'　·　'+(index+1)+' / '+list.length;
