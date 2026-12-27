@@ -46,6 +46,8 @@ body:has(dialog[open]){overflow:hidden}
 #face{display:block;width:100%;position:absolute;inset:0}
 #face[src*="-back.png"]{width:110.52632%;top:-3.3708%;left:-5.26316%}
 .tools{gap:8px;padding:12px 0}
+.tools #flip{width:min(39vw,11.5em)}
+.tools #share{width:min(42vw,14em)}
 #view.zoom{width:100%;height:100dvh;max-width:none;background:#061011}
 .zoom .frame{display:block;width:max-content;margin:auto;padding:12px}
 .zoom #picture{width:min(1140px,max(760px,90vw));cursor:zoom-out}

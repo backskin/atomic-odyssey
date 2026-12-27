@@ -40,8 +40,28 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
 #tabs{max-width:100%}
 #tabs a[href="#radio-a"]:not([aria-current]){color:#91caf7}
 #tabs a[href="#radio-b"]:not([aria-current]){color:#d7adff}
-.radio .open img{border-radius:5%/3.32%}
-img.bleed{clip-path:inset(3.37% 4.76% round 4.5% / 3%)}
+/* The slot is always the 57 x 89 mm trim, including before images load. */
+.grid.radio article{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+@supports (grid-template-rows:subgrid){
+  .grid.radio article{grid-row:span 4;grid-template-rows:subgrid;row-gap:0}
+}
+article.radio .open,.radioFrame{display:block;position:relative;aspect-ratio:57/89;width:100%;min-width:0}
+article.radio .open{filter:drop-shadow(0 7px 7px #0005)}
+.radioFrame{overflow:hidden;border-radius:5.6%/3.6%}
+#viewer #stage .art.radioFrame{width:min(100%,100cqh * 57 / 89);flex:none}
+.radioFrame img,.open .radioFrame img{display:block;position:absolute;inset:0;width:100%;height:100%;transform:none;filter:none;transition:none}
+/* Existing backs have 60 px of print bleed per side. Never shrink the slot. */
+.radioFrame img.radioBack{width:calc(100% * 1260 / 1140);height:calc(100% * 1900 / 1780);left:calc(-100% * 60 / 1140);top:calc(-100% * 60 / 1780)}
+article.radio .controls{display:grid;grid-template-columns:minmax(0,85px) minmax(0,123px);align-items:stretch}
+article.radio .controls button{white-space:normal;overflow-wrap:anywhere}
+article.radio{container-type:inline-size}
+@container (max-width:207px){
+  article.radio .controls{grid-template-columns:100%;grid-auto-rows:1fr}
+}
+#tools:has(+ #list .grid.radio) #flip{width:7.6em}
+#viewer .radioActions .cardFlip{width:8.5em}
+#viewer .radioActions #copy{width:11.5em}
+#viewer:has(.radioActions) #share{width:7em}
 #odds{padding:20px 0;--gold:var(--sand)}
 #odds h2{font:550 30px cond;color:var(--sand);margin:5px 0}
 #odds p{line-height:1.6;max-width:82ch;font-weight:500}

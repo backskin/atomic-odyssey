@@ -105,7 +105,14 @@
     window.addEventListener('blur', stop);
     dialog.addEventListener('close', reset);
     new ResizeObserver(reset).observe(frame);
-    new MutationObserver(reset).observe(frame, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'hidden'] });
+    new MutationObserver(() => {
+        // A radio flip swaps the artwork, but keeps the same viewport and zoom.
+        const current = frame.firstElementChild;
+        if (parts.length === 1 && current?.dataset.radio && current.dataset.radio === parts[0].node.dataset.radio) {
+            parts[0].node = current;
+            paint();
+        } else reset();
+    }).observe(frame, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'hidden'] });
     dialog.addEventListener('keydown', e => {
         if (e.ctrlKey || e.metaKey || e.altKey || !['+', '=', '-', '0'].includes(e.key) || !measure())
             return;
@@ -274,6 +281,7 @@ const tiles = new Map();
     }
     function tools(x, inDialog = false) {
         const bar = make('div', 'actions');
+        if (x.cat === 'radio') bar.classList.add('radioActions');
         const sheet = x.cat === 'sheets';
         if (sheet)
             bar.classList.add('sheetActions');
@@ -407,8 +415,16 @@ const tiles = new Map();
  function art(x,full=false){
     const f=x.faces[idx(x)],img=make('img','art');
     img.alt=x.title;img.draggable=false;img.loading=full?'eager':'lazy';
-    if(!full)img.style.aspectRatio=({tokens:'1',people:'41/63',stands:'1',radio:idx(x)===1?'504/760':'57/89',sheets:'2200/2783',postcards:'12/7',items:'41/63',perks:'63/41',enemies:'1',hexes:'2398/2740'})[x.cat]||'57/89';
-    img.classList.toggle('bleed',x.cat==='radio'&&idx(x)===1);
+    if(x.cat==='radio'){
+      const box=make('span','art radioFrame');
+      box.dataset.radio=x.code;
+      img.className=idx(x)===1?'radioBack':'radioFront';
+      img.src=full?f.p.cache:f.p.preview;
+      if(idx(x)===1)img.alt=x.title+' · Рубашка';
+      box.append(img);
+      return box
+    }
+    if(!full)img.style.aspectRatio=({tokens:'1',people:'41/63',stands:'1',sheets:'2200/2783',postcards:'12/7',items:'41/63',perks:'63/41',enemies:'1',hexes:'2398/2740'})[x.cat]||'57/89';
     if(!full)img.classList.toggle('turned',turned.has(f));
     if(upright.has(f)){
       if(!faceUrls.has(f))faceUrls.set(f,pairPNG(f).then(b=>URL.createObjectURL(b)));
