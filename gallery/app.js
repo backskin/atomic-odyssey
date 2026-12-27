@@ -65,7 +65,7 @@ function useModule(){
  $('types').previousElementSibling.hidden=radio;
 }
 const mediaBase=(window.extraMediaBase||'./').replace(/\/?$/,'/');
-const path=(c,i=0,small=false)=>c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png?v=megaton-1':(c.m===0?'mojave/':extras.has(c.m)?mediaBase+'set'+c.m+'/':'hollywood/')+c.faces[i]+(small?'-small':'')+'.webp';
+const path=(c,i=0,small=false)=>c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png?v=jack-cd1f6f':(c.m===0?'mojave/':extras.has(c.m)?mediaBase+'set'+c.m+'/':'hollywood/')+c.faces[i]+(small?'-small':'')+'.webp';
 const fold=x=>{document.body.classList.toggle('fold',x);$('fold').setAttribute('aria-expanded',String(!x));$('sidebar').inert=x};
 fold(mobile.matches); mobile.onchange=()=>fold(mobile.matches);
 $('fold').onclick=()=>fold(!document.body.classList.contains('fold'));$('shade').onclick=()=>fold(true);
