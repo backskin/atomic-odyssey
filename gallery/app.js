@@ -29,9 +29,10 @@ const hwTabs=$('tabs').innerHTML;
 const radioCards=cards.map(c=>({...c,cat:'radio',title:c.code+' · '+c.name,label:c.note,text:c.body,faces:[c.id,c.id[0]+'-back']}));
 const isRadio=()=>Object.hasOwn(radioTabs,group);
 // catalog-v1
-const catalogs={'all-postcards':'Открытки','all-sheets':'Листы сценариев'};
+const catalogs={'all-postcards':'Открытки','all-sheets':'Листы сценариев','all-stands':'Стенды'};
 const inCatalog=()=>Object.hasOwn(catalogs,group);
-const collection=()=>inCatalog()?window.publicSet.filter(x=>group==='all-'+x.cat):isRadio()?radioCards:data.cards;
+const allStands=()=>[hw,nv,...extras.values()].flatMap(s=>s.cards.filter(c=>c.cat==='stands'));
+const collection=()=>group==='all-stands'?allStands():inCatalog()?window.publicSet.filter(x=>group==='all-'+x.cat):isRadio()?radioCards:data.cards;
 function useModule(){
  const radio=isRadio();
  const subset=$('subset');
@@ -47,7 +48,7 @@ function useModule(){
    $('types').hidden=$('types').previousElementSibling.hidden=true;
    $('search').placeholder='Сценарий или фракция';
    $('search').setAttribute('aria-label',$('search').placeholder);
-   $('tabs').innerHTML='<a href="#all-postcards">Открытки</a><a href="#all-sheets">Листы</a>';
+   $('tabs').innerHTML='<a href="#all-postcards">Открытки</a><a href="#all-sheets">Листы</a><a href="#all-stands">Стенды</a>';
    return;
  }
  $('trail').textContent=radio?'Радио Пустоши':extra?extra.title:isNV?'Пустошь Мохаве':'Голливудская пустошь';
@@ -65,16 +66,31 @@ function useModule(){
  $('types').previousElementSibling.hidden=radio;
 }
 const mediaBase=(window.extraMediaBase||'./').replace(/\/?$/,'/');
-const path=(c,i=0,small=false)=>c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png?v=jack-cd1f6f':(c.m===0?'mojave/':extras.has(c.m)?mediaBase+'set'+c.m+'/':'hollywood/')+c.faces[i]+(small?'-small':'')+'.webp';
+const path=(c,i=0,small=false)=>c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png?v=jack-cd1f6f':(c.m===0?'mojave/':extras.has(c.m)?mediaBase+'set'+(c.mediaSet??c.m)+'/':'hollywood/')+c.faces[i]+(small?'-small':'')+'.webp';
 const fold=x=>{document.body.classList.toggle('fold',x);$('fold').setAttribute('aria-expanded',String(!x));$('sidebar').inert=x};
 fold(mobile.matches); mobile.onchange=()=>fold(mobile.matches);
 $('fold').onclick=()=>fold(!document.body.classList.contains('fold'));$('shade').onclick=()=>fold(true);
-$('size').oninput=()=>document.body.style.setProperty('--width',$('size').value+'px');
+const slider=$('size'),sizeLabel=document.createElement('output');
+sizeLabel.setAttribute('for',slider.id);
+slider.after(sizeLabel);
+slider.min=140;slider.max=460;slider.step=1;
+function resizeGrid(){
+ const content=$('content'),top=$('tools').getBoundingClientRect().bottom+2;
+ const anchor=document.elementFromPoint(content.getBoundingClientRect().left+44,top)?.closest('article');
+ const before=anchor?.getBoundingClientRect().top;
+ document.body.style.setProperty('--width',slider.value+'px');
+ sizeLabel.textContent=Math.round(slider.value/2.15)+'%';
+ if(anchor)content.scrollTop+=anchor.getBoundingClientRect().top-before;
+}
+slider.oninput=resizeGrid;
+resizeGrid();
+new ResizeObserver(()=>{ $('content').style.setProperty('--bar-height',$('tools').offsetHeight+'px') }).observe($('tools'));
+
 async function init([x,y]){
  const entries=await fetch('ready.json?v=pleiades-1').then(r=>r.json());
  const bundles=await Promise.allSettled(entries.map(async e=>{
    if(!Number.isInteger(e.m)||e.m===18)throw Error('Неверный номер набора');
-   const r=await fetch('set'+e.m+'.json?v=card-edges-2');
+   const r=await fetch('set'+e.m+'.json?v=stands-scale-3');
    if(!r.ok)throw Error('Нет набора '+e.m);
    const set=await r.json();
    if(!set.cards.length)throw Error('Пустой набор '+e.m);
@@ -95,6 +111,7 @@ async function init([x,y]){
    $(e.module?'moreModules':'moreScenarios').append(a);
  }
  hw=x;nv=y;data=hw;
+ if($('standTotal'))$('standTotal').textContent=allStands().length;
  for(const c of nv.cards)c.m=0;
  reader=createReader();
  radioStats(cards,$('stats'));
@@ -165,7 +182,7 @@ function render(){
   shown=data.cards;list.innerHTML=data.memo.split(/\n+/).filter(Boolean).map(s=>{let t=s.startsWith('#')?'h3':'p';return '<'+t+'>'+esc(s.replace(/^#+ /,'')).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/(?:NV|H)\d{2}/g,k=>'<a style="color:var(--sand);text-decoration:underline" href="#'+sectionHash('rules')+'/'+k+'">'+k+'</a>')+'</'+t+'>'}).join('');return
  }
  const q=clean(canonicalId($('search').value.trim())).replace(/^н(?=\d)/,'h');
- const cats=inCatalog()?['postcards','sheets']:isRadio()?['radio']:group==='all'?Object.keys(sections):group==='cards'?cardTypes:group==='tokens'?tokenTypes:group==='markers'?['tokens']:[group];
+ const cats=inCatalog()?[group.slice(4)]:isRadio()?['radio']:group==='all'?Object.keys(sections):group==='cards'?cardTypes:group==='tokens'?tokenTypes:group==='markers'?['tokens']:[group];
  shown=[];list.replaceChildren();
  for(const cat of cats){
   const arr=collection().filter(c=>{
@@ -225,6 +242,6 @@ for(const [id,key] of [['bigger','+'],['smaller','-'],['zoom','0']])$(id).onclic
 function notice(b,msg){const old=b.textContent;b.textContent=msg;setTimeout(()=>b.textContent=old,1800)}
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);notice($('share'),'Готово')}catch{prompt('Ссылка на карту',location.href)}};
 Promise.all(['hollywood','mojave'].map(async name=>{
- try{const response=await fetch(name+'.json?v=branches-8');if(!response.ok)throw Error(name);return await response.json()}
+ try{const response=await fetch(name+'.json?v=stands-scale-3');if(!response.ok)throw Error(name);return await response.json()}
  catch(error){if(name==='hollywood')throw error;$('nvHome').hidden=true;return {cards:[],relations:[],memo:''}}
 })).then(init).catch(e=>{console.error(e);list.textContent='Не удалось открыть галерею. Обновите страницу.'})

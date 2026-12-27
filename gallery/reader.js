@@ -386,7 +386,7 @@ const tiles = new Map();
  deckFlip.id='flip';$('tools').append(deckFlip,paired);
  const stage=$('stage'),stack=[],faceUrls=new Map();
  let active=null,first=false;
- const locationOf=x=>x.raw?.thumbs||x.cat==='radio'?group:(isRadio()||inCatalog()?'all':group);
+ const locationOf=x=>group==='all-stands'||x.raw?.thumbs||x.cat==='radio'?group:(isRadio()||inCatalog()?'all':group);
  const stateUrl=x=>'#'+sectionHash(locationOf(x))+'/'+encodeURIComponent(x.code)+(idx(x)===2?'/3':idx(x)?'/back':'');
  function updateTools(){
    const allBack=[...tiles.keys()].every(x=>x.faces.length<2||idx(x));
@@ -413,7 +413,66 @@ const tiles = new Map();
    catch{const a=make('a');a.download=x.code+(idx(x)?'-back':'')+'.png';a.href=URL.createObjectURL(await job);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
  }
  // Derivatives with print bleed need a centered crop. Already trimmed cards keep all their pixels.
+function standLayers(wide){
+ const W=wide?1214:816,H=wide?892:1280
+ const w=wide?1080:672,h=wide?672:1080
+ const path='M0 '+h+'V106Q0 0 106 0H'+(w-106)+'Q'+w+' 0 '+w+' 106V'+h+'Z'
+
+ const gradient=(id,colors,vertical=false)=>'<linearGradient id="'+id+'" '+(vertical?'x2="0" y2="1"':'')+'>'+colors.map((val,i)=>{
+ const [color,alpha]=val.split('/')
+ return '<stop offset="'+i/(colors.length-1)+'" stop-color="#'+color+'" stop-opacity="'+(alpha||1)+'"/>'
+ }).join('')+'</linearGradient>'
+ const head=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${wide?1214:816}" height="${wide?892:1280}">
+ <defs>
+ <clipPath id="top"><path d="${path}"/></clipPath>
+ ${gradient('edge',['dcd6c7','b6ac98','877e6d','6b6152','a39883'],true)}
+ ${gradient('rim',['e1ffff/.92','172b34/.7','b4dce4/.9','faffff','54717b/.7','163342/.58','b4d6e0/.68','f8ffff','87abb6/.78','2a4957/.84','ecffff'])}
+ ${gradient('surface',['71909c/.53','edfaff/.28','9dc7d4/.1','faffff/.35','537685/.47'],true)}
+ ${gradient('lip',['faffff/.95','678795/.45','d5e7ee/.32','ffffff/.5','163241/.55','e0fcff/.8'],true)}
+ ${gradient('gleam',['ffffff/.12','ffffff/0','ffffff/0','2b3c44/.14'],true)}
+ <radialGradient id="shadow"><stop stop-color="#030607" stop-opacity=".85"/><stop offset=".68" stop-color="#020607" stop-opacity=".52"/><stop offset="1" stop-color="#020607" stop-opacity="0"/></radialGradient>
+ </defs>`
+ const base=head+`
+ <g transform="translate(${wide?"199 -387":"0 0"})"><ellipse cx="410" cy="1144" rx="405" ry="127" fill="url(#shadow)"/>
+ <path d="M37 1101v43a371 91 0 0 0 742 0v-43a371 91 0 0 1-742 0Z" fill="url(#rim)" stroke="#d3edf5" stroke-opacity=".65" stroke-width="2"/>
+ <ellipse cx="408" cy="1144" rx="370" ry="90" fill="none" stroke="#dcfaff" stroke-width="3" opacity=".58"/>
+ <ellipse cx="408" cy="1101" rx="371" ry="91" fill="url(#surface)" stroke="#e8ffff" stroke-width="4" stroke-opacity=".88"/>
+ <ellipse cx="408" cy="1101" rx="360" ry="85" fill="none" stroke="#9eb9c4" stroke-width="2"/>
+ <path d="M81 1138Q137 1171 265 1179M519 1185Q692 1167 748 1133" fill="none" stroke="#fff" stroke-width="5" opacity=".84"/>
+ </g><g transform="matrix(.974 .052 0 .976 72 40)">
+ <path d="${path}" transform="translate(11 -10)" fill="url(#edge)" stroke="#e6dfcd" stroke-width="2"/>
+ ${Array.from({length:10},(_,i)=>'<path d="'+path+'" transform="translate('+(10-i)+' '+(i-9)+')" fill="url(#edge)" stroke="#6b5d46" stroke-opacity=".24"/>').join('')}
+ </g></svg>`
+ const front=head+`<g transform="matrix(.974 .052 0 .976 72 40)"><g clip-path="url(#top)"><path d="${path}" fill="url(#gleam)" stroke="#fff" stroke-opacity=".65" stroke-width="3"/></g>
+ <g transform="translate(${(w-462)/2} ${h-68})">
+ <path d="M0 68L-11 84H451L462 68V0H0Z" fill="url(#lip)" stroke="#d8f6ff" stroke-width="3"/>
+ <path d="M0 0L-11 14V84H451V14L462 0Z" fill="url(#surface)" stroke="#d8f6ff" stroke-width="2"/>
+ <path d="M-11 14H451M-11 80H451" stroke="url(#rim)" stroke-width="6"/>
+ <path d="M12 6H185M365 6H445M-8 19V73M447 18V73" stroke="#fff" stroke-width="3" opacity=".9"/>
+ </g></g></svg>`
+ const layer=svg=>'url("data:image/svg+xml,'+encodeURIComponent(svg)+'") center/100% 100% no-repeat'
+ return {W,H,w,h,base:layer(base),front:layer(front)}
+}
+// Same acrylic holder and board geometry as release/standees.ts, with a live local image.
+const holders=new Map()
+function stand(wrap,im,wide){
+ if(!holders.has(wide))holders.set(wide,standLayers(wide))
+ const {W,H,w,h,base,front}=holders.get(wide)
+ wrap.classList.add('acrylic')
+ wrap.style.aspectRatio=W+'/'+H;wrap.style.setProperty('--ratio',W/H)
+ wrap.style.background=base
+ Object.assign(im.style,{left:7200/W+'%',top:4000/H+'%',width:100*w/W+'%',height:100*h/H+'%',
+  transformOrigin:'0 0',transform:'matrix(.974,.052,0,.976,0,0)',
+  borderRadius:`${10600/w}% ${10600/w}% 0 0 / ${10600/h}% ${10600/h}% 0 0`})
+ Object.assign(wrap.appendChild(document.createElement('span')).style,{position:'absolute',inset:0,pointerEvents:'none',background:front})
+}
  function printFrame(x,img,full){
+    if(x.cat==='stands'){
+       const box=make('span','art');
+       img.className='';img.style.aspectRatio='';
+       box.append(img);stand(box,img,x.type==='Транспорт');
+       return box;
+    }
     const back=x.cat==='backs', perk=x.cat==='perks'||back&&x.type==='Преимущества';
     const small=['items','people'].includes(x.cat)||back&&x.type==='Малые карты';
     const state=x.cat==='tokens'&&x.code==='Заражён';
