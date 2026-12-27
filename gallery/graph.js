@@ -8,7 +8,7 @@
   ];
   const titles = ["Добро пожаловать в Голливудскую пустошь","Цена за голову","Человек под прилавком","Хорошие солдаты…","Медведь наносит ответный удар","Подмена","Приказ старейшины","Собственность Братства","Пепел Шейди-Сэндс","Последняя просьба","Следуйте приказам","Командуй и завоёвывай","Война никогда не меняется","Огни Лос-Анджелеса","Заглот","Мутировавшее безумие","Лечат даром","Дружелюбный сосед","Супер-пупер органы","Гнев Правитилства","Проблемы беженцев","Высшая мера","Вторник — день изгнания","Норма выдачи"];
   const wilderness = [6,15,19,24], settlement = [7,10,17,20,22];
-  const repeats = [15,17,19,20,22];
+  const repeats = [7,15,17,19,20,22];
   const groups = [
     ['Уилзиг и Обсерватория', [[1],[2],[6,3],[4,5],[7],[8,9],[10],[11,12],[13,14]]],
     ['Заглот и Убежище 4', [[15],[16,17],[18]]],
@@ -16,6 +16,64 @@
     ['Изгнание и пайки', [[22],[23],[24]]]
   ];
   const code = n => 'H' + String(n).padStart(2,'0');
+  // Each position is a printed option. A nested array denotes a conditional outcome.
+  const variants = [
+    [2,3],[4,6,3],[4,5,5],[7,9],[7,9],[5,4],[8,9],[11,9],[10,12,12],[11,12],
+    [13,[14,13]],[13,[14,13]],[0,0,0],[0,0,0],[17,16],[17,18],[18,18],[0,0],
+    [20,20,21],[21,21],[0,0],[23,23,22],[24,24],[0,0,0]
+  ];
+  const entries = {1:'Лист 6 → выложите H01 при подготовке',15:'Лист 6 → Пустошь · уровень 3 и выше',19:'Лист 6 → Пустошь',22:'Лист 6 → Поселение'};
+  const notes = {
+    3:'Цели ① и ② дают «План обходных путей» (H03). После ③ карта уходит в мусорку.',
+    4:'Обе цели также открывают 107.',5:'Обе цели также открывают 107. Сохранённая H03 даёт переброс.',
+    7:'В поселении ниже уровня 3 разыгрывают следующую встречу, а H07 добавляют обратно.',
+    9:'Только ① ведёт к вводу кода. По ② и ③ на H12 крышки нет.',
+    10:'После выбора положите крышку на новое задание. Ход заканчивается.',
+    11:'① уничтожает пульт. При выборе ② после подкрепления уберите один жетон по тексту карты.',
+    12:'Только ② без крышки даёт проводников (H12).',
+    13:'При выборе ② закрывается и линия дирижабля. Без дирижабля цель выполняют в Лагере на перекрёстке.',
+    14:'Код введён. Судьба города зависит от последнего выбора.',
+    15:'При провале добавьте H15 обратно. Жетон Заглота не требуется.',
+    17:'В Башне разыгрывают следующую встречу и добавляют H17 обратно. По ② на H18 кладут крышку.',
+    19:'По ① обе цены ведут к H20. При провале ② или ③ добавьте H19 обратно.',
+    20:'При провале добавьте H20 обратно.',22:'При провале ② и после торговли ③ добавьте H22 обратно.',
+    23:'Только ① даёт «Накладную на провиант» (H23).',24:'С накладной доступны ① и ③, без неё ② и ③.'
+  };
+  function explain(section,levels){
+    const panel=document.createElement('div');
+    panel.className='explain';
+    panel.innerHTML='<label>Переходы <select aria-label="Переходы по карте"></select></label><div class="steps" aria-live="polite"></div>';
+    section.insertBefore(panel,section.querySelector('.board'));
+    const select=panel.querySelector('select'), steps=panel.querySelector('.steps');
+    for(const n of levels.flat().sort((a,b)=>a-b))select.add(new Option(code(n),String(n)));
+    const option=j=>'①②③'[j];
+    function describe(n){
+      select.value=String(n);
+      const incoming=[],outgoing=[];
+      if(entries[n])incoming.push(entries[n]);
+      variants.forEach((row,i)=>row.forEach((value,j)=>{
+        for(const target of [value].flat()){
+          if(!target)continue;
+          const condition=Array.isArray(value)?(target===14?' с крышкой':' без крышки'):'';
+          const src=code(i+1)+option(j)+condition;
+          if(target===n&&n!==i+1)incoming.push(src);
+          if(n===i+1){
+            const how=target===10?'сразу ':wilderness.includes(target)?'в Пустошь ':settlement.includes(target)?'в Поселение ':'';
+            outgoing.push(option(j)+condition+' → '+(target===n?'вернуть '+code(n):how+code(target)));
+          }
+        }
+      }));
+      steps.replaceChildren();
+      for(const [label,value] of [['Вход',incoming.join('  ·  ')],['Дальше',outgoing.join('  ·  ')||'Конец этой ветки'],['',notes[n]]]){
+        if(!value)continue;
+        const line=document.createElement('div'),b=document.createElement('b');
+        b.textContent=label?label+'  ':'';
+        line.append(b,value); steps.append(line);
+      }
+    }
+    select.onchange=()=>describe(Number(select.value));
+    describe(levels[0][0]);
+  }
   const css = `
   .hw24 {color:#ebf6f1;background:#0a2328;box-sizing:border-box;border:1px solid #33565a;border-radius:14px;padding:clamp(8px,2vw,22px);font:15px/1.45 system-ui,sans-serif;min-width:0}
   .hw24 * {box-sizing:border-box}
@@ -39,6 +97,15 @@
   .hw24 .node.enc.hot {background:#ffda76}
   .hw24 button:focus-visible {outline:3px solid white;outline-offset:3px}
   .hw24 .hint {color:#c3dad8;font-size:14px;margin:0;max-width:85ch}
+  .hw24 .explain,.hw24 .other {border:1px solid #33565a;border-radius:10px;background:#102e33;margin:12px 0;font:14px/1.5 system-ui,sans-serif}
+  .hw24 .explain {display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 20px;padding:12px}
+  .hw24 .explain label {display:flex;align-items:center;gap:8px}
+  .hw24 .explain select {font:inherit;font-weight:bold;padding:7px 10px;color:#fff4d8;background:#143d42;border:1px solid #61888b;border-radius:7px;min-height:40px}
+  .hw24 .steps {flex:1 1 270px;color:#c5dcd9}
+  .hw24 .steps b,.hw24 .other summary {color:#ffd18b;font-weight:700}
+  .hw24 .other summary {cursor:pointer;padding:14px}
+  .hw24 .origins {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;padding:8px 14px 14px}
+  .hw24 .origins p {margin:8px 0 0;color:#cee4e1}
   .hw24 .hint strong {color:#ffcb77}
   `;
 
@@ -53,21 +120,39 @@
       </div>
       <div class="key"><b>Задание</b><b>Встреча</b><span>Двойная рамка — вход с листа</span><span>↻ Возможен возврат встречи</span></div>
       <div class="route"></div>
-      <p class="hint">Нажмите на номер, чтобы открыть карту. С H04 и H05 также открывается базовая карта 107.
+      <p class="hint">Выберите номер в списке «Переходы», чтобы увидеть входы и варианты. Нажмите на саму карту, чтобы прочитать её. Побочные истории начинаются с листа 6 независимо от основной линии.
       <strong>Для перехода к H14</strong> нужна крышка с H10 на H11 или H12 и выполнение второй цели. На H14 Молдейвер может дать городу свет даже при захвате холма Братством.</p>
-      <div class="branches"></div>`;
+      <div class="branches"></div>
+      <details class="other"><summary>База и «Новая Калифорния» · откуда берутся задания</summary>
+      <div class="origins">
+        <div><h3>Дирижабль Братства</h3>
+        <p>H04①② или H05①② → 107. Ещё два входа — 102① и успех 104①. Это одна и та же карта.</p>
+        <p>107① → 108 → 111. По 107② открывается 109, в Пустошь добавляется 110. По 109② → 111. H13② закрывает действующее задание дирижабля и убирает 110, если она ещё в колоде.</p></div>
+        <div><h3>Подготовка по листу 6</h3>
+        <p>В Поселение добавляют по одному случайному экземпляру ◆243 и ◆244. Номер один и тот же, задания на разных экземплярах отличаются.</p>
+        <p>◆243① → 190 или 203. По ② встреча возвращается в колоду.</p>
+        <p>◆244 · варианты ① / ② в трёх экземплярах — 226 / 220, 220 / 234 или 234 / 226.</p></div>
+        <div><h3>«Атомные узы»</h3>
+        <p>Лист 7 → 067 только при открытой на старте задаче «Исследовать 1 убежище». 067① → 068 → 071. 067② → 069 → 070.</p>
+        <p>Посещение Башни по H18 само по себе задачу не выполняет.</p></div>
+        <div><h3>Стартовые встречи со звездой</h3>
+        <p>Пустошь НК · стадо диких браминов ② → 214 при любом результате проверки. 214①③ → 101 → 102 или 104. Отсюда возможен выход к 107.</p>
+        <p>Другие входы из стартовых колод ведут к номерным встречам. База · Пустошь 001–005, Поселение 007–013. НК · Пустошь 160–163, Поселение 164–165.</p></div>
+      </div></details>`;
     container.replaceChildren(root);
     const branches=root.querySelector('.branches');
     const modes=root.querySelectorAll('.modes button');
     modes.forEach((button,i)=>button.addEventListener('click',()=>{
       modes.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
       branches.style.display=i?'none':'grid';
+      root.querySelector('.other').hidden=Boolean(i);
     }));
     groups.forEach(([title,levels],index)=>{
       const section=index?document.createElement('div'):root.querySelector('.route');
       section.className='route';
       if(index) branches.append(section);
       section.innerHTML=`<h3>${title}</h3><div class="board"><svg aria-hidden="true"></svg></div>`;
+      explain(section,levels);
       const board=section.querySelector('.board'), svg=board.querySelector('svg');
       const nodes=new Map();
       for(const n of levels.flat()){
