@@ -412,6 +412,31 @@ const tiles = new Map();
    try{await navigator.clipboard.write([new ClipboardItem({'image/png':job})]);notice(b,'✓ PNG')}
    catch{const a=make('a');a.download=x.code+(idx(x)?'-back':'')+'.png';a.href=URL.createObjectURL(await job);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
  }
+ // Derivatives with print bleed need a centered crop. Already trimmed cards keep all their pixels.
+ function printFrame(x,img,full){
+    const back=x.cat==='backs', perk=x.cat==='perks'||back&&x.type==='Преимущества';
+    const small=['items','people'].includes(x.cat)||back&&x.type==='Малые карты';
+    const state=x.cat==='tokens'&&x.code==='Заражён';
+    const special=x.cat==='special';
+    if(!(perk||small||state||special||back||['quests','encounters','errata','branches','references'].includes(x.cat)))return img;
+    const [w,h,r]=state?[16,16,8]:special?[13,16,4.2]:perk?[63,41,2.5]:small?[41,63,2.5]:[57,89,3.2];
+    const box=make('span',img.className+' printFrame'+(state?' stateCoin':''));
+    box.style.setProperty('--paper',w/h);
+    box.style.borderRadius=(100*r/w)+'% / '+(100*r/h)+'%';
+    img.className='';img.style.aspectRatio='';
+    const reverse=idx(x)>0;
+    function fit(){
+       const ratio=img.naturalWidth/img.naturalHeight;
+       const bleed=(back&&x.code==='unique'||x.cat==='items'&&reverse)&&Math.abs(ratio-3316/4746)<.002;
+       const [sx,sy]=bleed?[3316/2666,4746/4096]:special&&Math.abs(ratio-29/32)<.003?[29/13,2]:[1,1];
+       if(bleed)box.style.setProperty('--paper',2666/4096);
+       else if(!state&&sx===1&&Math.abs(ratio-w/h)>.012)box.style.setProperty('--paper',ratio);
+       Object.assign(img.style,{width:100*sx+'%',height:100*sy+'%',left:50-50*sx+'%',top:50-50*sy+'%'});
+    }
+    img.addEventListener('load',fit,{once:true});
+    if(img.naturalWidth)fit();
+    box.append(img);return box;
+ }
  function art(x,full=false){
     const f=x.faces[idx(x)],img=make('img','art');
     img.alt=x.title;img.draggable=false;img.loading=full?'eager':'lazy';
@@ -430,7 +455,7 @@ const tiles = new Map();
       if(!faceUrls.has(f))faceUrls.set(f,pairPNG(f).then(b=>URL.createObjectURL(b)));
       faceUrls.get(f).then(url=>img.src=url)
     }else img.src=full?f.p.cache:f.p.preview;
-    return img
+    return printFrame(x,img,full)
  }
  function pathsFor(x){
     if(x.raw?.thumbs||!byId.has(x.m+"/"+x.code)||!(cardPaths.story(x)||extras.has(x.m)||x.m===0||['sheet174','09a','09b','A167'].includes(x.code)))return;

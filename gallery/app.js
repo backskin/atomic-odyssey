@@ -74,7 +74,7 @@ async function init([x,y]){
  const entries=await fetch('ready.json?v=pleiades-1').then(r=>r.json());
  const bundles=await Promise.allSettled(entries.map(async e=>{
    if(!Number.isInteger(e.m)||e.m===18)throw Error('Неверный номер набора');
-   const r=await fetch('set'+e.m+'.json?v=transport-1');
+   const r=await fetch('set'+e.m+'.json?v=card-edges-2');
    if(!r.ok)throw Error('Нет набора '+e.m);
    const set=await r.json();
    if(!set.cards.length)throw Error('Пустой набор '+e.m);
@@ -197,7 +197,28 @@ function render(){
 function openCard(id){const c=collection().find(x=>x.id===id);if(c)reader.open(c)}
 function closeView(){viewer.close();history.replaceState(null,'','#'+sectionHash(group))}
 viewer.oncancel=e=>{e.preventDefault();closeView()};$('close').onclick=closeView;
-$('stage').onclick=e=>{if(e.target===$('stage'))closeView()};
+{
+ // Pointer capture retargets clicks to the stage, even when they start on the card.
+ const stage=$('stage');
+ let marginPress;
+ function margin(e){
+   const cards=[...stage.querySelectorAll(':scope > .art')].map(el=>el.getBoundingClientRect());
+   if(!cards.length||e.target!==stage)return 0;
+   return e.clientX<Math.min(...cards.map(r=>r.left))?-1:e.clientX>Math.max(...cards.map(r=>r.right))?1:0;
+ }
+ stage.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   marginPress={id:e.pointerId,x:e.clientX,y:e.clientY,side:margin(e)};
+ });
+ stage.addEventListener('pointermove',e=>{
+   if(marginPress?.id===e.pointerId&&Math.hypot(e.clientX-marginPress.x,e.clientY-marginPress.y)>4)marginPress=null;
+ });
+ stage.addEventListener('pointercancel',()=>marginPress=null);
+ stage.addEventListener('click',e=>{
+   const down=marginPress; marginPress=null;
+   if(down?.side&&down.side===margin(e)&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<=4)closeView();
+ });
+}
 $('prev').onclick=()=>reader.move(-1);$('next').onclick=()=>reader.move(1);
 window.onkeydown=e=>{if(viewer.open){if(e.key==='ArrowLeft')reader.move(-1);if(e.key==='ArrowRight')reader.move(1);if(e.key==='f')$('reverse')?.click()}else if(e.key==='Escape'&&mobile.matches)fold(true)};
 for(const [id,key] of [['bigger','+'],['smaller','-'],['zoom','0']])$(id).onclick=()=>viewer.dispatchEvent(new KeyboardEvent('keydown',{key}));
