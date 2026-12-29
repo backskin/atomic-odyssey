@@ -37,7 +37,35 @@ const allStands=()=>[nv,hw,...extras.values()].flatMap(s=>s.cards.filter(c=>c.ca
 const allHexes=()=>[nv,hw,...extras.values()].flatMap(s=>s.cards.filter(c=>c.cat==='hexes')).sort((a,b)=>a.id.localeCompare(b.id));
 let aids=[];
 const collection=()=>group==='all-references'?aids:group==='all-hexes'?allHexes():group==='all-stands'?allStands():inCatalog()?window.publicSet.filter(x=>group==='all-'+x.cat):isRadio()?radioCards:data.cards;
+const scenario=()=>!isRadio()&&!inCatalog()&&(!extra||[1,3,4,5].includes(extra.m));
+function readingPath(){
+ const tabs=$('tabs');
+ tabs.classList.toggle('reading',scenario());
+ if(!scenario())return;
+ const steps=[['sheets','Листы сценария','Листы'],['postcards','Открытки'],['quest','Граф квеста','Граф'],['components','Компоненты','Состав']]
+   .filter(([k])=>k!=='postcards'||data.cards.some(c=>c.cat===k));
+ const active=group==='rules'?'sheets':group==='plot'?'quest':steps.some(([k])=>k===group)?group:'components';
+ const links=Array.from(tabs.children);
+ tabs.replaceChildren();
+ for(const [i,[k,name,short]] of steps.entries()){
+   const a=document.createElement('a');
+   a.href='#'+sectionHash(k);a.className='step';a.dataset.step=k;
+   a.setAttribute('aria-label',(i+1)+'. '+name);
+   a.innerHTML='<b>'+(i+1)+'</b><span>'+name+'</span><small>'+(short||name)+'</small>';
+   if(active===k)a.classList.add('selected');
+   tabs.append(a)
+ }
+ for(const a of links){
+   const key=['cards','tokens','rules','plot'].find(k=>a.hash==='#'+sectionHash(k));
+   if(!key)continue;
+   if((key==='rules'&&active==='sheets')||(key==='plot'&&active==='quest')||(['cards','tokens'].includes(key)&&active==='components')){
+     if(key==='plot')a.textContent='Схема связей';
+     a.className='detail';tabs.append(a)
+   }
+ }
+}
 function useModule(){
+ $('tabs').classList.remove('reading');
  const radio=isRadio();
  const subset=$('subset');
  subset.hidden=!extra||![6,21,22].includes(extra.m);
@@ -66,6 +94,7 @@ function useModule(){
    cards:data.cards.some(c=>cardTypes.includes(c.cat)),tokens:data.cards.some(c=>tokenTypes.includes(c.cat))
   }))if(!show)$('tabs').querySelector('[href="#'+sectionHash(k)+'"]')?.remove()
  }
+ readingPath();
  showTypes();
  $('types').hidden=radio;
  $('types').previousElementSibling.hidden=radio;
@@ -227,7 +256,8 @@ function route(){
  const valid=[...Object.keys(sections),'all','cards','tokens','markers','plot','rules','quest'];
 
  if(!extra&&!isNV)valid.push(...Object.keys(catalogs),...Object.keys(radioTabs));
- const section=valid.includes(key)&&!(key==='quest'&&extra&&![1,3,4,5].includes(extra.m))&&!(extra&&key==='plot'&&!hasGraph(extra))?key:'all';
+ const start=(!extra||[1,3,4,5].includes(extra.m))&&key==='all'&&!rawId;
+ const section=start?'sheets':key==='components'&&(!extra||[1,3,4,5].includes(extra.m))?'components':valid.includes(key)&&!(key==='quest'&&extra&&![1,3,4,5].includes(extra.m))&&!(extra&&key==='plot'&&!hasGraph(extra))?key:'all';
  const anchor=rawId==='section'?decodeId(back):'';
  const forceGroup=anchor.startsWith('from-')&&!grouped;
  if(forceGroup)grouped=true;
@@ -251,6 +281,11 @@ function render(){
  $('content').classList.toggle('questOpen',!$('questHost').hidden);
  reader.reset()
  document.querySelectorAll('nav a,#tabs a').forEach(a=>{if(a.hash==='#'+sectionHash(group)||!inCatalog()&&a.id===(isRadio()?'radioHome':extra?'setHome'+extra.m:isNV?'nvHome':'home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const tabs=$('tabs');
+ if(tabs.classList.contains('reading')){
+   const target=tabs.querySelector('[aria-current]')||tabs.querySelector('.selected');
+   if(target)tabs.scrollLeft=Math.max(0,target.offsetLeft+target.offsetWidth-tabs.clientWidth+12)
+ }
  $('content').scrollTop=0;
  const stats=group==='radio-odds';
  $('odds').hidden=!stats;
@@ -285,7 +320,7 @@ function render(){
   shown=data.cards;list.innerHTML=data.memo.split(/\n+/).filter(Boolean).map(s=>{let t=s.startsWith('#')?'h3':'p';return '<'+t+'>'+esc(s.replace(/^#+ /,'')).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/(?:NV|H)\d{2}(?:-[vcg])?/g,k=>k==='NV21'?'<a href="#mojave/section/quests" style="color:var(--sand)">NV21</a>':'<a style="color:var(--sand);text-decoration:underline" href="#'+sectionHash('rules')+'/'+k+'">'+k+'</a>')+'</'+t+'>'}).join('');return
  }
  const q=clean(canonicalId($('search').value.trim())).replace(/^н(?=\d)/,'h');
- const cats=inCatalog()?[group.slice(4)]:isRadio()?(group==='radio'?['radio','references']:['radio']):group==='all'?Object.keys(sections):group==='cards'?cardTypes:group==='tokens'?tokenTypes:group==='markers'?['tokens']:[group];
+ const cats=inCatalog()?[group.slice(4)]:isRadio()?(group==='radio'?['radio','references']:['radio']):group==='components'?Object.keys(sections).slice(2):group==='all'?Object.keys(sections):group==='cards'?cardTypes:group==='tokens'?tokenTypes:group==='markers'?['tokens']:[group];
  shown=[];list.replaceChildren();
  const toc=$('toc');toc.replaceChildren();
  $('groupStands').hidden=group!=='all-stands';
@@ -327,7 +362,7 @@ function render(){
  const backs=extra?.m===6?shown.filter(x=>x.cat==='backs').length:0;
  const aidCount=shown.filter(x=>x.aid).length;
  $('count').textContent=backs&&shown.length>backs?'Карт '+(shown.length-backs-aidCount)+' · Рубашек '+backs+(aidCount?' · Памятка':''):'Найдено '+shown.length;
- if(!shown.length)list.innerHTML='<p>Совпадений в этом разделе нет. Попробуйте другой запрос или откройте вкладку «Всё».</p>'
+ if(!shown.length)list.innerHTML='<p>Совпадений в этом разделе нет. Попробуйте другой запрос.</p>'
 }
 function openCard(id){const c=collection().find(x=>x.id===id);if(c)reader.open(c)}
 function closeView(){viewer.close();
