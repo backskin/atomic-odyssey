@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Голливудская пустошь · Основной сюжет Б</title>
+<style>
+:root{--ink:#18392f;--sand:#f5efdf;--line:#cfc6ac;--amber:#f3be62;--red:#883b1d;--dusk:#31574e;--paper:#fffaf0;--muted:#496357;--teal:#458274;--panel:#eae4d0;color:var(--ink);background:var(--sand);font:16px/1.45 "Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+body{background:linear-gradient(112deg,#eee7d3,transparent 58%);min-height:100vh}
+button,a,input,select{font:inherit;color:inherit}
+button,a,select,summary{cursor:pointer}
+button,input,select{border:1px solid var(--line);border-radius:7px;background:var(--paper);padding:.38rem .72rem;max-width:100%;font-size:.92rem}
+button:hover,select:hover{border-color:var(--dusk);background:#eee3c5}
+button:disabled{opacity:.42;cursor:default}
+button.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+:focus-visible{outline:3px solid #d17234;outline-offset:3px}
+h1,h2{font-family:Georgia,serif;line-height:1.13;text-wrap:balance}
+h1{font-size:clamp(23px,2.1vw,36px)}h2{font-size:clamp(22px,1.9vw,31px);margin:7px 0 12px}
+h3{font-size:1rem;margin:14px 0 6px}
+p+p{margin-top:10px}
+header{background:var(--ink);color:var(--paper);border-bottom:4px solid var(--amber)}
+header>div,.bar,.wrap,.row,.nav,.legend{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+header>div{max-width:1720px;margin:auto;padding:11px 22px;gap:15px}
+.mark{width:42px;height:42px;color:var(--amber);flex-shrink:0}
+.cap,.pill,small{font-size:.78rem;line-height:1.3}
+.cap{font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.brand .cap{color:var(--amber)}
+header button{background:transparent;color:inherit;border-color:#78998c}
+header button:hover,header button.active{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+.bar,.nav{margin-left:auto}
+main{max-width:1720px;margin:auto;display:grid;grid-template-columns:clamp(315px,27vw,436px) minmax(0,1.25fr) minmax(296px,.98fr);gap:clamp(14px,1.5vw,25px);padding:16px 21px 24px}
+main>*{min-width:0}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;align-self:start}
+aside .row{justify-content:space-between}
+aside .row+.row{margin-top:7px}aside label{font-weight:700;font-size:.88rem}
+aside select{flex:1;min-width:150px;max-width:255px}
+#graph{display:block;width:100%;margin:12px auto 8px;overflow:visible}
+#graph g[data-id]{cursor:pointer;transition:opacity .15s}
+#graph rect{stroke-width:1.4;stroke:#769082;fill:#fffdf5;rx:7px}
+#graph text{fill:var(--ink);text-anchor:middle;font:700 17.5px "Segoe UI",sans-serif;pointer-events:none}
+#graph text.short{font:13.6px "Segoe UI",sans-serif}
+#graph .encounter rect{fill:#fff2c8;stroke:#aa7824}
+#graph .asset rect{fill:#e3e7ea;stroke:#8a919c}
+#graph .focus rect,#graph g[data-id]:hover rect,#graph g[data-id]:focus rect{fill:var(--ink);stroke:var(--ink)}
+#graph .focus text,#graph g[data-id]:hover text,#graph g[data-id]:focus text{fill:#fffaf0}
+#graph .focus text.short{fill:var(--amber)}
+#graph .near rect{stroke-width:2.6;stroke:var(--teal)}
+#graph .dim{opacity:.33}
+#graph .dim:hover,#graph .dim:focus{opacity:1}
+#graph path.link{stroke:#778e80;stroke-width:1.65;fill:none;stroke-linejoin:round}
+#graph path.link.call{stroke:#99671d;stroke-dasharray:4 2}
+#graph path.link.asset{stroke:#778599;stroke-dasharray:2 2}
+#graph path.link.lit{stroke:#c5521e;stroke-width:2.5}
+#graph path.link.off{opacity:.13}
+.legend{gap:7px 12px;font-size:.76rem;color:var(--muted)}
+.legend span:before{content:"";display:inline-block;width:11px;height:11px;border:1.3px solid #769082;border-radius:3px;background:#fffdf5;vertical-align:-1px;margin-right:5px}
+.legend span:nth-child(2):before{background:#fff2c8;border-color:#aa7824}
+.legend span:nth-child(3):before{background:#e3e7ea;border-color:#8a919c}
+#routeHint{font-size:.86rem;color:var(--muted);margin:9px 0 0;line-height:1.35}
+figure{background:radial-gradient(ellipse at 50% 20%,#3b5f51,#18392f 92%);color:var(--paper);border-radius:12px;min-height:300px;align-self:start;display:flex;flex-direction:column;justify-content:center;overflow:hidden;position:sticky;top:10px;box-shadow:0 6px 16px #16312b17}
+figcaption{padding:9px 12px 3px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+figcaption button{background:transparent;color:var(--paper);border-color:#799587;line-height:1.2}
+figcaption button:hover{background:#426153}
+figcaption select{max-width:calc(100% - 104px);flex:1;color:var(--paper);background:#1b3c32;border-color:#799587;white-space:nowrap;text-overflow:ellipsis}
+#face{background:none;border:none;padding:0;width:100%;display:flex;cursor:zoom-in;align-items:center;justify-content:center}
+#face img{display:block;max-width:100%;height:auto;max-height:calc(100dvh - 211px);min-height:0;object-fit:contain;filter:drop-shadow(0 5px 5px #0f271e55)}
+figure small{display:block;text-align:center;padding:0 8px 10px;color:#ecddc4}
+article{padding:6px 0 0}
+.pill{display:inline-block;background:var(--ink);color:#fffaf0;border-radius:5px;padding:5px 8px;font-weight:700}
+.note{font-size:1.03rem;line-height:1.45}
+.mini{font-size:.85rem;color:var(--muted)}
+.sep{border-top:1px solid var(--line);margin:15px 0 9px;padding-top:10px}
+.navlinks{display:grid;gap:6px}
+.navlinks button{display:flex;align-items:center;text-align:left;gap:9px;min-height:39px;padding:5px 8px}
+.navlinks b,.jump{color:var(--ink);font-weight:700;white-space:nowrap}
+.navlinks button.off{background:none;border-style:dashed}
+.navlinks button span{font-size:.9rem;line-height:1.3}
+.navlinks button i{margin-left:auto;color:var(--muted);font-style:normal}
+.jump{display:inline-block;padding:3px 7px;border-radius:5px;font-size:.88rem;margin:3px 3px 0 0}
+summary{font-size:.92rem;font-weight:600}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;user-select:text}
+details{margin-top:13px;border-top:1px solid var(--line);padding-top:12px}
+details p{font-size:.9rem}
+dialog{background:var(--sand);color:var(--ink);border:none;border-radius:14px;max-width:min(94vw,900px);max-height:90dvh;padding:0;overscroll-behavior:contain}
+dialog::backdrop{background:#102e27bb}
+dialog>nav{display:flex;gap:15px;align-items:center;justify-content:space-between;position:sticky;top:0;padding:10px 20px;background:var(--ink);color:var(--paper);z-index:2}
+dialog button.close{color:inherit;background:transparent;border-color:#729384}
+dialog h2{margin:8px 0;font-size:23px}
+#content{padding:18px 22px 24px;min-width:min(82vw,680px)}
+#content h3{margin:16px 0 9px}
+#content h2{margin:26px 0 12px}
+#content p{max-width:78ch;overflow-wrap:anywhere}
+#content .row{margin-bottom:10px}
+#viewer.zoom{background:var(--ink);max-width:98vw;max-height:97dvh}
+#viewer.zoom #content{min-width:0;padding:0}
+#viewer.zoom img{max-width:none;display:block;cursor:zoom-out}
+#viewer.zoom nav{position:sticky;left:0;max-width:96vw}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0 14px}
+th,td{text-align:right;font-variant-numeric:tabular-nums;padding:7px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{background:#e8e2ce;position:sticky;top:63px}
+#gameSelect{display:block;width:100%}
+#logHint{margin-top:12px}
+button:focus:not(:focus-visible){outline:0}
+@media(min-width:1450px){#graph{max-width:min(410px,calc((100dvh - 269px)*.704))}aside{min-width:338px}}
+@media(max-width:1100px){main{grid-template-columns:minmax(292px,.95fr) minmax(0,1.15fr) minmax(251px,.9fr);gap:12px;padding:12px}aside{padding:9px}.note{font-size:.96rem}}
+@media(max-width:960px){main{grid-template-columns:minmax(295px,.9fr) minmax(0,1.3fr)}aside{grid-row:span 2}figure{position:static}article{padding:0 5px}header>div{gap:10px;padding:11px 13px}.mark{width:35px;height:35px}}
+@media(max-width:690px){main{display:flex;flex-direction:column;gap:13px}figure{order:-2;width:100%;align-self:stretch}article{order:-1}aside{width:100%;max-width:470px;margin:auto}.bar{width:100%;margin:0}header button{flex:1}.cap{font-size:.7rem}#content{min-width:0;padding:13px}#content table{font-size:.8rem}#content td,#content th{padding:4px}aside select{max-width:220px}#face img{max-height:calc(100dvh - 220px)}}
+/* Линия реза привязана к плоскости PNG, а не к свободному полю контейнера. */
+html[data-cut="large"] .reviewPrint{clip-path:inset(3.12035661% 4.81522956% 3.19465082% 4.70324748% round 5.03919373% / 3.34323923%)}
+html[data-cut="small"] .reviewPrint{clip-path:inset(4.32382705% 6.35135135% 4.41582337% 6.35135135% round 5.27027027% / 3.58785649%)}
+html[data-cut="perk"] .reviewPrint{clip-path:inset(6.39639640% 4.35582822% 6.39639640% 4.35582822% round 3.61963190% / 5.31531532%)}html[data-cut="perk"] #viewer.zoom img.reviewPrint:not(.natural){max-width:96vw;max-height:calc(97dvh - 82px);height:auto;width:auto;cursor:zoom-in}html:not([data-cut]) .reviewPrint{visibility:hidden}
+#card .reviewPrint{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 211px);object-fit:contain;cursor:zoom-in;flex:none;min-width:0;margin:auto}
+#card .photoBox{padding:0 10px;display:flex;justify-content:center;min-height:0}
+#card .photoBox{background:none;border:none}
+#card #face:has(img:only-child){max-width:100%}
+#card:has(#photo) #face{padding-block:8px}
+#card:has(#photo) #photo{max-height:calc(100dvh - 230px)}
+#card #trail{max-height:3.7em;overflow:auto}
+main>aside .row+.label{display:block;color:var(--muted);font-size:.87rem;font-weight:600;margin-top:12px}
+#watch{accent-color:var(--ink)}
+#card img.reviewPrint{box-sizing:content-box}
+#card #face:has(img){padding:0 10px}
+#card #trail{color:var(--paper);font-size:.78rem;text-align:center;padding:2px 8px 10px;overflow-wrap:anywhere}
+#trail a{color:var(--amber)}
+main>article{overflow-wrap:anywhere}
+main>article article,main>article section{margin:13px 0;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+main>article article b,main>article section small{display:block;margin-bottom:6px;color:var(--muted)}
+main>article section h3{margin:6px 0}
+main>article article button,main>article nav a{margin:7px 5px 0 0}
+main>article button[data-to],main>article nav a{font-weight:600}
+main>article p{margin:8px 0}
+main>article small,aside small{color:var(--muted)}
+main>article a,#list a{display:inline-block;background:var(--paper);border:1px solid var(--line);border-radius:6px;text-decoration:none;padding:5px 8px}
+main>article a:hover,#list a:hover{border-color:var(--ink);background:#eee3c5}
+.copy,.goal,#read p,#reference p{white-space:pre-line}
+.hash{font:12px/1.6 monospace;overflow-wrap:anywhere;color:var(--muted)}
+.goal{font-weight:600}
+.notice{border-left:3px solid var(--teal);padding-left:9px}
+.locked,.unreachable,.dim{opacity:.55}
+#search{width:100%;margin:12px 0}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(51px,1fr));gap:4px}
+#list a{font-weight:600;font-size:14px;text-align:center;padding:7px 2px}
+#list a.seen{border-color:var(--teal)}
+#list a.active{background:var(--ink);color:var(--paper)}
+#code{display:inline-block;margin-right:6px}
+.branchMap{display:block;width:100%;max-width:340px;margin:12px auto 8px;overflow:visible}
+svg.branchMap{max-height:clamp(470px,calc(100dvh - 250px),720px)}
+.branchMap svg{width:100%;display:block}
+.branchMap rect{fill:#fffdf5;stroke:#769082;stroke-width:1.4;rx:6px}
+.branchMap a.encounter rect{fill:#fff2c8;stroke:#aa7824}
+.branchMap text{fill:var(--ink);text-anchor:middle;font:700 14px "Segoe UI",sans-serif;pointer-events:none}
+.branchMap a:hover rect,.branchMap a:focus rect,.branchMap .past rect,.branchMap .next rect,.branchMap .visited rect{stroke:var(--teal);stroke-width:2.5}
+.branchMap a.current rect,.branchMap a.chosen rect{fill:var(--ink);stroke:var(--ink)}
+.branchMap a.current text,.branchMap a.chosen text{fill:var(--paper)}
+.branchMap path{fill:none;stroke:#778e80;stroke-width:1.6}
+.branchMap path.active,.branchMap path.trace{stroke:#c5521e;stroke-width:2.8}
+#reference{width:min(94vw,800px);padding:16px}
+#reference>button{position:sticky;top:0;float:right}
+#reference img{max-width:100%;display:block;cursor:zoom-in}
+#reference h2{margin:14px 0}
+dialog.zoom{background:var(--ink);color:var(--paper);max-width:98vw;max-height:97dvh}
+dialog.zoom>button{position:sticky;z-index:2;top:6px;left:8px;color:var(--ink)}
+dialog.zoom img{max-width:none;display:block;cursor:zoom-out;margin:auto}
+@media(max-width:690px){#card .reviewPrint,#card:has(#photo) #photo{max-height:calc(100dvh - 254px)}header .brand{min-width:0;flex:1}header h1{font-size:21px}}
+</style>
+<style id="scenario-colors">
+#graph path.link.call{stroke-dasharray:none}
+#graph path.link.deck{stroke-dasharray:4 4}
+#card #choice,#card #choice:hover,#card #choice:focus,#card #choice:active{color:#173b31!important;background:#fff9eb!important;color-scheme:light}
+#card #choice option,select option,select optgroup{background-color:#fff9eb!important;color:#173b31!important;color-scheme:light}
+#card #choice option:checked,select option:checked{background-color:#175949!important;color:white!important}
+#graph g.door.near text:not([y="-23"]),#graph g.door:hover text:not([y="-23"]),#graph g.door:focus text:not([y="-23"]){fill:white}
+</style><style id="setup-style">
+body.onSetup main,body.onSetup header .bar,body:not(.onSetup) #setupView{display:none!important}
+body.onSetup{overflow:auto;height:auto}
+#setupView{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(0,1.35fr);gap:22px;max-width:1450px;padding:16px 24px;margin:auto;color:var(--ink)}
+#setupView h2{margin:10px 0 16px;font-size:30px}
+#setupView .step{margin:0 0 10px;padding:10px 14px;border:1px solid #cbbfa4;border-radius:9px;background:#fffaf0;line-height:1.35}
+#setupView .step b{display:block;color:#175949;margin-bottom:4px}
+#setupLinks,#sheetTabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#setupView button{background:#fffaf0;color:#173b31;border:1px solid #938565;padding:8px 11px;border-radius:7px;cursor:pointer;font-size:14px}
+#setupView button:hover,#setupView [aria-pressed=true],#setupView #setupReturn{background:#17493e;color:white}
+#sheetPanel{text-align:center}
+#sheetTabs{justify-content:center;margin-top:0}
+#setupView #sheetZoom{background:transparent;padding:0;border:0;cursor:zoom-in}
+#sheetImage{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 210px);margin:auto}
+#setupView small{display:block;color:#614f34}
+#viewer.zoom img.fullSheet{max-width:none;max-height:none;cursor:zoom-out}
+@media(max-width:860px){#setupView{display:flex;flex-direction:column;padding:12px;gap:12px}#setupView>div:first-child{display:contents}#setupReturn{order:-2;position:sticky;top:0;align-self:start;z-index:3}#sheetPanel{order:-1}#sheetImage{max-height:none}#setupView h2{font-size:25px}#setupView .step{font-size:15px}}
+</style><style id="turn-style">
+#card #turnCard{border:1px solid #9db8a9;background:#123e34;color:#fff4d6;font-size:14px;line-height:1.15;padding:6px 12px;border-radius:7px;cursor:pointer;margin:4px auto;flex:none}
+#card #turnCard:hover,#card #turnCard[aria-pressed=true]{background:#f3c878;color:#173b31}
+#card #image.isBack,#viewer img.isBack{clip-path:var(--back-mask,none)!important;border-radius:var(--back-round,5.5% / 3.55%)}
+#viewer.zoom img.isBack:not(.natural),#viewer.zoom img.fullSheet:not(.natural){max-height:calc(96dvh - 84px);max-width:95vw;object-fit:contain;cursor:zoom-in}
+#sheetActions{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0}
+#sheetPanel #sheetZoom{display:grid;place-items:center;position:relative;margin:0 auto}
+#sheetPanel #sheetZoom #sheetImage{max-height:none;max-width:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--angle,0deg))}
+#viewer #turnZoom{white-space:nowrap;color:#153a30;background:#fff2ce;border:1px solid #e8c486}
+#card #turnCard[hidden],#turnZoom[hidden],#sheetActions [hidden]{display:none}
+@media(max-width:600px){#viewer nav h2{font-size:14px}#viewer nav{gap:4px}#turnZoom{font-size:13px;padding:5px}}
+</style></head>
+<body>
+<header><div>
+<svg class="mark" viewBox="0 0 56 56" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5">
+<circle cx="28" cy="28" r="24"/><circle cx="28" cy="28" r="18" stroke-dasharray="4.1 3.97"/>
+<path d="M12 32h32M15 37h26M20 42h16"/><path d="M19 30a9 9 0 0 1 18 0M28 17v-5M20 20l-4-4M36 20l4-4"/></g>
+</svg>
+<div class="brand"><div class="cap">Атомная Одиссея · Проба · 29 сюжетных карт и 10 малых</div><h1>Голливудская пустошь</h1></div>
+<nav class="bar" aria-label="Разделы"><button id="mapButton">Граф</button><button id="setupTab">Подготовка</button><button id="returnCard" disabled>← Назад</button><button id="mainTab" class="questTab">Основной сюжет</button><button id="sideTab" class="questTab">Побочные</button><button id="panelSwitch" aria-controls="details" aria-expanded="true">Скрыть пояснения</button><button id="memoButton">Памятка</button><button id="routesButton">Развилки</button></nav>
+</div></header>
+<section id="setupView" aria-label="Подготовка сценария">
+<div><button id="setupReturn">← К картам</button><h2>Подготовка</h2><div id="setupSteps"></div><div id="setupLinks"></div></div>
+<div id="sheetPanel"><div id="sheetTabs"></div><div id="sheetActions"><button id="flipSheet" hidden>↻ Перевернуть лист</button><button id="rotateSheet">↷ Повернуть на 90°</button></div><button id="sheetZoom" aria-label="Увеличить лист"><img id="sheetImage" alt=""></button><small>Нажмите на лист, чтобы увеличить</small></div></section><main>
+<aside id="map"><div id="sideInfo" hidden><strong>Побочные задания</strong><span>Карт в разделе — 10</span></div><div class="row"><label for="pick">Сторона</label><select id="pick"></select></div>
+<div class="row"><label for="mode">Начало</label><select id="mode"></select></div>
+<svg id="graph" role="group" aria-label="Связи карт главного сюжета" viewBox="0 0 432 610"></svg>
+<div class="legend"><span>Задание</span><span>Встреча</span><span>Актив</span><span id="exitKey">Побочные</span></div>
+<p id="routeHint" aria-live="polite"></p></aside>
+<figure id="card">
+<figcaption><button id="prev" title="Предыдущая карта" aria-label="Предыдущая карта">←</button><select id="choice" aria-label="Перейти к карте"></select><button id="next" title="Следующая карта" aria-label="Следующая карта">→</button></figcaption>
+
+<button id="turnCard" hidden></button><button id="face" aria-label="Открыть в полном размере"><img id="image" class="reviewPrint" alt=""></button>
+<small>Нажмите на карту, чтобы увеличить <button id="notesButton">Пояснения ↓</button></small>
+
+</figure>
+<article id="details" aria-live="polite"></article>
+</main>
+
+<dialog id="viewer"><nav><h2 id="heading"></h2><button id="turnZoom" hidden></button><button class="close" aria-label="Закрыть">Закрыть</button></nav><section id="content"></section></dialog>
+
+<script>
+const reviewFrame=(()=>{
+ const formats={"H01":"large","H02":"large","H03":"large","H04":"large","H05":"large","H06":"large","H07":"large","H08":"large","H09":"large","H10":"large","H11":"large","H12":"large","H13":"large","H14":"large","H15":"large","H16":"large","H17":"large","H18":"large","H19":"large","H20":"large","H21":"large","H22":"large","H23":"large","H24":"large","H25":"large","H26":"large","H27":"large","H30":"large","H31":"large","A167":"small","A168":"small","A169":"small","SP-S":"perk","SP-P":"perk","SP-E":"perk","SP-C":"perk","SP-I":"perk","SP-A":"perk","SP-L":"perk"}, el=id=>document.getElementById(id);
+ function current(key){
+   if(!Object.hasOwn(formats,key))throw Error('Нет профиля '+key);
+   document.documentElement.dataset.cut=formats[key];
+   el('card').dataset.key=key;
+ }
+ function picker(items,visit){
+   const menu=el('choice'), keys=items.map(([id])=>id);
+   for(const [id,title] of items)menu.add(new Option(id+' · '+title,id));
+   menu.onchange=()=>visit(menu.value);
+   const step=n=>{const dest=keys[menu.selectedIndex+n];if(dest)visit(dest)};
+   el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+   el('mapButton').onclick=()=>el('left').scrollIntoView({block:'start'});
+   document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select,textarea')||document.querySelector('dialog[open]'))return;
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+   });
+   return key=>{current(key);menu.value=key;el('prev').disabled=menu.selectedIndex===0;el('next').disabled=menu.selectedIndex===keys.length-1}
+ }
+ return {current,picker}
+})();
+</script>
+<style>
+#graph .mainStep:not(.focus) rect{stroke:#b24c1b;stroke-width:2.6}
+#graph .preparation:not(.focus) rect{stroke:#336f68;stroke-width:2;stroke-dasharray:5 3}
+#graph path.dam{stroke:#c5521e;stroke-width:2.5}
+#graph .join{fill:#c5521e}
+#details .access{margin:12px 0;padding:9px 12px;border-left:3px solid #b24c1b;background:var(--paper)}
+#details .access h3{margin:0 0 3px}
+#details .access p{font-size:.92rem;margin:5px 0}
+#details .access .prep{color:#295e56}
+#details .choiceLimit{color:var(--red);font-weight:600}
+.odds table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.88rem}
+.odds td,.odds th{padding:6px 1px;text-align:center;border-bottom:1px solid var(--line)}
+.odds td{white-space:nowrap}
+.chipSwitch{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.chipSwitch button{border-radius:5px;border:1px solid var(--teal);background:#fcf8ea;color:#1e4038;font:inherit;font-size:.9rem;padding:6px 9px;cursor:pointer}
+.chipSwitch button[aria-pressed=true]{color:white;background:#23473e}
+#details .auditRows{list-style:none;padding:0;margin:6px 0}
+#details .auditRows li{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#details .auditRows p{white-space:pre-line;margin:5px 0;user-select:text}
+#details .auditRows .quote{font-size:1rem}
+#details .auditRows .tag{font-weight:600;color:var(--dusk)}
+#details .auditRows .mini{font-size:.85rem}
+#details .auditRows .sample{padding-left:9px;border-left:2px solid var(--teal)}
+.questTab[aria-pressed=true]{background:#f6e8be;color:#16382e}
+.pathChoice{display:block;width:100%;margin:7px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font:inherit;text-align:left;color:inherit;cursor:pointer}
+.pathChoice:hover,.pathChoice:focus{border-color:var(--teal);background:#e2eee4}
+#graph path.link.fork{stroke-dasharray:3 2}
+/* One viewport for the three reading panes. Only the contents scroll. */
+body{height:100dvh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+header{position:relative;z-index:2}
+main{width:100%;height:100%;min-height:0;grid-template-rows:minmax(0,1fr);margin:0 auto;padding-block:12px}
+#map,#details,main #card{min-height:0;align-self:stretch;position:static}
+#map,#details{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#97ab98 transparent;overscroll-behavior:contain;overflow-anchor:none}
+#details{padding:5px 10px 24px 2px;scrollbar-gutter:stable;overflow-wrap:anywhere}
+#map{display:flex;flex-direction:column;min-width:0}
+#graph{flex:1 0 386px;height:0;min-height:386px;max-width:none;margin:9px auto}
+#map>.row{flex-wrap:nowrap;min-height:36px}
+#map select{min-width:0;max-width:none}
+#map label{width:65px}
+#routeHint{min-height:38px;margin-top:6px}
+#map .legend{flex:none}
+#mapButton,#notesButton{display:none}
+#map>.row{flex:0 0 36px}
+#map>.row select{height:36px}
+#map #routeHint{height:39px;flex-shrink:0}
+#map #graph{flex-shrink:0}
+#map .legend{min-height:20px}
+#card{justify-content:flex-start}
+#card figcaption{flex:none}
+#card #face{flex:1;min-height:0;height:0}
+#card #face img.reviewPrint{max-height:100%;max-width:100%;width:auto;height:auto}
+#card small{flex:none}
+#card select{min-width:0}
+#sideInfo{height:79px;flex:none;display:grid;align-content:center;gap:4px}
+#sideInfo[hidden]{display:none}
+#sideInfo strong{font:700 19px Georgia,serif}
+#sideInfo span{font-size:.87rem;color:var(--muted)}
+@media(max-width:1100px){
+ header>div{padding:8px 12px;gap:8px}
+ header .bar button{font-size:13px;padding:7px 9px}
+}
+@media(min-width:861px) and (max-width:960px){
+ main{grid-template-columns:29% minmax(0,1fr) 28%;gap:9px;padding:9px}
+ aside{grid-row:auto}
+ #map label{width:55px;font-size:13px}
+ #map select{padding-inline:4px;font-size:13px}
+ #details{font-size:15px}
+}
+@media(max-width:860px){
+ header .mark,header .brand{display:none}
+ header>div{padding:7px 9px}
+ header .bar{margin:0;width:100%;display:flex;flex-wrap:nowrap;gap:5px}
+ header .bar button{flex:1 1 auto;padding:7px 4px;line-height:1.2}
+ #mapButton{display:block}
+ #notesButton{display:inline-block;background:transparent;color:inherit;padding:3px 6px;margin-left:4px;font-size:12px}
+ #card small{font-size:11px}
+ main{display:block;overflow:auto;overflow-anchor:none;scrollbar-width:thin;padding:9px}
+ #map,#details,main #card{max-width:540px;margin:0 auto;width:100%}
+ #map,#details{overflow:visible}
+ #details{padding:14px 5px 25px}
+ main #card{height:min(100%,820px);min-height:260px}
+ main:not(.mapOpen) #map,main.mapOpen #card,main.mapOpen #details{display:none}
+ #map{height:100%;min-height:555px}
+}
+@media(max-width:520px){
+ header .bar{display:grid;grid-template-columns:repeat(6,1fr)}
+ header .bar button{grid-column:span 2}
+ header .bar .questTab{grid-column:span 3;grid-row:1}
+}
+#graph g.door{cursor:pointer}
+#graph g.door rect,#exitKey::before{background:#f8e0cd;fill:#f8e0cd;stroke:#aa603f;border-color:#aa603f}
+#graph g.door text,#graph text.startNote{fill:#783717;font-size:16px}
+#graph g.door:hover rect,#graph g.door:focus rect,#graph g.door.near rect{fill:#923e1b;stroke:#923e1b}
+#graph g.door:hover text,#graph g.door:focus text,#graph g.door.near text{fill:white}
+#graph path.exitLine{stroke:#aa603f;stroke-width:2}
+#panelSwitch[aria-expanded=false]{background:var(--amber);color:var(--ink)}
+main.noNotes #details,main.noNotes #notesButton{display:none}
+@media(min-width:861px){
+ main.noNotes{grid-template-columns:minmax(320px, .87fr) minmax(0,1.13fr);max-width:1390px}
+ main.noNotes #map{padding-inline:clamp(12px,2vw,32px)}
+}
+@media(min-width:861px) and (max-width:1170px){
+ header .mark{display:none}header .bar button{font-size:12px;padding:7px 6px}
+ header>div{gap:4px}header h1{font-size:20px}
+}
+@media(max-width:860px){#panelSwitch{font-size:0}#panelSwitch:after{font-size:13px;content:"Текст −"}#panelSwitch[aria-expanded=false]:after{content:"Текст +"}}
+@media(max-width:520px){header .bar{grid-template-columns:repeat(4,1fr)}header .bar .questTab{grid-column:span 2}header .bar button{grid-column:span 1;font-size:12px}}
+#graph g.door text.short{font-size:13px}
+#graph g.finish:not(.focus) rect{fill:#e2edde;stroke:#306652;stroke-width:2}
+#graph g text.pathGoal,#graph g text.pathCaption{font:700 15px Arial;fill:#923e1b;paint-order:stroke;stroke:#efe9d7;stroke-width:4;stroke-linejoin:round;pointer-events:none}
+#graph g text.pathGoal{font-size:15px;stroke:none}#graph g text.miss{font-size:12px}#graph g.door text:first-of-type{fill:#783717;font-size:14px}#graph path.link.deck{stroke-dasharray:4 4}#graph path.link.lit{stroke:#b64e21;stroke-width:2.6}#details details p{white-space:pre-line}#details summary{line-height:1.4}#graph g.mainStep.focus rect{stroke:#e79c40}
+
+#map.inDeck>:not(#decks){display:none}
+#map #routeHint{height:auto;min-height:39px}
+#map #routeHint .jump{max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere}
+#map:not(.inDeck) #decks{display:none}
+#decks{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+#deckGroups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#deckGroups button{font-weight:600;display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:3px}
+#deckGroups small{font-variant-numeric:tabular-nums;color:inherit}
+#deckGroups [aria-pressed=true] small{color:var(--amber)}
+#decks button[aria-pressed=true]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+#deckList{overflow:auto;align-content:start;scrollbar-width:thin;scroll-padding:4px}
+#deckList button[aria-pressed=true] b{color:var(--amber)}
+#deckList b{min-width:52px;font-size:14px}
+#deckList button{padding-block:8px}
+#deckList button:focus-visible,#deckGroups button:focus-visible{outline-offset:-3px}
+@media(max-width:860px){#map.inDeck{height:100%}#decks{min-height:260px}}
+@media(max-width:610px){
+ header .bar{display:grid;grid-template-columns:repeat(15,minmax(0,1fr))}
+ header .bar .questTab{grid-column:span 5;grid-row:1}
+ header .bar button{grid-column:span 3;font-size:12px}
+}
+</style><script type="application/json" id="source">{"allModes":"Все финалы","attachedExits":true,"backs":{"Задание":{"image":"back0.png?v=f63eb126e9ba","mime":"image/png","sha":"f63eb126e9ba084adbb62cf0202d44a4b33ecb6affe45170a498907ecd6ffbf6"},"Поселение":{"image":"back1.png?v=70b1794bad81","mime":"image/png","sha":"70b1794bad816832303e5ba32b9680e26db20acdc68692823f9efdc76a4cae2a"},"Преимущество A":{"image":"back2.png?v=cca5151af147","mask":"inset(9.80096502% 6.84787189% round 3.43447113% / 4.91556092%)","mime":"image/png","sha":"cca5151af147543f0de2c83c547ae1788dc0cfe9158a53ca19b4e1dcf7a081f0","trim":[4096,2666,4746,3316,163]},"Преимущество C":{"image":"back3.png?v=3583118ebb00","mask":"inset(9.80096502% 6.84787189% round 3.43447113% / 4.91556092%)","mime":"image/png","sha":"3583118ebb00e097df9134901ec10af725a971648f55b95cf70a4f972193f707","trim":[4096,2666,4746,3316,163]},"Преимущество E":{"image":"back4.png?v=def44fd534a2","mask":"inset(9.80096502% 6.84787189% round 3.43447113% / 4.91556092%)","mime":"image/png","sha":"def44fd534a2549673881ca8c9a4cc442817697397393e04ff9505bc03fe3424","trim":[4096,2666,4746,3316,163]},"Преимущество I":{"image":"back5.png?v=e95f9dc97b94","mask":"inset(9.80096502% 6.84787189% round 3.43447113% / 4.91556092%)","mime":"image/png","sha":"e95f9dc97b94a8538208c5bce5a8aec99551810053bac532ad1f396896e7881e","trim":[4096,2666,4746,3316,163]},"Преимущество L":{"image":"back6.png?v=5d936687d4bd","mask":"inset(9.80096502% 6.84787189% round 3.43447113% / 4.91556092%)","mime":"image/png","sha":"5d936687d4bd041e66733978029c2891b43109ef9ce0356b97f2bd3a870b1f7f","trim":[4096,2666,4746,3316,163]},"Преимущество P":{"image":"back7.png?v=4dd3e1f8b02b","mask":"inset(9.80096502% 6.84787189% round 3.43447113% / 4.91556092%)","mime":"image/png","sha":"4dd3e1f8b02b5bbd5e742f8f82d7bc66c518070bb0f2cf464e7a53fb7d4e83c2","trim":[4096,2666,4746,3316,163]},"Преимущество S":{"image":"back8.png?v=e7879d9ab34f","mask":"inset(9.80096502% 6.84787189% round 3.43447113% / 4.91556092%)","mime":"image/png","sha":"e7879d9ab34f9600a5bf45219a254280066a8819dad40667532a38fcaa0e14bf","trim":[4096,2666,4746,3316,163]},"Пустошь":{"image":"back9.png?v=456c5cf023cc","mime":"image/png","sha":"456c5cf023cc80788b4f371c4b7ae0f8af868b9676f8efd102a57f3587a69354"},"Уникальные активы":{"image":"back10.png?v=d75c88168b79","mask":"inset(6.84787189% 9.80096502% round 4.91556092% / 3.43447113%)","mime":"image/png","sha":"d75c88168b7972a8792f0f6faf629dd9cf411882ea426bea84714dbe576d5337","trim":[2666,4096,3316,4746,163]}},"decks":[{"cards":["A167","A168","A169"],"label":"Снаряжение"},{"cards":["SP-S","SP-P","SP-E","SP-C","SP-I","SP-A","SP-L"],"label":"Преимущества"}],"edges":[{"condition":"① Расспросить осведомителя Братства о беглеце","end":"H19","line":"","role":"deck","start":"H01","variants":[{"condition":"① Расспросить осведомителя Братства о беглеце","role":"deck"}]},{"condition":"② Найти Уилзига через торговцев Филли","end":"H15","line":"","role":"deck","start":"H01","variants":[{"condition":"② Найти Уилзига через торговцев Филли","role":"deck"}]},{"condition":"③ Укрыть раненого за прилавком","end":"H15","line":"","role":"deck","start":"H02","variants":[{"condition":"③ Укрыть раненого за прилавком","role":"deck"}]},{"condition":"① Отправить груз под охраной в бункер","end":"H22","line":"","role":"deck","start":"H08","variants":[{"condition":"① Отправить груз под охраной в бункер","role":"deck"}]},{"condition":"② Уговорить караванщиков из Филли тайком вывезти Хэнка из Обсерватории","end":"H22","line":"","role":"deck","start":"H09","variants":[{"condition":"② Уговорить караванщиков из Филли тайком вывезти Хэнка из Обсерватории","role":"deck"}]},{"condition":"① Провести караванщиков под холмом и вывести жителей по водоводу вместо пуска","end":"H22","line":"","role":"deck","start":"H26","variants":[{"condition":"① Провести караванщиков под холмом и вывести жителей по водоводу вместо пуска","role":"deck"}]},{"condition":"② Спрятать доктора в караване до Обсерватории","end":"H26","line":"M305 115L305 135","role":"main","start":"H03","variants":[{"condition":"② Спрятать доктора в караване до Обсерватории","role":"main"}]},{"condition":"② Подкупить часового и выдать НКР место ночёвки конвоя","end":"H27","line":"M165 350L200 350L200 390L185 390","role":"call","start":"H08","variants":[{"condition":"② Подкупить часового и выдать НКР место ночёвки конвоя","role":"call"}]},{"condition":"① Провал · Отбить ящик и доставить ампулу Молдейвер / ② Подать с крыши школы сигнал к обстрелу конвоя и уничтожить ампулу","end":"H31","line":"M130 420L130 440","role":"main","start":"H27","variants":[{"condition":"① Провал · Отбить ящик и доставить ампулу Молдейвер","role":"main"},{"condition":"② Подать с крыши школы сигнал к обстрелу конвоя и уничтожить ампулу","role":"main"}]},{"condition":"① Провал · Подсунуть писцу другую голову, а настоящую отвезти Молдейвер / ② Указать писцу на голову Уилзига","end":"H04","line":"M75 175L75 200","role":"main","start":"H06","variants":[{"condition":"① Провал · Подсунуть писцу другую голову, а настоящую отвезти Молдейвер","role":"main"},{"condition":"② Указать писцу на голову Уилзига","role":"main"}]},{"condition":"① Опечатать склад по приказу старейшины","end":"H08","line":"M150 300L150 320","role":"main","start":"H07","variants":[{"condition":"① Опечатать склад по приказу старейшины","role":"main"}]},{"condition":"② Подкупить охрану и переправить Уилзига с ампулой через Филли к Молдейвер","end":"H05","line":"M195 175L195 210L210 210","role":"main","start":"H25","variants":[{"condition":"② Подкупить охрану и переправить Уилзига с ампулой через Филли к Молдейвер","role":"main"}]},{"condition":"② Нанять охотников для доставки головы Уилзига Братству","end":"H06","line":"M85 105L75 105L75 135","role":"call","start":"H02","variants":[{"condition":"② Нанять охотников для доставки головы Уилзига Братству","role":"call"}]},{"condition":"② Уговорить караванщиков из Филли тайком вывезти Хэнка из Обсерватории","end":"H13","line":"M305 480L305 515L325 515","role":"main","start":"H09","variants":[{"condition":"② Уговорить караванщиков из Филли тайком вывезти Хэнка из Обсерватории","role":"main"}]},{"condition":"① Провести караванщиков под холмом и вывести жителей по водоводу вместо пуска","end":"H30","line":"M345 165L355 165L355 200","role":"main","start":"H26","variants":[{"condition":"① Провести караванщиков под холмом и вывести жителей по водоводу вместо пуска","role":"main"}]},{"condition":"① Вызвать охрану Обсерватории на помощь каравану в Филли, пока похитители выносят сейф с ампулой","end":"H07","line":"M210 230L200 230L200 260","role":"call","start":"H05","variants":[{"condition":"① Вызвать охрану Обсерватории на помощь каравану в Филли, пока похитители выносят сейф с ампулой","role":"call"}]},{"condition":"① Отправить груз под охраной в бункер","end":"H11","line":"M85 350L70 350L70 380","role":"main","start":"H08","variants":[{"condition":"① Отправить груз под охраной в бункер","role":"main"}]},{"condition":"① Вызвать охрану Братства для перевозки ящика","end":"H08","line":"M100 240L100 320","role":"main","start":"H04","variants":[{"condition":"① Вызвать охрану Братства для перевозки ящика","role":"main"}]},{"condition":"① Расспросить осведомителя Братства о беглеце","end":"H02","line":"M175 45L150 45L150 75","role":"main","start":"H01","variants":[{"condition":"① Расспросить осведомителя Братства о беглеце","role":"main"}]},{"condition":"② Найти Уилзига через торговцев Филли","end":"H03","line":"M255 45L280 45L280 75","role":"main","start":"H01","variants":[{"condition":"② Найти Уилзига через торговцев Филли","role":"main"}]},{"condition":"① Отбить Уилзига у охотника, убить доктора и сдать голову Братству","end":"H04","line":"M125 115L125 200","role":"main","start":"H02","variants":[{"condition":"① Отбить Уилзига у охотника, убить доктора и сдать голову Братству","role":"main"}]},{"condition":"① Оставить ворота открытыми и расчистить путь к рычагу","end":"H14","line":"M250 535L275 535L275 565","role":"main","start":"H10","variants":[{"condition":"① Оставить ворота открытыми и расчистить путь к рычагу","role":"main"}]},{"condition":"② Нанять рабочих и забаррикадировать вход","end":"H12","line":"M170 535L145 535L145 565","role":"main","start":"H10","variants":[{"condition":"② Нанять рабочих и забаррикадировать вход","role":"main"}]},{"condition":"① Заставить Хэнка взглянуть на жену и ввести код запуска","end":"H10","line":"M265 470L235 470L235 505","role":"call","start":"H09","variants":[{"condition":"① Заставить Хэнка взглянуть на жену и ввести код запуска","role":"call"}]},{"condition":"① Добиться для Уилзига места в бункере Братства","end":"H04","line":"M170 175L170 210L140 210","role":"main","start":"H25","variants":[{"condition":"① Добиться для Уилзига места в бункере Братства","role":"main"}]},{"condition":"① Пробиться к Братству и выдать доктора","end":"H25","line":"M265 105L220 105L220 135","role":"call","start":"H03","variants":[{"condition":"① Пробиться к Братству и выдать доктора","role":"call"}]},{"condition":"③ Укрыть раненого за прилавком","end":"H03","line":"M165 95L265 95","role":"main","start":"H02","variants":[{"condition":"③ Укрыть раненого за прилавком","role":"main"}]},{"condition":"③ Увести доктора по следам браминов","end":"H05","line":"M280 115L280 130L250 130L250 200","role":"main","start":"H03","variants":[{"condition":"③ Увести доктора по следам браминов","role":"main"}]},{"condition":"① Отбить ящик и доставить ампулу Молдейвер","end":"H09","line":"M185 410L280 410L280 440","role":"main","start":"H27","variants":[{"condition":"① Отбить ящик и доставить ампулу Молдейвер","role":"main"}]},{"condition":"① Подсунуть писцу другую голову, а настоящую отвезти Молдейвер","end":"H05","line":"M45 175L45 245L195 245L195 220L210 220","role":"main","start":"H06","variants":[{"condition":"① Подсунуть писцу другую голову, а настоящую отвезти Молдейвер","role":"main"}]},{"condition":"② Навести дозор НКР на разведчиков Братства","end":"H09","line":"M290 230L305 230L305 440","role":"main","start":"H05","variants":[{"condition":"② Навести дозор НКР на разведчиков Братства","role":"main"}]},{"condition":"② Оставить караван на склоне охранять ампулу Молдейвер","end":"H09","line":"M320 175L320 440","role":"main","start":"H26","variants":[{"condition":"② Оставить караван на склоне охранять ампулу Молдейвер","role":"main"}]},{"condition":"② Вынести ампулу через колючую проволоку и отдать разведчику НКР","end":"H09","line":"M215 290L290 290L290 440","role":"main","start":"H07","variants":[{"condition":"② Вынести ампулу через колючую проволоку и отдать разведчику НКР","role":"main"}]},{"condition":"② Подменить ящик и передать ампулу курьеру НКР","end":"H09","line":"M125 240L125 315L250 315L250 450L265 450","role":"main","start":"H04","variants":[{"condition":"② Подменить ящик и передать ампулу курьеру НКР","role":"main"}]},{"condition":"② Выследить Заглота","end":"H16","line":"M80 105L80 200","role":"main","start":"H15","variants":[{"condition":"② Выследить Заглота","role":"main"}]},{"condition":"① Отнесите плёнку санитару","end":"H17","line":"M80 240L80 335","role":"deck","start":"H16","variants":[{"condition":"① Отнесите плёнку санитару","role":"deck"}]},{"condition":"① Выяснить, кому в Четвёртом можно доверять","end":"H18","line":"M80 375L80 470","role":"main","start":"H17","variants":[{"condition":"① Выяснить, кому в Четвёртом можно доверять","role":"main"}]},{"condition":"② Разгромить лавочку","end":"H20","line":"M215 105L215 200","role":"deck","start":"H19","variants":[{"condition":"② Разгромить лавочку","role":"deck"}]},{"condition":"① Пристрелить Букера и освободить гулей","end":"H21","line":"M215 240L215 335","role":"main","start":"H20","variants":[{"condition":"① Пристрелить Букера и освободить гулей","role":"main"}]},{"condition":"① Попросить показать приговор","end":"H23","line":"M350 105L350 200","role":"main","start":"H22","variants":[{"condition":"① Попросить показать приговор","role":"main"}]},{"condition":"② Уговорите торговку нанять «покойников» за еду","end":"H24","line":"M350 240L350 335","role":"deck","start":"H23","variants":[{"condition":"② Уговорите торговку нанять «покойников» за еду","role":"deck"}]},{"condition":"① Тянуть санитара за сапоги","end":"H17","line":"M40 95L25 95L25 345L40 345","role":"deck","start":"H15","variants":[{"condition":"① Тянуть санитара за сапоги","role":"deck"}]},{"condition":"② Склейте плёнку и посмотрите запись","end":"H18","line":"M120 230L135 230L135 480L120 480","role":"main","start":"H16","variants":[{"condition":"② Склейте плёнку и посмотрите запись","role":"main"}]},{"condition":"③ Отпереть кузов","end":"H21","line":"M175 95L160 95L160 345L175 345","role":"main","start":"H19","variants":[{"condition":"③ Отпереть кузов","role":"main"}]}],"edition":"Проба · 29 сюжетных карт и 10 малых","entry":"H01","hash":"264598351f8598980940b793c16681d472e9abc1cfee2108177a6515c0c6a1df","hint":"Зелёные — финалы. Цифра — цель, × — провал. Пунктир — в колоду.","memo":"","modeLabel":"Финал","modes":["H11 · Источник","H12 · Оборона","H13 · Побег","H14 · Пуск","H30 · Водовод","H31 · Залп"],"name":"Голливудская пустошь","routeLabels":true,"routes":[{"active":["H01","H02","H04","H08","H11"],"label":"Источник у Братства · 5 заданий","links":["H01>H02","H02>H04","H04>H08","H08>H11"],"side":0,"start":0,"steps":["H01","H02","H04","H08","H11"]},{"active":["H01","H02","H04","H08","H27","H09","H10","H14"],"label":"У рычага · 6 заданий и 2 встречи","links":["H01>H02","H02>H04","H04>H08","H08>H27","H27>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H04","H08","H27","H09","H10","H14"]},{"active":["H01","H02","H04","H08","H27","H09","H10","H12"],"label":"За баррикадой · 6 заданий и 2 встречи","links":["H01>H02","H02>H04","H04>H08","H08>H27","H27>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H04","H08","H27","H09","H10","H12"]},{"active":["H01","H02","H04","H08","H27","H09","H13"],"label":"Пуска не будет · 6 заданий и 1 встреча","links":["H01>H02","H02>H04","H04>H08","H08>H27","H27>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H04","H08","H27","H09","H13"]},{"active":["H01","H02","H04","H08","H27","H31"],"label":"После залпа · 5 заданий и 1 встреча","links":["H01>H02","H02>H04","H04>H08","H08>H27","H27>H31"],"side":5,"start":0,"steps":["H01","H02","H04","H08","H27","H31"]},{"active":["H01","H02","H04","H09","H10","H14"],"label":"У рычага · 5 заданий и 1 встреча","links":["H01>H02","H02>H04","H04>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H04","H09","H10","H14"]},{"active":["H01","H02","H04","H09","H10","H12"],"label":"За баррикадой · 5 заданий и 1 встреча","links":["H01>H02","H02>H04","H04>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H04","H09","H10","H12"]},{"active":["H01","H02","H04","H09","H13"],"label":"Пуска не будет · 5 заданий","links":["H01>H02","H02>H04","H04>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H04","H09","H13"]},{"active":["H01","H02","H06","H05","H07","H08","H11"],"label":"Источник у Братства · 5 заданий и 2 встречи","links":["H01>H02","H02>H06","H06>H05","H05>H07","H07>H08","H08>H11"],"side":0,"start":0,"steps":["H01","H02","H06","H05","H07","H08","H11"]},{"active":["H01","H02","H06","H05","H07","H08","H27","H09","H10","H14"],"label":"У рычага · 6 заданий и 4 встречи","links":["H01>H02","H02>H06","H06>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H06","H05","H07","H08","H27","H09","H10","H14"]},{"active":["H01","H02","H06","H05","H07","H08","H27","H09","H10","H12"],"label":"За баррикадой · 6 заданий и 4 встречи","links":["H01>H02","H02>H06","H06>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H06","H05","H07","H08","H27","H09","H10","H12"]},{"active":["H01","H02","H06","H05","H07","H08","H27","H09","H13"],"label":"Пуска не будет · 6 заданий и 3 встречи","links":["H01>H02","H02>H06","H06>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H06","H05","H07","H08","H27","H09","H13"]},{"active":["H01","H02","H06","H05","H07","H08","H27","H31"],"label":"После залпа · 5 заданий и 3 встречи","links":["H01>H02","H02>H06","H06>H05","H05>H07","H07>H08","H08>H27","H27>H31"],"side":5,"start":0,"steps":["H01","H02","H06","H05","H07","H08","H27","H31"]},{"active":["H01","H02","H06","H05","H07","H09","H10","H14"],"label":"У рычага · 5 заданий и 3 встречи","links":["H01>H02","H02>H06","H06>H05","H05>H07","H07>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H06","H05","H07","H09","H10","H14"]},{"active":["H01","H02","H06","H05","H07","H09","H10","H12"],"label":"За баррикадой · 5 заданий и 3 встречи","links":["H01>H02","H02>H06","H06>H05","H05>H07","H07>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H06","H05","H07","H09","H10","H12"]},{"active":["H01","H02","H06","H05","H07","H09","H13"],"label":"Пуска не будет · 5 заданий и 2 встречи","links":["H01>H02","H02>H06","H06>H05","H05>H07","H07>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H06","H05","H07","H09","H13"]},{"active":["H01","H02","H06","H05","H09","H10","H14"],"label":"У рычага · 5 заданий и 2 встречи","links":["H01>H02","H02>H06","H06>H05","H05>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H06","H05","H09","H10","H14"]},{"active":["H01","H02","H06","H05","H09","H10","H12"],"label":"За баррикадой · 5 заданий и 2 встречи","links":["H01>H02","H02>H06","H06>H05","H05>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H06","H05","H09","H10","H12"]},{"active":["H01","H02","H06","H05","H09","H13"],"label":"Пуска не будет · 5 заданий и 1 встреча","links":["H01>H02","H02>H06","H06>H05","H05>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H06","H05","H09","H13"]},{"active":["H01","H02","H06","H04","H08","H11"],"label":"Источник у Братства · 5 заданий и 1 встреча","links":["H01>H02","H02>H06","H06>H04","H04>H08","H08>H11"],"side":0,"start":0,"steps":["H01","H02","H06","H04","H08","H11"]},{"active":["H01","H02","H06","H04","H08","H27","H09","H10","H14"],"label":"У рычага · 6 заданий и 3 встречи","links":["H01>H02","H02>H06","H06>H04","H04>H08","H08>H27","H27>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H06","H04","H08","H27","H09","H10","H14"]},{"active":["H01","H02","H06","H04","H08","H27","H09","H10","H12"],"label":"За баррикадой · 6 заданий и 3 встречи","links":["H01>H02","H02>H06","H06>H04","H04>H08","H08>H27","H27>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H06","H04","H08","H27","H09","H10","H12"]},{"active":["H01","H02","H06","H04","H08","H27","H09","H13"],"label":"Пуска не будет · 6 заданий и 2 встречи","links":["H01>H02","H02>H06","H06>H04","H04>H08","H08>H27","H27>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H06","H04","H08","H27","H09","H13"]},{"active":["H01","H02","H06","H04","H08","H27","H31"],"label":"После залпа · 5 заданий и 2 встречи","links":["H01>H02","H02>H06","H06>H04","H04>H08","H08>H27","H27>H31"],"side":5,"start":0,"steps":["H01","H02","H06","H04","H08","H27","H31"]},{"active":["H01","H02","H06","H04","H09","H10","H14"],"label":"У рычага · 5 заданий и 2 встречи","links":["H01>H02","H02>H06","H06>H04","H04>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H06","H04","H09","H10","H14"]},{"active":["H01","H02","H06","H04","H09","H10","H12"],"label":"За баррикадой · 5 заданий и 2 встречи","links":["H01>H02","H02>H06","H06>H04","H04>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H06","H04","H09","H10","H12"]},{"active":["H01","H02","H06","H04","H09","H13"],"label":"Пуска не будет · 5 заданий и 1 встреча","links":["H01>H02","H02>H06","H06>H04","H04>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H06","H04","H09","H13"]},{"active":["H01","H02","H03","H25","H04","H08","H11"],"label":"Источник у Братства · 6 заданий и 1 встреча","links":["H01>H02","H02>H03","H03>H25","H25>H04","H04>H08","H08>H11"],"side":0,"start":0,"steps":["H01","H02","H03","H25","H04","H08","H11"]},{"active":["H01","H02","H03","H25","H04","H08","H27","H09","H10","H14"],"label":"У рычага · 7 заданий и 3 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H04","H04>H08","H08>H27","H27>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H03","H25","H04","H08","H27","H09","H10","H14"]},{"active":["H01","H02","H03","H25","H04","H08","H27","H09","H10","H12"],"label":"За баррикадой · 7 заданий и 3 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H04","H04>H08","H08>H27","H27>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H03","H25","H04","H08","H27","H09","H10","H12"]},{"active":["H01","H02","H03","H25","H04","H08","H27","H09","H13"],"label":"Пуска не будет · 7 заданий и 2 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H04","H04>H08","H08>H27","H27>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H03","H25","H04","H08","H27","H09","H13"]},{"active":["H01","H02","H03","H25","H04","H08","H27","H31"],"label":"После залпа · 6 заданий и 2 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H04","H04>H08","H08>H27","H27>H31"],"side":5,"start":0,"steps":["H01","H02","H03","H25","H04","H08","H27","H31"]},{"active":["H01","H02","H03","H25","H04","H09","H10","H14"],"label":"У рычага · 6 заданий и 2 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H04","H04>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H03","H25","H04","H09","H10","H14"]},{"active":["H01","H02","H03","H25","H04","H09","H10","H12"],"label":"За баррикадой · 6 заданий и 2 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H04","H04>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H03","H25","H04","H09","H10","H12"]},{"active":["H01","H02","H03","H25","H04","H09","H13"],"label":"Пуска не будет · 6 заданий и 1 встреча","links":["H01>H02","H02>H03","H03>H25","H25>H04","H04>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H03","H25","H04","H09","H13"]},{"active":["H01","H02","H03","H25","H05","H07","H08","H11"],"label":"Источник у Братства · 6 заданий и 2 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H05","H05>H07","H07>H08","H08>H11"],"side":0,"start":0,"steps":["H01","H02","H03","H25","H05","H07","H08","H11"]},{"active":["H01","H02","H03","H25","H05","H07","H08","H27","H09","H10","H14"],"label":"У рычага · 7 заданий и 4 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H03","H25","H05","H07","H08","H27","H09","H10","H14"]},{"active":["H01","H02","H03","H25","H05","H07","H08","H27","H09","H10","H12"],"label":"За баррикадой · 7 заданий и 4 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H03","H25","H05","H07","H08","H27","H09","H10","H12"]},{"active":["H01","H02","H03","H25","H05","H07","H08","H27","H09","H13"],"label":"Пуска не будет · 7 заданий и 3 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H03","H25","H05","H07","H08","H27","H09","H13"]},{"active":["H01","H02","H03","H25","H05","H07","H08","H27","H31"],"label":"После залпа · 6 заданий и 3 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H05","H05>H07","H07>H08","H08>H27","H27>H31"],"side":5,"start":0,"steps":["H01","H02","H03","H25","H05","H07","H08","H27","H31"]},{"active":["H01","H02","H03","H25","H05","H07","H09","H10","H14"],"label":"У рычага · 6 заданий и 3 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H05","H05>H07","H07>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H03","H25","H05","H07","H09","H10","H14"]},{"active":["H01","H02","H03","H25","H05","H07","H09","H10","H12"],"label":"За баррикадой · 6 заданий и 3 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H05","H05>H07","H07>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H03","H25","H05","H07","H09","H10","H12"]},{"active":["H01","H02","H03","H25","H05","H07","H09","H13"],"label":"Пуска не будет · 6 заданий и 2 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H05","H05>H07","H07>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H03","H25","H05","H07","H09","H13"]},{"active":["H01","H02","H03","H25","H05","H09","H10","H14"],"label":"У рычага · 6 заданий и 2 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H05","H05>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H03","H25","H05","H09","H10","H14"]},{"active":["H01","H02","H03","H25","H05","H09","H10","H12"],"label":"За баррикадой · 6 заданий и 2 встречи","links":["H01>H02","H02>H03","H03>H25","H25>H05","H05>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H03","H25","H05","H09","H10","H12"]},{"active":["H01","H02","H03","H25","H05","H09","H13"],"label":"Пуска не будет · 6 заданий и 1 встреча","links":["H01>H02","H02>H03","H03>H25","H25>H05","H05>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H03","H25","H05","H09","H13"]},{"active":["H01","H02","H03","H26","H30"],"label":"На другом конце трубы · 5 заданий","links":["H01>H02","H02>H03","H03>H26","H26>H30"],"side":4,"start":0,"steps":["H01","H02","H03","H26","H30"]},{"active":["H01","H02","H03","H26","H09","H10","H14"],"label":"У рычага · 6 заданий и 1 встреча","links":["H01>H02","H02>H03","H03>H26","H26>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H03","H26","H09","H10","H14"]},{"active":["H01","H02","H03","H26","H09","H10","H12"],"label":"За баррикадой · 6 заданий и 1 встреча","links":["H01>H02","H02>H03","H03>H26","H26>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H03","H26","H09","H10","H12"]},{"active":["H01","H02","H03","H26","H09","H13"],"label":"Пуска не будет · 6 заданий","links":["H01>H02","H02>H03","H03>H26","H26>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H03","H26","H09","H13"]},{"active":["H01","H02","H03","H05","H07","H08","H11"],"label":"Источник у Братства · 6 заданий и 1 встреча","links":["H01>H02","H02>H03","H03>H05","H05>H07","H07>H08","H08>H11"],"side":0,"start":0,"steps":["H01","H02","H03","H05","H07","H08","H11"]},{"active":["H01","H02","H03","H05","H07","H08","H27","H09","H10","H14"],"label":"У рычага · 7 заданий и 3 встречи","links":["H01>H02","H02>H03","H03>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H03","H05","H07","H08","H27","H09","H10","H14"]},{"active":["H01","H02","H03","H05","H07","H08","H27","H09","H10","H12"],"label":"За баррикадой · 7 заданий и 3 встречи","links":["H01>H02","H02>H03","H03>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H03","H05","H07","H08","H27","H09","H10","H12"]},{"active":["H01","H02","H03","H05","H07","H08","H27","H09","H13"],"label":"Пуска не будет · 7 заданий и 2 встречи","links":["H01>H02","H02>H03","H03>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H03","H05","H07","H08","H27","H09","H13"]},{"active":["H01","H02","H03","H05","H07","H08","H27","H31"],"label":"После залпа · 6 заданий и 2 встречи","links":["H01>H02","H02>H03","H03>H05","H05>H07","H07>H08","H08>H27","H27>H31"],"side":5,"start":0,"steps":["H01","H02","H03","H05","H07","H08","H27","H31"]},{"active":["H01","H02","H03","H05","H07","H09","H10","H14"],"label":"У рычага · 6 заданий и 2 встречи","links":["H01>H02","H02>H03","H03>H05","H05>H07","H07>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H03","H05","H07","H09","H10","H14"]},{"active":["H01","H02","H03","H05","H07","H09","H10","H12"],"label":"За баррикадой · 6 заданий и 2 встречи","links":["H01>H02","H02>H03","H03>H05","H05>H07","H07>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H03","H05","H07","H09","H10","H12"]},{"active":["H01","H02","H03","H05","H07","H09","H13"],"label":"Пуска не будет · 6 заданий и 1 встреча","links":["H01>H02","H02>H03","H03>H05","H05>H07","H07>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H03","H05","H07","H09","H13"]},{"active":["H01","H02","H03","H05","H09","H10","H14"],"label":"У рычага · 6 заданий и 1 встреча","links":["H01>H02","H02>H03","H03>H05","H05>H09","H09>H10","H10>H14"],"side":3,"start":0,"steps":["H01","H02","H03","H05","H09","H10","H14"]},{"active":["H01","H02","H03","H05","H09","H10","H12"],"label":"За баррикадой · 6 заданий и 1 встреча","links":["H01>H02","H02>H03","H03>H05","H05>H09","H09>H10","H10>H12"],"side":1,"start":0,"steps":["H01","H02","H03","H05","H09","H10","H12"]},{"active":["H01","H02","H03","H05","H09","H13"],"label":"Пуска не будет · 6 заданий","links":["H01>H02","H02>H03","H03>H05","H05>H09","H09>H13"],"side":2,"start":0,"steps":["H01","H02","H03","H05","H09","H13"]},{"active":["H01","H03","H25","H04","H08","H11"],"label":"Источник у Братства · 5 заданий и 1 встреча","links":["H01>H03","H03>H25","H25>H04","H04>H08","H08>H11"],"side":0,"start":1,"steps":["H01","H03","H25","H04","H08","H11"]},{"active":["H01","H03","H25","H04","H08","H27","H09","H10","H14"],"label":"У рычага · 6 заданий и 3 встречи","links":["H01>H03","H03>H25","H25>H04","H04>H08","H08>H27","H27>H09","H09>H10","H10>H14"],"side":3,"start":1,"steps":["H01","H03","H25","H04","H08","H27","H09","H10","H14"]},{"active":["H01","H03","H25","H04","H08","H27","H09","H10","H12"],"label":"За баррикадой · 6 заданий и 3 встречи","links":["H01>H03","H03>H25","H25>H04","H04>H08","H08>H27","H27>H09","H09>H10","H10>H12"],"side":1,"start":1,"steps":["H01","H03","H25","H04","H08","H27","H09","H10","H12"]},{"active":["H01","H03","H25","H04","H08","H27","H09","H13"],"label":"Пуска не будет · 6 заданий и 2 встречи","links":["H01>H03","H03>H25","H25>H04","H04>H08","H08>H27","H27>H09","H09>H13"],"side":2,"start":1,"steps":["H01","H03","H25","H04","H08","H27","H09","H13"]},{"active":["H01","H03","H25","H04","H08","H27","H31"],"label":"После залпа · 5 заданий и 2 встречи","links":["H01>H03","H03>H25","H25>H04","H04>H08","H08>H27","H27>H31"],"side":5,"start":1,"steps":["H01","H03","H25","H04","H08","H27","H31"]},{"active":["H01","H03","H25","H04","H09","H10","H14"],"label":"У рычага · 5 заданий и 2 встречи","links":["H01>H03","H03>H25","H25>H04","H04>H09","H09>H10","H10>H14"],"side":3,"start":1,"steps":["H01","H03","H25","H04","H09","H10","H14"]},{"active":["H01","H03","H25","H04","H09","H10","H12"],"label":"За баррикадой · 5 заданий и 2 встречи","links":["H01>H03","H03>H25","H25>H04","H04>H09","H09>H10","H10>H12"],"side":1,"start":1,"steps":["H01","H03","H25","H04","H09","H10","H12"]},{"active":["H01","H03","H25","H04","H09","H13"],"label":"Пуска не будет · 5 заданий и 1 встреча","links":["H01>H03","H03>H25","H25>H04","H04>H09","H09>H13"],"side":2,"start":1,"steps":["H01","H03","H25","H04","H09","H13"]},{"active":["H01","H03","H25","H05","H07","H08","H11"],"label":"Источник у Братства · 5 заданий и 2 встречи","links":["H01>H03","H03>H25","H25>H05","H05>H07","H07>H08","H08>H11"],"side":0,"start":1,"steps":["H01","H03","H25","H05","H07","H08","H11"]},{"active":["H01","H03","H25","H05","H07","H08","H27","H09","H10","H14"],"label":"У рычага · 6 заданий и 4 встречи","links":["H01>H03","H03>H25","H25>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H10","H10>H14"],"side":3,"start":1,"steps":["H01","H03","H25","H05","H07","H08","H27","H09","H10","H14"]},{"active":["H01","H03","H25","H05","H07","H08","H27","H09","H10","H12"],"label":"За баррикадой · 6 заданий и 4 встречи","links":["H01>H03","H03>H25","H25>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H10","H10>H12"],"side":1,"start":1,"steps":["H01","H03","H25","H05","H07","H08","H27","H09","H10","H12"]},{"active":["H01","H03","H25","H05","H07","H08","H27","H09","H13"],"label":"Пуска не будет · 6 заданий и 3 встречи","links":["H01>H03","H03>H25","H25>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H13"],"side":2,"start":1,"steps":["H01","H03","H25","H05","H07","H08","H27","H09","H13"]},{"active":["H01","H03","H25","H05","H07","H08","H27","H31"],"label":"После залпа · 5 заданий и 3 встречи","links":["H01>H03","H03>H25","H25>H05","H05>H07","H07>H08","H08>H27","H27>H31"],"side":5,"start":1,"steps":["H01","H03","H25","H05","H07","H08","H27","H31"]},{"active":["H01","H03","H25","H05","H07","H09","H10","H14"],"label":"У рычага · 5 заданий и 3 встречи","links":["H01>H03","H03>H25","H25>H05","H05>H07","H07>H09","H09>H10","H10>H14"],"side":3,"start":1,"steps":["H01","H03","H25","H05","H07","H09","H10","H14"]},{"active":["H01","H03","H25","H05","H07","H09","H10","H12"],"label":"За баррикадой · 5 заданий и 3 встречи","links":["H01>H03","H03>H25","H25>H05","H05>H07","H07>H09","H09>H10","H10>H12"],"side":1,"start":1,"steps":["H01","H03","H25","H05","H07","H09","H10","H12"]},{"active":["H01","H03","H25","H05","H07","H09","H13"],"label":"Пуска не будет · 5 заданий и 2 встречи","links":["H01>H03","H03>H25","H25>H05","H05>H07","H07>H09","H09>H13"],"side":2,"start":1,"steps":["H01","H03","H25","H05","H07","H09","H13"]},{"active":["H01","H03","H25","H05","H09","H10","H14"],"label":"У рычага · 5 заданий и 2 встречи","links":["H01>H03","H03>H25","H25>H05","H05>H09","H09>H10","H10>H14"],"side":3,"start":1,"steps":["H01","H03","H25","H05","H09","H10","H14"]},{"active":["H01","H03","H25","H05","H09","H10","H12"],"label":"За баррикадой · 5 заданий и 2 встречи","links":["H01>H03","H03>H25","H25>H05","H05>H09","H09>H10","H10>H12"],"side":1,"start":1,"steps":["H01","H03","H25","H05","H09","H10","H12"]},{"active":["H01","H03","H25","H05","H09","H13"],"label":"Пуска не будет · 5 заданий и 1 встреча","links":["H01>H03","H03>H25","H25>H05","H05>H09","H09>H13"],"side":2,"start":1,"steps":["H01","H03","H25","H05","H09","H13"]},{"active":["H01","H03","H26","H30"],"label":"На другом конце трубы · 4 задания","links":["H01>H03","H03>H26","H26>H30"],"side":4,"start":1,"steps":["H01","H03","H26","H30"]},{"active":["H01","H03","H26","H09","H10","H14"],"label":"У рычага · 5 заданий и 1 встреча","links":["H01>H03","H03>H26","H26>H09","H09>H10","H10>H14"],"side":3,"start":1,"steps":["H01","H03","H26","H09","H10","H14"]},{"active":["H01","H03","H26","H09","H10","H12"],"label":"За баррикадой · 5 заданий и 1 встреча","links":["H01>H03","H03>H26","H26>H09","H09>H10","H10>H12"],"side":1,"start":1,"steps":["H01","H03","H26","H09","H10","H12"]},{"active":["H01","H03","H26","H09","H13"],"label":"Пуска не будет · 5 заданий","links":["H01>H03","H03>H26","H26>H09","H09>H13"],"side":2,"start":1,"steps":["H01","H03","H26","H09","H13"]},{"active":["H01","H03","H05","H07","H08","H11"],"label":"Источник у Братства · 5 заданий и 1 встреча","links":["H01>H03","H03>H05","H05>H07","H07>H08","H08>H11"],"side":0,"start":1,"steps":["H01","H03","H05","H07","H08","H11"]},{"active":["H01","H03","H05","H07","H08","H27","H09","H10","H14"],"label":"У рычага · 6 заданий и 3 встречи","links":["H01>H03","H03>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H10","H10>H14"],"side":3,"start":1,"steps":["H01","H03","H05","H07","H08","H27","H09","H10","H14"]},{"active":["H01","H03","H05","H07","H08","H27","H09","H10","H12"],"label":"За баррикадой · 6 заданий и 3 встречи","links":["H01>H03","H03>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H10","H10>H12"],"side":1,"start":1,"steps":["H01","H03","H05","H07","H08","H27","H09","H10","H12"]},{"active":["H01","H03","H05","H07","H08","H27","H09","H13"],"label":"Пуска не будет · 6 заданий и 2 встречи","links":["H01>H03","H03>H05","H05>H07","H07>H08","H08>H27","H27>H09","H09>H13"],"side":2,"start":1,"steps":["H01","H03","H05","H07","H08","H27","H09","H13"]},{"active":["H01","H03","H05","H07","H08","H27","H31"],"label":"После залпа · 5 заданий и 2 встречи","links":["H01>H03","H03>H05","H05>H07","H07>H08","H08>H27","H27>H31"],"side":5,"start":1,"steps":["H01","H03","H05","H07","H08","H27","H31"]},{"active":["H01","H03","H05","H07","H09","H10","H14"],"label":"У рычага · 5 заданий и 2 встречи","links":["H01>H03","H03>H05","H05>H07","H07>H09","H09>H10","H10>H14"],"side":3,"start":1,"steps":["H01","H03","H05","H07","H09","H10","H14"]},{"active":["H01","H03","H05","H07","H09","H10","H12"],"label":"За баррикадой · 5 заданий и 2 встречи","links":["H01>H03","H03>H05","H05>H07","H07>H09","H09>H10","H10>H12"],"side":1,"start":1,"steps":["H01","H03","H05","H07","H09","H10","H12"]},{"active":["H01","H03","H05","H07","H09","H13"],"label":"Пуска не будет · 5 заданий и 1 встреча","links":["H01>H03","H03>H05","H05>H07","H07>H09","H09>H13"],"side":2,"start":1,"steps":["H01","H03","H05","H07","H09","H13"]},{"active":["H01","H03","H05","H09","H10","H14"],"label":"У рычага · 5 заданий и 1 встреча","links":["H01>H03","H03>H05","H05>H09","H09>H10","H10>H14"],"side":3,"start":1,"steps":["H01","H03","H05","H09","H10","H14"]},{"active":["H01","H03","H05","H09","H10","H12"],"label":"За баррикадой · 5 заданий и 1 встреча","links":["H01>H03","H03>H05","H05>H09","H09>H10","H10>H12"],"side":1,"start":1,"steps":["H01","H03","H05","H09","H10","H12"]},{"active":["H01","H03","H05","H09","H13"],"label":"Пуска не будет · 5 заданий","links":["H01>H03","H03>H05","H05>H09","H09>H13"],"side":2,"start":1,"steps":["H01","H03","H05","H09","H13"]}],"rows":{"A167":{"back":"Уникальные активы","choices":[],"id":"A167","kind":"Актив","label":"Рюкзак Волт-Тек","mime":"image/png","modelSha":"9b04f2682de9ce9c5e6fbd7a8a2193294a29511ca304bd1a1c33efdc241c51a1","note":"Награда за возврат плёнки санитару на H16①.","sha":"7a29ed4ab680573032ea2b7bf71bfa99080dee20801d461c867756b8a0de0903","side":false,"text":"РЮКЗАК ВОЛТ-ТЕК ПРЕДМЕТ — ОДЕЖДА Цена 4 · Броня 0 Припасы не занимают места в инвентаре.\n\nМожете экипировать 1 дополнительный предмет одежды. Значения брони суммируются.","textSha":"692c2d1851b5863e61870e78c86f10d1e1e912429e84f30749dd8568578dd602","title":"Рюкзак Волт-Тек","trim":[41,63,47,69,2.5]},"A168":{"back":"Уникальные активы","choices":[],"id":"A168","kind":"Актив","label":"Закалённая силовая броня Т-60","mime":"image/png","modelSha":"a7cc54ff5c6ac13a500eb939c64b6dc5edb88fb67403e420688ffb52921dcafe","note":"Дополнительное снаряжение. В этой ветке за задания и встречи не выдаётся.","sha":"1f9be8c89297f368494f25caa70855167d1fb8e90a6ce65eb83a42eb23ae8aed","side":false,"text":"ЗАКАЛЁННАЯ СИЛОВАЯ БРОНЯ Т-60 ПРЕДМЕТ — ОДЕЖДА Цена 8 · Броня 2 Перед каждым боем проходите проверку Е4.\n\nВ случае провала вы не сможете перебрасывать кубики в этом бою.","textSha":"75cc8dc12d2f56f1e28e798b634c5285bec9808986045e06fb7e693edca4ec25","title":"Закалённая силовая броня Т-60","trim":[41,63,47,69,2.5]},"A169":{"back":"Уникальные активы","choices":[],"id":"A169","kind":"Актив","label":"Пыльник стрелка","mime":"image/png","modelSha":"d055b30234eda9135b383baa232d036e60eaa40b0f66dd842aab206fa9eacc9b","note":"Дополнительное снаряжение. В этой ветке за задания и встречи не выдаётся.","sha":"b32a3c77b4d23605e5b3132958246faac218780e3bc1b069191fbb97f270212f","side":false,"text":"ПЫЛЬНИК СТРЕЛКА ПРЕДМЕТ — ОДЕЖДА Цена 4 · Броня 1 При проверке с C или P получите 1 дополнительный переброс.\nВ бою с врагом 2-го уровня или выше добавьте 1 попадание.","textSha":"3257b04f9039dcf63818ae5db03ec1c827d482b1886317e49b532d7d1b7932eb","title":"Пыльник стрелка","trim":[41,63,47,69,2.5]},"H01":{"back":"Задание","choices":[{"goal":"Действие · Лагерь на перекрёстке • PI 3","intent":"Расспросить осведомителя Братства о беглеце.","outcome":"«При нём ничего. А голову велено доставить в целости. Вот и думайте». Замысел • Добавьте H19 • Поместите H02 • В мусорку"},{"goal":"Действие · Филли • SI 3","intent":"Найти Уилзига через торговцев Филли.","outcome":"В полу открывается люк. Из темноты на вас смотрит человек в белом халате. Замысел • Добавьте H15 • Поместите H03 • В мусорку"}],"id":"H01","kind":"Задание","label":"Розыск","mime":"image/png","modelSha":"dae66b1adde64810d58affb0c14cfe4533dbac6b258b16889221f0e6dbe98da1","note":"После успеха добавьте в колоду Пустоши одну встречу. Первая цель даёт H19 и открывает H02. Вторая даёт H15 и открывает H03.","sha":"8ed2c9c93d1c211fb48a9ec564cb78d64e8b62ad4e0d358448f14a6caf197b64","side":false,"text":"H01\nРОЗЫСК УИЛЗИГА\nСигги Уилзиг. Так зовут беглого учёного из Анклава, за чью голову назначена награда. Говорят, он унёс с собой довоенный артефакт. Писцы Братства раздают портреты Уилзига. В Филли лавочница Ма Джун ищет, кто возьмётся провести одного учёного через Пустошь.\n1\nРасспросить осведомителя Братства о беглеце.\n9 Лагерь на перекрёстке • PI 3\n«При нём ничего. А голову велено доставить в целости. Вот и думайте». F • Добавьте H19 • Поместите H02 • В мусорку\n2\nНайти Уилзига через торговцев Филли.\n9 Филли • SI 3\nВ полу открывается люк. Из темноты на вас смотрит человек в белом халате. F • Добавьте H15 • Поместите H03 • В мусорку","textSha":"52d69ce1d99465c38c1d3749b0ebb178d78eef69d4dea93556d9369735a54d99","title":"РОЗЫСК УИЛЗИГА","x":215,"y":35},"H02":{"back":"Задание","choices":[{"goal":"Действие · Филли • Возьмите врага «Человек» и вступите с ним в бой","intent":"Отбить Уилзига у охотника, убить доктора и сдать голову Братству.","outcome":"Последний из охотников падает поперёк порога. Писец надрезает кожу за ухом учёного и вынимает крохотную ампулу. 3 крышки • Поместите H04 • В мусорку"},{"goal":"Действие · Филли • Потратьте 2 крышки","intent":"Нанять охотников для доставки головы Уилзига Братству.","outcome":"Через час охотники выходят из лавки с головой Уилзига. Собака всё ещё скулит над телом. Разыграйте встречу H06 • В мусорку"},{"goal":"Действие · Филли • EA 4","intent":"Укрыть раненого за прилавком.","outcome":"Вы затаскиваете Уилзига за прилавок. Ма Джун швыряет вам моток бинтов и берётся за ружьё. Замысел • Добавьте H15 • Поместите H03 • В мусорку"}],"id":"H02","kind":"Задание","label":"Охота","mime":"image/png","modelSha":"7a72d99cb54bd10ea48e9988d1b2be7685cd1374772f03201bfeaade5c8c435b","note":"При найме охотников сразу разыграйте H06. Спасение доктора добавляет H15 в колоду Пустоши и открывает H03.","sha":"26dd049d9612b0dfb6263697dbdbf031a8822367fc897787dfc219a88b252f79","side":false,"text":"H02\nЦЕНА ЗА ГОЛОВУ\nВ Филли стреляют. Один из охотников за головами отстрелил Уилзигу ступню. Из лавки Ма Джун доносится визг пилы. «Потерпите, док. Сейчас подгоню по росту». А к дверям уже подбираются другие охотники.\n1\nОтбить Уилзига у охотника, убить доктора и сдать голову Братству.\n9 Филли • Возьмите s и вступите с ним в бой\nПоследний из охотников падает поперёк порога. Писец надрезает кожу за ухом учёного и вынимает крохотную ампулу. 3 крышки • Поместите H04 • В мусорку\n2\nНанять охотников для доставки головы Уилзига Братству.\n9 Филли • Потратьте 2 крышки\nЧерез час охотники выходят из лавки с головой Уилзига. Собака всё ещё скулит над телом. Разыграйте встречу H06 • В мусорку\n3\nУкрыть раненого за прилавком.\n9 Филли • EA 4\nВы затаскиваете Уилзига за прилавок. Ма Джун швыряет вам моток бинтов и берётся за ружьё. F • Добавьте H15 • Поместите H03 • В мусорку","textSha":"48b84414ab3263cb658486e922fb53c0c7480073e20a8c88cc1e8ada616ffe89","title":"ЦЕНА ЗА ГОЛОВУ","x":125,"y":95},"H03":{"back":"Задание","choices":[{"goal":"Действие · Лагерь на перекрёстке • Возьмите врага «Человек» и вступите с ним в бой","intent":"Пробиться к Братству и выдать доктора.","outcome":"Хирург извлекает ампулу. Писец обещает убежище. «В камере?» 2 опыта • Разыграйте встречу H25 • В мусорку"},{"goal":"Действие · Филли • Потратьте 3 крышки","intent":"Спрятать доктора в караване до Обсерватории.","outcome":"Караванщик открывает бочку. «Док, влезай». В Обсерватории хирург передаёт ампулу Молдейвер. 1 опыт • Поместите H26 • В мусорку"},{"goal":"Действие · Заправка «Посейдон Ойл» • EA 4","intent":"Увести доктора по следам браминов.","outcome":"Выстрел. Уилзиг падает. «Я не дойду. Ей нужна только моя голова». Молдейвер получает свёрток. Замысел • Поместите H05 • В мусорку"}],"id":"H03","kind":"Задание","label":"Доктор","mime":"image/png","modelSha":"60ad0b437c0d0949e1744744e38cf83d5347da42a7ba4928758d1a51fce67d5e","note":"После боя сразу разыграйте H25. Если заплатите за караван, откройте задание H26. Если пойдёте по следам браминов, при успехе откройте H05.","sha":"67de63c2f25aab22638e886165336886202bdaedcec42ea1ca4b1bcbe41803b5","side":false,"text":"H03\nВЫХОД ИЗ ФИЛЛИ\nИз лавки Ма Джун лаз ведёт к стоянке каравана. Уилзиг сверяется с картой. «А вот этого охотника тут не было». Уилзигу нужен проводник к Молдейвер.\n1\nПробиться к Братству и выдать доктора.\n9 Лагерь на перекрёстке • Возьмите s и вступите с ним в бой\nХирург извлекает ампулу. Писец обещает убежище. «В камере?» 2 опыта • Разыграйте встречу H25 • В мусорку\n2\nСпрятать доктора в караване до Обсерватории.\n9 Филли • Потратьте 3 крышки\nКараванщик открывает бочку. «Док, влезай». В Обсерватории хирург передаёт ампулу Молдейвер. 1 опыт • Поместите H26 • В мусорку\n3\nУвести доктора по следам браминов.\n9 Заправка «Посейдон Ойл» • EA 4\nВыстрел. Уилзиг падает. «Я не дойду. Ей нужна только моя голова». Молдейвер получает свёрток. F • Поместите H05 • В мусорку","textSha":"bb09f5527f535551a7f12907684f407bd63c9f5f45eef9a8fa68705e35134f8c","title":"ВЫХОД ИЗ ФИЛЛИ","x":305,"y":95},"H04":{"back":"Задание","choices":[{"goal":"Действие · Лагерь на перекрёстке • CI 3","intent":"Вызвать охрану Братства для перевозки ящика.","outcome":"1 опыт • Поместите H08 • В мусорку"},{"goal":"Действие · Филли • PA 4","intent":"Подменить ящик и передать ампулу курьеру НКР.","outcome":"Курьер НКР увозит ампулу Молдейвер. У Братства теперь целый ящик вашего барахла. Замысел • 2 опыта • Поместите H09 • В мусорку"}],"id":"H04","kind":"Задание","label":"Конвой","mime":"image/png","modelSha":"e825425260672cac19aa1b55c1c32939c56212b99b29638c4d661a0ec2e48da0","note":"Охрана проводит груз на заставу H08. Если подмените ящик, курьер доставит ампулу Молдейвер. Тогда откройте H09.","sha":"20c2a473f4679ff5fcceb053144c3f8cddde0c3578f8536f6ced914e88893d01","side":false,"text":"H04\nГРУЗ БРАТСТВА\nВ руках Братства довоенный источник энергии. «На весь город хватит», — прикидывает писец. — «А вот городу об этом знать ни к чему», — отвечает старейшина и велит опечатать ящик. Конвой готовится везти ящик с ампулой.\n1\nВызвать охрану Братства для перевозки ящика.\n9 Лагерь на перекрёстке • CI 3\n1 опыт • Поместите H08 • В мусорку\n2\nПодменить ящик и передать ампулу курьеру НКР.\n9 Филли • PA 4\nКурьер НКР увозит ампулу Молдейвер. У Братства теперь целый ящик вашего барахла. F • 2 опыта • Поместите H09 • В мусорку","textSha":"ec6feaedecfabad524098620c9e4d1befd0ad63ee3fcb441da06165237b9bef3","title":"ГРУЗ БРАТСТВА","x":100,"y":220},"H05":{"back":"Задание","choices":[{"goal":"Действие · Филли • CI 3","intent":"Вызвать охрану Обсерватории на помощь каравану в Филли, пока похитители выносят сейф с ампулой.","outcome":"Добыча • 1 опыт • Разыграйте встречу H07 • В мусорку"},{"goal":"Действие · Лагерь на перекрёстке • PE 4","intent":"Навести дозор НКР на разведчиков Братства.","outcome":"Замысел • Поместите H09 • В мусорку"}],"id":"H05","kind":"Задание","label":"Ампула","mime":"image/png","modelSha":"c5eb6b3b051ec0d145ac190ff8925980521bb6ed2c37f3aa4654d70ae62a6b17","note":"Ложный вызов отвлечёт охрану. Сейф окажется на складе Братства. Если наведёте дозор на разведчиков, ампула останется у Молдейвер.","sha":"fdc3ec84b59b767c54ce259068b9597b11e3940ef70cfb2c4444f3a708eb4f3c","side":false,"text":"H05\nАМПУЛА МОЛДЕЙВЕР\nМолдейвер держит на ладони ампулу. «Вот с чего начнётся новая Калифорния». Со склона напротив ей подмигивает солнце в стёклах армейского бинокля.\n1\nВызвать охрану Обсерватории на помощь каравану в Филли, пока похитители выносят сейф с ампулой.\n9 Филли • CI 3\nK • 1 опыт • Разыграйте встречу H07 • В мусорку\n2\nНавести дозор НКР на разведчиков Братства.\n9 Лагерь на перекрёстке • PE 4\nF • Поместите H09 • В мусорку","textSha":"ab4eee03e185722c5f4b0af33c68c0390ec9554a1c684c74f32111ef7c7665d9","title":"АМПУЛА МОЛДЕЙВЕР","x":250,"y":220},"H06":{"back":"Пустошь","choices":[{"goal":"PA 4","intent":"Подсунуть писцу другую голову, а настоящую отвезти Молдейвер","outcome":"Успех: Замысел • Поместите H05 • В мусорку\nПровал: Поместите H04 • В мусорку"},{"goal":"","intent":"Указать писцу на голову Уилзига","outcome":"Добыча • Поместите H04 • В мусорку"}],"id":"H06","kind":"Встреча","label":"Подмена","mime":"image/png","modelSha":"69df532e3dfe15c9f31690bd5cfde2d7d19e40998a4c3dc0c0e9a6a6e8fb3d94","note":"Если подмена удалась, откройте H05. При неудаче и при выборе второй цели откройте H04.","sha":"fb1dca0816d964753cda36e55d89d7a2f1ac4d453d4a623b6cfc46e2d5cdb85d","side":false,"text":"H06\nОхотникам уже заплатили за доставку головы Уилзига Братству. Рядом с убитым охотником лежит другая голова.\n1\nПодсунуть писцу другую голову, а настоящую отвезти Молдейвер • PA 4\nУспех: F • Поместите H05 • В мусорку\nПровал: Поместите H04 • В мусорку\n2\nУказать писцу на голову Уилзига\nK • Поместите H04 • В мусорку","textSha":"8da032d949abe2ccf08227af68ff3edf0bddb218ce0a3df4ca48e669f5dd09cd","title":"Подмена","x":60,"y":155},"H07":{"back":"Поселение","choices":[{"goal":"","intent":"Опечатать склад по приказу старейшины","outcome":"Ключ писец вешает на шею. «За триста ящиков распишитесь, пожалуйста». 1 опыт • Поместите H08 • В мусорку"},{"goal":"","intent":"Вынести ампулу через колючую проволоку и отдать разведчику НКР","outcome":"Замысел • Поместите H09 • В мусорку • Получите 3 урона"}],"id":"H07","kind":"Встреча","label":"Склад","mime":"image/png","modelSha":"4610dcd166ca21623f7836498ed925f7c1767b77e691ba007291fffe65fc4128","note":"Если опечатаете склад, откройте H08. Во второй цели откройте H09 до получения трёх единиц урона.","sha":"4340248a54a44aa599d4362515f1088ec3f8e34644bb8d444e0d9078f3552ba3","side":false,"text":"H07\nНа складе Братства вскрыли сейф. Ампулу переложили в ящик. Писец соскребает с ящика надпись «Источник энергии». Поверх пишет «Боеприпасы». «Теперь таких ящиков триста. Пусть поищут».\n1\nОпечатать склад по приказу старейшины\nКлюч писец вешает на шею. «За триста ящиков распишитесь, пожалуйста». 1 опыт • Поместите H08 • В мусорку\n2\nВынести ампулу через колючую проволоку и отдать разведчику НКР\nF • Поместите H09 • В мусорку • Получите 3 урона","textSha":"8fee03433055ea6724422988d45f29797f2f5ad8ef5747bb69b3bfd578598929","title":"Склад","x":175,"y":280},"H08":{"back":"Задание","choices":[{"goal":"Действие · Филли • SI 3","intent":"Отправить груз под охраной в бункер.","outcome":"Писец сжигает накладную. «Вот теперь и я не знаю, куда увезли ящик». 3 крышки • Добавьте H22 • Поместите H11 • В мусорку"},{"goal":"Действие · Филли • Потратьте 2 крышки","intent":"Подкупить часового и выдать НКР место ночёвки конвоя.","outcome":"Замысел • Разыграйте встречу H27 • В мусорку"}],"id":"H08","kind":"Задание","label":"Застава","mime":"image/png","modelSha":"7da7c903398039c2802f6c8950e39e24e2fddd1f12b974a6cb1756ebae7c6490","note":"Под охраной груз уйдёт в бункер. Добавьте H22 и откройте H11. Если подкупите часового, сразу разыграйте H27.","sha":"ab9d9ca9aa03d2e8ef6dc5081934f11a2f13231927343b51888fce6ec14571be","side":false,"text":"H08\nНА ЗАСТАВЕ\nУ заставы на выезде из Филли писец велит обить свинцовый футляр досками. На ящике уже стоит печать «На вечное хранение». Вторым пунктом старейшина приказывает захватить саму установку в Обсерватории.\n1\nОтправить груз под охраной в бункер.\n9 Филли • SI 3\nПисец сжигает накладную. «Вот теперь и я не знаю, куда увезли ящик». 3 крышки • Добавьте H22 • Поместите H11 • В мусорку\n2\nПодкупить часового и выдать НКР место ночёвки конвоя.\n9 Филли • Потратьте 2 крышки\nF • Разыграйте встречу H27 • В мусорку","textSha":"8248e412423d2bb79a94ca9f3c598ab521e00aafb780586546d9fcce871516b6","title":"НА ЗАСТАВЕ","x":125,"y":340},"H09":{"back":"Задание","choices":[{"goal":"Действие · Обсерватория • EC 4","intent":"Заставить Хэнка взглянуть на жену и ввести код запуска.","outcome":"Замысел • 2 опыта • Разыграйте встречу H10 • В мусорку"},{"goal":"Действие · Филли • C 4","intent":"Уговорить караванщиков из Филли тайком вывезти Хэнка из Обсерватории.","outcome":"Замысел • 2 крышки • Добавьте H22 • Поместите H13 • В мусорку"}],"id":"H09","kind":"Задание","label":"Код","mime":"image/png","modelSha":"9a26b24fc1bd0bd37f275b6095803c99549932672149a3710440acc5d20f6ff2","note":"Без Хэнка не получить код. Если вывезете его из Обсерватории, город останется без света. За холм ещё можно сражаться.","sha":"c80f76cfa8dd16b867dabab2e741cf9197ab6b90124384914522f97ba9ffa127","side":false,"text":"H09\nКОД «ВОЛТ-ТЕК»\nАмпула у Молдейвер. Для запуска нужен код «Волт-Тек». Его знает её пленник Хэнк Маклин. В соседнем кресле бьётся в цепях одичавший гуль. «Узнаёшь Роуз, Хэнк?» Роуз — жена Хэнка. По словам Молдейвер, Хэнк взорвал Шейди-Сэндс.\n1\nЗаставить Хэнка взглянуть на жену и ввести код запуска.\n9 Обсерватория • EC 4\nF • 2 опыта • Разыграйте встречу H10 • В мусорку\n2\nУговорить караванщиков из Филли тайком вывезти Хэнка из Обсерватории.\n9 Филли • C 4\nF • 2 крышки • Добавьте H22 • Поместите H13 • В мусорку","textSha":"9261d8583253905a233eada24ff4f7905cd6a0ad0cf3f989e7a7493669664f6d","title":"КОД «ВОЛТ-ТЕК»","x":305,"y":460},"H10":{"back":"Поселение","choices":[{"goal":"","intent":"Оставить ворота открытыми и расчистить путь к рычагу","outcome":"Поместите H14 • В мусорку"},{"goal":"Потратьте 3 крышки","intent":"Нанять рабочих и забаррикадировать вход","outcome":"Замысел • Поместите H12 • В мусорку"}],"id":"H10","kind":"Встреча","label":"Ворота","mime":"image/png","modelSha":"e230fa532f7c609b55697f044af5f40ac353ce9eddb7cce648b64f18439250b9","note":"Открытые ворота ведут к H14. За баррикаду заплатите 3 крышки, получите замысел и откройте H12. Оба пути ведут к финальному заданию.","sha":"0c880c8b35f24487534b53d1b7aa91a69b4118171df76ea9b02624142c4d8550","side":false,"text":"H10\nХэнк ввёл код. Молдейвер вставила ампулу в установку холодного синтеза. Молдейвер показывает на рычаг. «Когда они войдут, мне надо будет до него дотянуться». За окнами гудят винтокрылы.\n1\nОставить ворота открытыми и расчистить путь к рычагу\nПоместите H14 • В мусорку\n2\nНанять рабочих и забаррикадировать вход • Потратьте 3 крышки\nF • Поместите H12 • В мусорку","textSha":"3e8ac975ed7840dd111e2040decf5efdb72a12da62028aa9c41bc70ed57bb251","title":"Ворота","x":210,"y":525},"H11":{"back":"Задание","choices":[{"goal":"Действие · Лагерь на перекрёстке • SI 4","intent":"Укрыть жителей и вызвать огонь Братства по пульту.","outcome":"Замысел • Братство +3 • В мусорку"},{"goal":"Действие · Обсерватория • CI 4","intent":"Вывести сапёров к машинному залу и отбить его для НКР.","outcome":"Замысел • Осколки НКР +4 • Станьте кумиром • В мусорку"},{"goal":"Действие · Филли • Возьмите врага «Человек» и вступите с ним в бой","intent":"Защитить груз Братства от нападения.","outcome":"Замысел • Братство +3 • 1 опыт • В мусорку"},{"goal":"Действие · Филли • Потратьте 4 крышки","intent":"Купить в Филли оружие для добровольцев НКР.","outcome":"Замысел • Осколки НКР +3 • В мусорку"}],"finish":true,"id":"H11","kind":"Задание","label":"Источник","mime":"image/png","modelSha":"70207d10f8833a9c5a8ba7d1a872fc58e9c2bb01699dd2430ef06a6ea882d6b7","note":"Трёх крышек за груз на H08① не хватит на оружие. Нужна ещё одна крышка.","sha":"326e34f2a92966846d2f0be2c03acf5017557e4da4d7529e286ccf442b8de29d","side":false,"text":"H11\nИСТОЧНИК У БРАТСТВА\nИсточник остался у Братства. Без него установка не заработает. Лётчики просят пометить крыши домов, где остались люди. В штабе на весь посёлок выдали одну банку белил.\n1\nУкрыть жителей и вызвать огонь Братства по пульту.\n9 Лагерь на перекрёстке • SI 4\nF • c+++ • В мусорку\n2\nВывести сапёров к машинному залу и отбить его для НКР.\n9 Обсерватория • CI 4\nF • v++++ • Станьте кумиром • В мусорку\n3\nЗащитить груз Братства от нападения.\n9 Филли • Возьмите s и вступите с ним в бой\nF • c+++ • 1 опыт • В мусорку\n4\nКупить в Филли оружие для добровольцев НКР.\n9 Филли • Потратьте 4 крышки\nF • v+++ • В мусорку","textSha":"c40824c3a3cc7040a47edbae30023251f96e8a6e712472a5f5885f52933d93cf","title":"ИСТОЧНИК У БРАТСТВА","x":45,"y":400},"H12":{"back":"Задание","choices":[{"goal":"Действие · Обсерватория • Возьмите врага «Человек» и вступите с ним в бой","intent":"Прорвать оборону и захватить пульт до пуска.","outcome":"Замысел • Братство +3 • В мусорку"},{"goal":"Действие · Обсерватория • CI 3","intent":"Расставить добровольцев НКР у входов в машинный зал.","outcome":"Замысел • Осколки НКР +2 • В мусорку"},{"goal":"Действие · Филли • EC 4","intent":"Провести подкрепление НКР через водовод.","outcome":"Замысел • Осколки НКР +3 • 2 опыта • В мусорку"},{"goal":"Действие · Лагерь на перекрёстке • PI 4","intent":"Навести огонь Братства на пульт.","outcome":"Замысел • Братство +3 • Добыча • В мусорку"}],"finish":true,"id":"H12","kind":"Задание","label":"Оборона","mime":"image/png","modelSha":"cd3dfca4723f5cfd9ca26f45b4d0a91178831e96fb3c3ed89f827c8b1715a852","note":"","sha":"9870e8f930e3727712f2ffcb353808b28a0713cae1956ab5131af24b516ed87c","side":false,"text":"H12\nЗА БАРРИКАДОЙ\nКод введён. Вход забаррикадирован. Его обороняют солдаты НКР. Чтобы зажечь свет, им нужно удержать машинный зал. У подножия холма собираются добровольцы. Винтовок на всех не хватило. Зато каждый второй знает, как пробраться к Обсерватории по старому водоводу.\n1\nПрорвать оборону и захватить пульт до пуска.\n9 Обсерватория • Возьмите s и вступите с ним в бой\nF • c+++ • В мусорку\n2\nРасставить добровольцев НКР у входов в машинный зал.\n9 Обсерватория • CI 3\nF • v++ • В мусорку\n3\nПровести подкрепление НКР через водовод.\n9 Филли • EC 4\nF • v+++ • 2 опыта • В мусорку\n4\nНавести огонь Братства на пульт.\n9 Лагерь на перекрёстке • PI 4\nF • c+++ • K • В мусорку","textSha":"491b0e954c2e8d530e00322ba3fb9efc0ac56209df5743870ec577b0a4464d55","title":"ЗА БАРРИКАДОЙ","x":120,"y":585},"H13":{"back":"Задание","choices":[{"goal":"Действие · Обсерватория • Возьмите врага «Человек» и вступите с ним в бой","intent":"Взять Обсерваторию для Братства.","outcome":"Замысел • Братство +3 • В мусорку"},{"goal":"Действие · Лагерь на перекрёстке • Возьмите врага «Человек» и вступите с ним в бой","intent":"Разгромить штаб Братства в Лагере.","outcome":"Замысел • Осколки НКР +3 • В мусорку"},{"goal":"Действие · Обсерватория • EC 5","intent":"Убедить рыцарей сдать холм НКР в обмен на выход раненых.","outcome":"Замысел • Осколки НКР +4 • Станьте кумиром • В мусорку"},{"goal":"Действие · Лагерь на перекрёстке • CI 4","intent":"Привести подкрепление Братства из Лагеря.","outcome":"Замысел • Братство +2 • 1 опыт • В мусорку"}],"finish":true,"id":"H13","kind":"Задание","label":"Побег","mime":"image/png","modelSha":"4f57a67cecfe982d269e43bb918c0690c6112ac8e921defe115885a121846819","note":"В третьей цели холм переходит к Осколкам НКР. В обмен раненым дают уйти. Код у Хэнка, запуск исключён при любом выборе.","sha":"fdeca08521ab529849427c26e69a58ba0be9fb82826c9c3348da6e2939689c20","side":false,"text":"H13\nПУСКА НЕ БУДЕТ\nХэнк унёс с собой код. Из громкоговорителя над входом доносится хриплый голос. «Пуска не будет. Повторяю, пуска не будет». Стрельба на холме на секунду стихает.\n1\nВзять Обсерваторию для Братства.\n9 Обсерватория • Возьмите s и вступите с ним в бой\nF • c+++ • В мусорку\n2\nРазгромить штаб Братства в Лагере.\n9 Лагерь на перекрёстке • Возьмите s и вступите с ним в бой\nF • v+++ • В мусорку\n3\nУбедить рыцарей сдать холм НКР в обмен на выход раненых.\n9 Обсерватория • EC 5\nF • v++++ • Станьте кумиром • В мусорку\n4\nПривести подкрепление Братства из Лагеря.\n9 Лагерь на перекрёстке • CI 4\nF • c++ • 1 опыт • В мусорку","textSha":"0a5b72f0f18a14fbe9e8edcd6628e8bcccac0db7e27d679a23472cf50a991afd","title":"ПУСКА НЕ БУДЕТ","x":365,"y":525},"H14":{"back":"Задание","choices":[{"goal":"Действие · Обсерватория • SA 4","intent":"Захватить пульт до пуска.","outcome":"Замысел • Братство +3 • В мусорку"},{"goal":"Действие · Обсерватория • Возьмите врага «Человек» и вступите с ним в бой","intent":"Удержать машинный зал до пуска для НКР.","outcome":"Замысел • Осколки НКР +3 • В мусорку"},{"goal":"Действие · Обсерватория • EA 4","intent":"Прикрыть Молдейвер у рычага ценой сдачи холма Братству.","outcome":"Замысел • Братство +4 • Станьте кумиром • В мусорку • Затем получите 3 урона"},{"goal":"Действие · Обсерватория • PI 5","intent":"Обезвредить растяжку у пульта для НКР.","outcome":"Замысел • Осколки НКР +3 • 2 опыта • В мусорку"}],"finish":true,"id":"H14","kind":"Задание","label":"Пуск","mime":"image/png","modelSha":"22191a0dfc4feb583957ce2c1c35390866f8b0775f0336360b786d5cdf564f94","note":"Если прикроете Молдейвер, холм достанется Братству. При успехе третьей цели вы получите 3 урона после награды.","sha":"2448710dbe638caab93d9668e7f3e7c10da1bcfe048d12432633ecc6148fdf33","side":false,"text":"H14\nУ РЫЧАГА\nКод введён. Ворота открыты. До рычага пуска раненой Молдейвер остался один пролёт. Пули крошат ступени.\n1\nЗахватить пульт до пуска.\n9 Обсерватория • SA 4\nF • c+++ • В мусорку\n2\nУдержать машинный зал до пуска для НКР.\n9 Обсерватория • Возьмите s и вступите с ним в бой\nF • v+++ • В мусорку\n3\nПрикрыть Молдейвер у рычага ценой сдачи холма Братству.\n9 Обсерватория • EA 4\nF • c++++ • Станьте кумиром • В мусорку • Затем получите 3 урона\n4\nОбезвредить растяжку у пульта для НКР.\n9 Обсерватория • PI 5\nF • v+++ • 2 опыта • В мусорку","textSha":"dd05ff5bc90e9732d82a4b92ceeeb73b2aa7e4441167159e211964cffd2eee60","title":"У РЫЧАГА","x":300,"y":585},"H15":{"back":"Пустошь","choices":[{"goal":"SE 4","intent":"Тянуть санитара за сапоги","outcome":"Успех: 1 опыт • Добавьте H17 • В мусорку\nПровал: Добавьте эту карту • Получите 2 урона"},{"goal":"PE 4","intent":"Выследить Заглота","outcome":"Успех: Заглот перехватывает рюкзак зубами. Санитар выскальзывает из лямок и удирает. По мокрым следам вы доходите до трубы. На решётке — рюкзак. Поместите H16 • В мусорку\nПровал: Добавьте эту карту • Получите 2 урона"}],"id":"H15","kind":"Встреча","label":"Заглот","mime":"image/png","modelSha":"5683b9be2901fb3cf03525e82ece5f0c7a9d93b1f3df0015f7703405c11894f6","note":"При любой неудаче встреча вернётся в колоду, а вы получите 2 урона.","sha":"a13a272af823529d407e223497f360cc4d966bb48562617ebfce192d49b92c0c","side":true,"text":"H15\nНа берегу озера Заглот тащит в воду санитара. Из пасти торчат сапоги и синий рюкзак. На лапе у твари больничный браслет.\n1\nТянуть санитара за сапоги • SE 4\nУспех: 1 опыт • Добавьте H17 • В мусорку\nПровал: Добавьте эту карту • Получите 2 урона\n2\nВыследить Заглота • PE 4\nУспех: Заглот перехватывает рюкзак зубами. Санитар выскальзывает из лямок и удирает. По мокрым следам вы доходите до трубы. На решётке — рюкзак. Поместите H16 • В мусорку\nПровал: Добавьте эту карту • Получите 2 урона","textSha":"5fcfb86f37641e0159c0a3d0c51e98b238a5f158fa6c399aff55482f090eb3cb","title":"Заглот","x":80,"y":85},"H16":{"back":"Задание","choices":[{"goal":"Действие · Лагерь на перекрёстке","intent":"Отнесите плёнку санитару.","outcome":"Санитар прячет плёнку за пазуху. «Рюкзак ваш. У меня от одного вида этих лямок всё болит». Получите уникальный актив «Рюкзак Волт-Тек» • Добавьте H17 • В мусорку"},{"goal":"Действие · Заправка «Посейдон Ойл» • IL 4","intent":"Склейте плёнку и посмотрите запись.","outcome":"Женщина рожает в воде. Из купели вылезает крошечный Заглот. Медсестра застёгивает у него на лапе браслет. Последний кадр — лифт в Башне. На двери надпись «Убежище 4». 2 опыта • Поместите H18 • В мусорку"}],"id":"H16","kind":"Задание","label":"Плёнка","mime":"image/png","modelSha":"14e8ad7553174c9857e0cdc07487a4149ca45be1226edf6863814d4f1b68c546","note":"","sha":"07f58f77d8501e27dc300c6e3f3bc0f0b4802bae07dde66b18c7f7d6eb648183","side":true,"text":"H16\nМУТИРОВАВШЕЕ БЕЗУМИЕ\nВ рюкзаке трещит рация. На футляре с плёнкой написано «Убежище 4. Родильное отделение».\n1\nОтнесите плёнку санитару.\n9 Лагерь на перекрёстке\nСанитар прячет плёнку за пазуху. «Рюкзак ваш. У меня от одного вида этих лямок всё болит». Получите уникальный актив «Рюкзак Волт-Тек» • Добавьте H17 • В мусорку\n2\nСклейте плёнку и посмотрите запись.\n9 Заправка «Посейдон Ойл» • IL 4\nЖенщина рожает в воде. Из купели вылезает крошечный Заглот. Медсестра застёгивает у него на лапе браслет. Последний кадр — лифт в Башне. На двери надпись «Убежище 4». 2 опыта • Поместите H18 • В мусорку","textSha":"3ec253cf99821adbe7ca63d8f0f5e69c436f66cc6f1664810364f9bee76d6f66","title":"МУТИРОВАВШЕЕ БЕЗУМИЕ","x":80,"y":220},"H17":{"back":"Поселение","choices":[{"goal":"EC 4","intent":"Выяснить, кому в Четвёртом можно доверять","outcome":"Успех: Санитар рассказывает о сестре. «В Башне садитесь в лифт. Скажите, что от меня». 1 опыт • Поместите H18 • В мусорку\nПровал: «Хотите узнать, что у меня за родня? Займите очередь». Добавьте эту карту"},{"goal":"Потратьте 2 крышки","intent":"Оплатить перевязку на месте","outcome":"Восстановите 2 здоровья • В мусорку"}],"id":"H17","kind":"Встреча","label":"Браслет","mime":"image/png","modelSha":"db45877322257ab8690da533fde6d1d40eb6f23480c615167583a74875059a2d","note":"Четвёртое — Убежище 4. Санитар говорит о лечении там. Перевязка на месте стоит две крышки.","sha":"d45226b0745d77733ff882cd45e675ffa83a1b3f51dcd3ad17505a3ae3ace40a","side":true,"text":"H17\nУ дверей лечебницы санитар рисует на стене Заглота с больничным браслетом. Закатывает рукав. На запястье такой же. «Мы с ним в один день родились. В Четвёртом. Там теперь лечат даром».\n1\nВыяснить, кому в Четвёртом можно доверять • EC 4\nУспех: Санитар рассказывает о сестре. «В Башне садитесь в лифт. Скажите, что от меня». 1 опыт • Поместите H18 • В мусорку\nПровал: «Хотите узнать, что у меня за родня? Займите очередь». Добавьте эту карту\n2\nОплатить перевязку на месте • Потратьте 2 крышки\nВосстановите 2 здоровья • В мусорку","textSha":"57049d6785b116e9ea93a6c9f9476ff3fe8e493059066a318fa2cfd69a315d7b","title":"Браслет","x":80,"y":355},"H18":{"back":"Задание","choices":[{"goal":"Действие · Башня • SE 4","intent":"Перенесите больных в жилой отсек и останьтесь на лечение.","outcome":"Замысел • Восстановите всё ваше здоровье. • В мусорку"},{"goal":"Действие · Башня • PI 4","intent":"Выведите больных и заприте лабораторию.","outcome":"Замысел • 2 опыта • В мусорку"}],"id":"H18","kind":"Задание","label":"Больные","mime":"image/png","modelSha":"d0d0881415c12c1adcb7535ea6b1b2e2bbb05ba7a7803ff72149835aea069a1c","note":"","sha":"ce8418073e4e978f82b1bf521e53885cebb9ff329a2a6825280b6a991ca8c16b","side":true,"text":"H18\nДРУЖЕЛЮБНЫЙ СОСЕД\nЛифт в Башне спускается в Убежище 4. «Помогите перенести троих из лаборатории в жилой отсек», — просит врач. Старик на носилках шепчет: «А можно на воздух? И заприте эту дверь. Хватит с нас опытов».\n1\nПеренесите больных в жилой отсек и останьтесь на лечение.\n9 Башня • SE 4\nF • Восстановите всё ваше здоровье. • В мусорку\n2\nВыведите больных и заприте лабораторию.\n9 Башня • PI 4\nF • 2 опыта • В мусорку","textSha":"25c905282e44dd260c5578e7fc801f90d8c6aa6ea16fa1d43206e9745d446c74","title":"ДРУЖЕЛЮБНЫЙ СОСЕД","x":80,"y":490},"H19":{"back":"Пустошь","choices":[{"goal":"Спутник","intent":"Сдать спутника в лавку на запчасти","outcome":"Сбросьте 1 спутника • 6 крышек • Станьте презренным • В мусорку"},{"goal":"Возьмите врага «Человек» и вступите с ним в бой; добавьте +1 к его уровню","intent":"Разгромить лавочку","outcome":"Успех: Добыча × 2 • Добавьте H20 • В мусорку\nПровал: Добавьте эту карту"},{"goal":"PA 4","intent":"Отпереть кузов","outcome":"Успех: Поместите H21 • В мусорку\nПровал: Добавьте эту карту • Получите 2 урона"}],"id":"H19","kind":"Встреча","label":"Доноры","mime":"image/png","modelSha":"bea77bb39196f43b735968c32a4abaf3dd0cb31c3decab741de44db245c7a6c2","note":"Для сделки нужен ваш спутник. Если проиграете проверку в третьей цели, получите 2 урона.","sha":"46b84e46eb0adc907b5edbde1824902f103cbb6c1fe37abc70e9a709a819e84c","side":true,"text":"H19\n«Сдайте почку! С другом — без очереди!» У фургона из Супердупермарта толпятся доноры. Изнутри в дверь колотят гули.\n1\nСдать спутника в лавку на запчасти • Спутник\nСбросьте 1 спутника • 6 крышек • Станьте презренным • В мусорку\n2\nРазгромить лавочку • Возьмите s и вступите с ним в бой; добавьте +1 к его уровню\nУспех: K × 2 • Добавьте H20 • В мусорку\nПровал: Добавьте эту карту\n3\nОтпереть кузов • PA 4\nУспех: Поместите H21 • В мусорку\nПровал: Добавьте эту карту • Получите 2 урона","textSha":"9a4ea9411f4583b0de9b644acd4af710da683e4e65e0ffb3b560e0507c68f046","title":"Доноры","x":215,"y":85},"H20":{"back":"Пустошь","choices":[{"goal":"PA 4","intent":"Пристрелить Букера и освободить гулей","outcome":"Успех: 1 опыт • Поместите H21 • В мусорку\nПровал: Добавьте эту карту • Получите 2 урона"},{"goal":"SC 4","intent":"Открыть вторую лавочку. Начать с печёнки Букера","outcome":"Успех: 2 крышки • Станьте презренным • В мусорку\nПровал: Добавьте эту карту"}],"id":"H20","kind":"Встреча","label":"Букер","mime":"image/png","modelSha":"a525abec9e15f867074fc649d2e0f8859a7bd03f2c2466611d7c9a2f4a73f9ee","note":"Если первая проверка не удастся, получите 2 урона. Встреча вернётся в колоду.","sha":"fcd8fabbf1e1b519ae5519ceb204983de2495ddb107d1c6319c612357f4169a0","side":true,"text":"H20\nОт лавки остались щепки. Фургон уцелел. У задней двери с ружьём наперевес стоит хозяин, Букер. Изнутри всё ещё стучат. На столбе у фургона объявление о награде за головы тех, кто мешает торговле органами. Внизу приписка Букера «Свою голову к оплате не предъявлять».\n1\nПристрелить Букера и освободить гулей • PA 4\nУспех: 1 опыт • Поместите H21 • В мусорку\nПровал: Добавьте эту карту • Получите 2 урона\n2\nОткрыть вторую лавочку. Начать с печёнки Букера • SC 4\nУспех: 2 крышки • Станьте презренным • В мусорку\nПровал: Добавьте эту карту","textSha":"52d8d2b398371d2f70136d0130c8d599c55a81f4eb92014c6dd435cc4633b5a7","title":"Букер","x":215,"y":220},"H21":{"back":"Задание","choices":[{"goal":"Действие · Лагерь на перекрёстке • Потратьте 3 крышки","intent":"Поручитесь за гулей перед патрулём НКР.","outcome":"Часовой протягивает ворчуну винтовку. «Заступишь в полночь». Замысел • 2 опыта • В мусорку"},{"goal":"Действие · Филли • Потратьте 5 крышек","intent":"Наймите караван для переселения гулей.","outcome":"Замысел • 3 опыта • В мусорку"}],"id":"H21","kind":"Задание","label":"Патруль","mime":"image/png","modelSha":"1178c5ec67e460176fd3294a66c893c998c47989ca0b48044f31146b19f8a1ef","note":"За поручительство нужны 3 крышки в Лагере, за переселение — 5 в Филли. Можно вернуться позже.","sha":"470030984e27a3e7f71d5d9c0ef18978544f603c57c1409ecc055767dc8f7a40","side":true,"text":"H21\nПРОБЛЕМЫ БЕЖЕНЦЕВ\nОсвобождённых гулей гонят из каждого посёлка. У Лагеря на перекрёстке солдаты НКР предлагают взять их под охрану. «Я за решёткой тоже под охраной жил», — ворчит один из гулей.\n1\nПоручитесь за гулей перед патрулём НКР.\n9 Лагерь на перекрёстке • Потратьте 3 крышки\nЧасовой протягивает ворчуну винтовку. «Заступишь в полночь». F • 2 опыта • В мусорку\n2\nНаймите караван для переселения гулей.\n9 Филли • Потратьте 5 крышек\nF • 3 опыта • В мусорку","textSha":"43a3c34ca8b02d1585cfd62a147bd13621201f76e079f3f9e82386e095731ed4","title":"ПРОБЛЕМЫ БЕЖЕНЦЕВ","x":215,"y":355},"H22":{"back":"Поселение","choices":[{"goal":"","intent":"Попросить показать приговор","outcome":"Поместите H23 • В мусорку"},{"goal":"C 4","intent":"Подыграть покойнику и потребовать свою долю","outcome":"Успех: Восстановите 2 здоровья • Добыча • В мусорку\nПровал: Добавьте эту карту"},{"goal":"","intent":"Поторговаться, пока есть консервы","outcome":"Торгуйте 1 раз • В мусорку"}],"id":"H22","kind":"Встреча","label":"Пайки","mime":"image/png","modelSha":"8e09ef9aa5c29cda79f4201b9ade1540d12931503eec51f223e5e49e455e6a52","note":"","sha":"be9cd0c27ece39ef73d398d6053d32c6f67649331d4b50e2883e4eb4e9f58707","side":true,"text":"H22\nЧеловек в больничном халате ставит на весы мешок консервов. Торговка из Филли листает тетрадь. «Опять изгнали? Да я ж тебя в прошлый четверг хоронила!» Тот вздыхает. «В четверг хоронили брата. Я по вторникам».\n1\nПопросить показать приговор\nПоместите H23 • В мусорку\n2\nПодыграть покойнику и потребовать свою долю • C 4\nУспех: Восстановите 2 здоровья • K • В мусорку\nПровал: Добавьте эту карту\n3\nПоторговаться, пока есть консервы\nТоргуйте 1 раз • В мусорку","textSha":"bcc646da0df1b3d8cef25c0be147ff345c7dba5b9f7b2142031c957c547e0810","title":"Пайки","x":350,"y":85},"H23":{"back":"Задание","choices":[{"goal":"Действие · Лагерь на перекрёстке • Потратьте 3 крышки","intent":"Закупите провиант для беженцев.","outcome":"1 опыт • Станьте кумиром • В мусорку"},{"goal":"Действие · Филли • CE 4","intent":"Уговорите торговку нанять «покойников» за еду.","outcome":"«Ишь, все как один грузчики! Да вы хоть одного живого бухгалтера мне найдите». Наутро у лавки очередь. У каждого вместо рекомендаций собственная могильная табличка. 1 опыт • Добавьте H24 • В мусорку"}],"id":"H23","kind":"Задание","label":"Суд","mime":"image/png","modelSha":"fb8909af1ba0494aa25d92bf2ff99956160d0e72d556314aa44c777abee92ad7","note":"После разговора о приговоре на H22 можно закупить провиант в Лагере или договориться с торговкой в Филли. Очередь за пайками придумана для этой истории.","sha":"e830b99bc44563df09d2f30a4dabcf859da333669140620ff5123d354286e2a5","side":true,"text":"H23\nВТОРНИК — ДЕНЬ ИЗГНАНИЯ\nВ Убежище 4 изгнанникам выдают еду на две недели. Беженцы из Шейди-Сэндс по очереди ходят под суд, чтобы прокормить тех, кто остался наверху.\n1\nЗакупите провиант для беженцев.\n9 Лагерь на перекрёстке • Потратьте 3 крышки\n1 опыт • Станьте кумиром • В мусорку\n2\nУговорите торговку нанять «покойников» за еду.\n9 Филли • CE 4\n«Ишь, все как один грузчики! Да вы хоть одного живого бухгалтера мне найдите». Наутро у лавки очередь. У каждого вместо рекомендаций собственная могильная табличка. 1 опыт • Добавьте H24 • В мусорку","textSha":"86e2a9ee57936df9dfef3d3a51f734092b034923a19c0d1ac0568ecf8d3677ae","title":"ВТОРНИК — ДЕНЬ ИЗГНАНИЯ","x":350,"y":220},"H24":{"back":"Поселение","choices":[{"goal":"","intent":"Открыть пункт выдачи","outcome":"Замысел • Восстановите 2 здоровья • Станьте кумиром • В мусорку"},{"goal":"","intent":"Предложить торговке из Филли бухгалтера","outcome":"«Бухгалтер нужен? Я семнадцать лет сводила концы с концами. Разок даже сошлись». Первую зарплату она делит поровну. Замысел • 2 крышки • В мусорку"},{"goal":"S 3","intent":"Взять ящик себе","outcome":"Успех: Замысел • Добыча × 2 • Станьте презренным • В мусорку\nПровал: В мусорку • Получите 1 урон"}],"id":"H24","kind":"Встреча","label":"Ящик","mime":"image/png","modelSha":"aef7dc2b722f4a98fc6bcb716e458be71e243b39bc78f7945c0ef6e57e08825b","note":"В третьей цели даже при успехе станете презренным. При неудаче получите 1 урон, встреча уйдёт в мусорку.","sha":"0660d22ba395a923d6e87ab002aeb2000eb0aa33563da28cf22e8edd5332b30a","side":true,"text":"H24\nУ дороги под объявлением «В Филли требуется бухгалтер» сидит кладовщица из Четвёртого. «Выгнали за недостачу, а на дорогу всучили целый ящик! Поможете разделить? Только по-честному, я сегодня не при исполнении».\n1\nОткрыть пункт выдачи\nF • Восстановите 2 здоровья • Станьте кумиром • В мусорку\n2\nПредложить торговке из Филли бухгалтера\n«Бухгалтер нужен? Я семнадцать лет сводила концы с концами. Разок даже сошлись». Первую зарплату она делит поровну. F • 2 крышки • В мусорку\n3\nВзять ящик себе • S 3\nУспех: F • K × 2 • Станьте презренным • В мусорку\nПровал: В мусорку • Получите 1 урон","textSha":"0cac337cea328798334cf2eb65b14a98656f6eddbd51d40fc54076c127c6be8c","title":"Ящик","x":350,"y":355},"H25":{"back":"Поселение","choices":[{"goal":"","intent":"Добиться для Уилзига места в бункере Братства","outcome":"Поместите H04 • В мусорку"},{"goal":"Потратьте 2 крышки","intent":"Подкупить охрану и переправить Уилзига с ампулой через Филли к Молдейвер","outcome":"1 опыт • Поместите H05 • В мусорку"}],"id":"H25","kind":"Встреча","label":"Бункер","mime":"image/png","modelSha":"a2cbef30a2ace3c7f5eaa0cc6b159809bd094db73f881bd5c9ccd5a1031260f0","note":"","sha":"d00b4ab0f2a8061bd27f4e851daa9c6bdbc914b1a012e670734ffa77cca67dc6","side":false,"text":"H25\nПисец обещал Уилзигу убежище. Ампулу уже извлекли. Доктор пережил операцию. Братство готовит ампулу к отправке.\n1\nДобиться для Уилзига места в бункере Братства\nПоместите H04 • В мусорку\n2\nПодкупить охрану и переправить Уилзига с ампулой через Филли к Молдейвер • Потратьте 2 крышки\n1 опыт • Поместите H05 • В мусорку","textSha":"29a0535093d1c512396bc05f1a7e0438aece61634d207beaf15b63f9e505159a","title":"Бункер","x":195,"y":155},"H26":{"back":"Задание","choices":[{"goal":"Действие · Обсерватория • PE 3","intent":"Провести караванщиков под холмом и вывести жителей по водоводу вместо пуска.","outcome":"1 опыт • Добавьте H22 • Поместите H30 • В мусорку"},{"goal":"Действие · Филли • Возьмите врага «Человек» и вступите с ним в бой","intent":"Оставить караван на склоне охранять ампулу Молдейвер.","outcome":"Добыча • Поместите H09 • В мусорку"}],"id":"H26","kind":"Задание","label":"Караван","mime":"image/png","modelSha":"f21d5185029c077e70a6af50b4fc44bbd62829f6a1e256734082208b2f2871ce","note":"Ампула нужна для запуска установки холодного синтеза. Она может вернуть городу свет. Караванщики могут вывести жителей по водоводу или остаться охранять ампулу. Если выберете эвакуацию, пуска не будет. Для охраны выиграйте бой в Филли. При поражении задание остаётся на столе.","sha":"bcd395962d3c37d92c724845379cc38bdde983251f23e42988f7b243b5683abe","side":false,"text":"H26\nОБРАТНЫЙ РЕЙС\nКараванщик спрятал доктора в бочке. В Обсерватории хирург передал ампулу Молдейвер. Караванщики не хотят спускаться с холма порожняком. Внизу уже стреляют.\n1\nПровести караванщиков под холмом и вывести жителей по водоводу вместо пуска.\n9 Обсерватория • PE 3\n1 опыт • Добавьте H22 • Поместите H30 • В мусорку\n2\nОставить караван на склоне охранять ампулу Молдейвер.\n9 Филли • Возьмите s и вступите с ним в бой\nK • Поместите H09 • В мусорку","textSha":"c085c3a0dfd005b7adcb94d88190788bc45711d553b418fcbf05cca4ba84abb3","title":"ОБРАТНЫЙ РЕЙС","x":305,"y":155},"H27":{"back":"Пустошь","choices":[{"goal":"Возьмите врага «Человек» и вступите с ним в бой","intent":"Отбить ящик и доставить ампулу Молдейвер","outcome":"Успех: Поместите H09 • В мусорку\nПровал: Ампула уничтожена. Поместите H31 • В мусорку"},{"goal":"","intent":"Подать с крыши школы сигнал к обстрелу конвоя и уничтожить ампулу","outcome":"1 опыт • Поместите H31 • В мусорку"}],"id":"H27","kind":"Встреча","label":"Засада","mime":"image/png","modelSha":"042490261fdaa9ab534e9003bd1cbe42a1dd65744260372e1979094e675f4b25","note":"За сведения о конвое вы уже заплатили. Один бой даёт шанс спасти ампулу. Если проиграете, откройте H31. Если сразу дать сигнал к обстрелу, вы получите 1 опыт и тоже откроете H31.","sha":"bae1c1d1205ca2507199f661f23c471b8c631bcd445254351f6fcffe93b61588","side":false,"text":"H27\nРазведчица НКР узнала, где заночует конвой. В ящике единственная ампула. Без неё город останется без света.\n1\nОтбить ящик и доставить ампулу Молдейвер • Возьмите s и вступите с ним в бой\nУспех: Поместите H09 • В мусорку\nПровал: Ампула уничтожена. Поместите H31 • В мусорку\n2\nПодать с крыши школы сигнал к обстрелу конвоя и уничтожить ампулу\n1 опыт • Поместите H31 • В мусорку","textSha":"586196de8a8fbb149d9b53037c6fcd6c74107db7dd3c9feab504e18adb2c3cc6","title":"Засада","x":145,"y":400},"H30":{"back":"Задание","choices":[{"goal":"Действие · Обсерватория • Возьмите врага «Человек» и вступите с ним в бой","intent":"Прикрыть отход жителей и сдать холм Братству.","outcome":"Замысел • Братство +3 • 1 опыт • В мусорку"},{"goal":"Действие · Филли • EC 4","intent":"Провести солдат НКР вслед за беженцами и отрезать рыцарей от холма.","outcome":"Замысел • Осколки НКР +3 • В мусорку"},{"goal":"Действие · Филли • Потратьте 3 крышки","intent":"Купить для Братства план водовода у проводников.","outcome":"Замысел • Братство +2 • В мусорку"},{"goal":"Действие · Обсерватория • CI 4","intent":"Уговорить проводников затопить водовод за отрядом НКР.","outcome":"Замысел • Осколки НКР +3 • Станьте кумиром • В мусорку"}],"finish":true,"id":"H30","kind":"Задание","label":"Водовод","mime":"image/png","modelSha":"ea0d79dfe9a006cc4fdfff7a311bcf974d8758a6e166c29c8ca7d12365767bad","note":"","sha":"52d5c216fa56bdbbd9913444a2c13c49cdea6cf252d1ad173f9b38b8b615f0e7","side":false,"text":"H30\nНА ДРУГОМ КОНЦЕ ТРУБЫ\nПуска не будет. По водоводу под холмом уходят последние жители. Старик выкладывает на стол план водовода. «А вот здесь придётся нырнуть».\n1\nПрикрыть отход жителей и сдать холм Братству.\n9 Обсерватория • Возьмите s и вступите с ним в бой\nF • c+++ • 1 опыт • В мусорку\n2\nПровести солдат НКР вслед за беженцами и отрезать рыцарей от холма.\n9 Филли • EC 4\nF • v+++ • В мусорку\n3\nКупить для Братства план водовода у проводников.\n9 Филли • Потратьте 3 крышки\nF • c++ • В мусорку\n4\nУговорить проводников затопить водовод за отрядом НКР.\n9 Обсерватория • CI 4\nF • v+++ • Станьте кумиром • В мусорку","textSha":"3bca3ce041e9a55759bbd8d37d0598c1b5bba228304e5cfc500877cf3a88356a","title":"НА ДРУГОМ КОНЦЕ ТРУБЫ","x":370,"y":220},"H31":{"back":"Задание","choices":[{"goal":"Действие · Лагерь на перекрёстке • PI 4","intent":"Передать Братству координаты штаба НКР на холме.","outcome":"Замысел • Братство +3 • В мусорку"},{"goal":"Действие · Лагерь на перекрёстке • Возьмите врага «Человек» и вступите с ним в бой","intent":"Отбить школу у рыцарей и поднять над ней флаг НКР.","outcome":"Замысел • Осколки НКР +3 • 1 опыт • В мусорку"},{"goal":"Действие · Филли • EA 4","intent":"Провести рыцарей из Филли на холм сквозь огонь батареи.","outcome":"Замысел • Братство +4 • Добыча • В мусорку"},{"goal":"Действие · Филли • CI 3","intent":"Вызвать для НКР подкрепление из Филли.","outcome":"Замысел • Осколки НКР +2 • В мусорку"}],"finish":true,"id":"H31","kind":"Задание","label":"Залп","mime":"image/png","modelSha":"01dcf8dd1c84ff54f58ee1bd7cd55095f4de8b9773ffb0cb562bd7afb1422f22","note":"Ампула уничтожена. Цели ① и ③ продвигают Братство, ② и ④ — Осколки НКР. В Лагере за НКР придётся провести один бой, в Филли можно вызвать подкрепление проверкой CI 3.","sha":"7b2ac3ceb9e7f154dcade1901393a82f593259b3af2bf9da12f494aaf6197e2d","side":false,"text":"H31\nПОСЛЕ ЗАЛПА\nОт конвоя осталась воронка. Ампула уничтожена. Над школой всё ещё машут белой простынёй. Батарея перенесла огонь на холм.\n1\nПередать Братству координаты штаба НКР на холме.\n9 Лагерь на перекрёстке • PI 4\nF • c+++ • В мусорку\n2\nОтбить школу у рыцарей и поднять над ней флаг НКР.\n9 Лагерь на перекрёстке • Возьмите s и вступите с ним в бой\nF • v+++ • 1 опыт • В мусорку\n3\nПровести рыцарей из Филли на холм сквозь огонь батареи.\n9 Филли • EA 4\nF • c++++ • K • В мусорку\n4\nВызвать для НКР подкрепление из Филли.\n9 Филли • CI 3\nF • v++ • В мусорку","textSha":"e8944f1c36afd2e3cbca915609135bd7063ec45413882a415a963150c3e3183d","title":"ПОСЛЕ ЗАЛПА","x":105,"y":460},"SP-A":{"back":"Преимущество A","choices":[],"id":"SP-A","kind":"Преимущество","label":"Взломщик","mime":"image/png","modelSha":"39e5c6b2551c7237182f3775031f4d753e808d942230f3ac45c78b750aa7a82b","note":"Преимущество A","sha":"972686f7e01c6a82b3164bb548228d3a979d8d8f2689962046bbf303e70d96d6","side":false,"text":"Взломщик Находясь в поселение, сбросьте эту карту и немедленно возьмите верхнюю карту из колоды добыча.","textSha":"638c501fce8f9d540b0917a67823fad12977a8caacbe7cea09d737751c204170","title":"Взломщик","trim":[63,41,69,47,2.5]},"SP-C":{"back":"Преимущество C","choices":[],"id":"SP-C","kind":"Преимущество","label":"Беззаветная преданность","mime":"image/png","modelSha":"4c830f5bb45de9d9c6caa8d084cfed487944ffb28798145d1f8fbcd39f2fc2a4","note":"Преимущество C","sha":"b9c971f8485c849d7dde0e2d9ad705a2ac315c656c97d04a5d986fb84560a8e8","side":false,"text":"Беззаветная преданность Сбросьте эту карту, чтобы немедленно подготовить своего спутника, даже если требования подготовки на его карте не выполнены.","textSha":"71484604c7da6f4d8d8cc39f16b4944558d5eac7b5642c3b4359f2c836c125e8","title":"Беззаветная преданность","trim":[63,41,69,47,2.5]},"SP-E":{"back":"Преимущество E","choices":[],"id":"SP-E","kind":"Преимущество","label":"Каннибал","mime":"image/png","modelSha":"562b0f49d938654a59ae81aaf5206e069f1958b8ce5e2c8e1e982ea91945e720","note":"Преимущество E","sha":"41fca50528bd7080844e331636b270549cb260df08a272ea7edc1a1d8ed40bcf","side":false,"text":"Каннибал Сбросьте эту карту после победы в бою с 💀, чтобы стать презренным и восстановить 4 здоровья.","textSha":"1357502109004bc7ba0ddd5eca8063371749f548dc553fe83ff32091b268c717","title":"Каннибал","trim":[63,41,69,47,2.5]},"SP-I":{"back":"Преимущество I","choices":[],"id":"SP-I","kind":"Преимущество","label":"Барахольщик","mime":"image/png","modelSha":"2df14d6b1ba503c3975f3d0d4898b320f4a2f5c416fa27292a3ae3ac6baa22a2","note":"Преимущество I","sha":"35c75a4d22ce2fa028afea71dc42984cfa31b75b5b7a07e32121e74f19fd985c","side":false,"text":"Барахольщик Лимит вашего инвентаря увеличен на 1. Сбросьте эту карту, если вас убили.","textSha":"a9aadba83fa9cfc3b13dc5f4c47fbaa533bd341c129de0c1face633e46554e75","title":"Барахольщик","trim":[63,41,69,47,2.5]},"SP-L":{"back":"Преимущество L","choices":[],"id":"SP-L","kind":"Преимущество","label":"Лёгкий шаг","mime":"image/png","modelSha":"6eca46a65b5da51c883da6b16189de67181678f0ed48e77a96b78d27e0c2946d","note":"Преимущество L","sha":"366ad9697e83044310b458319d76ee1e0a0fa989bd2d8cce6fea75e82bc39fc8","side":false,"text":"Лёгкий шаг При розыгрыше мины можете сбросить эту карту, чтобы отменить эффект мины. Саму мину при этом не сбрасывайте.","textSha":"99302319e58813fee791b5a7b9508a3927962b90463611cdf90fb13abf9d9eae","title":"Лёгкий шаг","trim":[63,41,69,47,2.5]},"SP-P":{"back":"Преимущество P","choices":[],"id":"SP-P","kind":"Преимущество","label":"Атомный ковбой","mime":"image/png","modelSha":"977952c2c7d36d043e6301faa522bafc032d2899807f15842d0401d49f6d4f77","note":"Преимущество P","sha":"f0a062d43147f7ca032c55aff8fc1018b292dfdb35e82c31703d2302b85adc9d","side":false,"text":"Атомный ковбой Атом — ваш друг! Каждый раз, когда вы получаете урон от радиация, получите 1 очко опыта независимо от величины урона. Только не умрите от лучевой болезни и не станьте гулем! Сбросьте эту карту, если вас убили.","textSha":"ab16d30a8375902c932f633eab439f5f65f23191d591b6cac9ccc2ff6121796f","title":"Атомный ковбой","trim":[63,41,69,47,2.5]},"SP-S":{"back":"Преимущество S","choices":[],"id":"SP-S","kind":"Преимущество","label":"Разведчик","mime":"image/png","modelSha":"7365d56acc9a6a5a7372a85608ce446961db08293cc423bb0a957503c1b543c6","note":"Преимущество S","sha":"a36f229d6afa12134070122c5fa421704c04e435c57d7909bd0d3696c24b5468","side":false,"text":"Разведчик Выполняя действие «Разведка», получите 1 крышку. Сбросьте эту карту, если вас убили.","textSha":"377ebbfd8a94b00e0c695f81c8709a8357d8b45baae2743735093466bc99796e","title":"Разведчик","trim":[63,41,69,47,2.5]}},"setup":{"links":["H01"],"sheets":[{"image":"sheet0.png?v=f3fa84360699","mime":"image/png","other":1,"sha":"f3fa843606998d13adb522d3c201ac5d4bcd24403614992affb6ddfa51c79d3c","title":"Лист 6 · Карта Пустоши"},{"image":"sheet1.png?v=7817b07df626","mime":"image/png","other":0,"sha":"7817b07df626c0f611b8e8079e64ab630997068a7db27401dc7023fdeedbf7a5","title":"Лист 6 · Соперничество"},{"image":"sheet2.png?v=303619a68558","mime":"image/png","other":3,"sha":"303619a68558b65aebb871ef29b25b481977313d5cdab174b4bb69fd728221c5","title":"Лист 7 · Братство Стали"},{"image":"sheet3.png?v=581a72b144d8","mime":"image/png","other":2,"sha":"581a72b144d8f9f33da8f42ef49ef978f1617c33f9deddd29e78e281e3dde846","title":"Лист 7 · Осколки НКР"}],"steps":[["Поле","Разложите сектора по карте. Положите жетон Осколков НКР на Обсерваторию."],["Главное задание","Поместите H01 на стол. Это единственная карта Голливуда на старте."],["Поселения","Добавьте по одной случайной карте 243 и 244."],["Встречи Голливуда","H15, H19 и H22 попадают в колоды только по команде выполненного задания."],["Режим игры","Для соперничества переверните лист 6. Для совместной игры выберите на листе 7 сторону Братства или Осколков НКР. Если открыта задача «Исследовать 1 убежище», при подготовке поместите 067."]]},"sideEntry":"H15","sideHint":"В колодах на старте нет встреч Голливуда. Входы указаны у целей главных заданий.","sideStarts":[],"starts":["H02 · Охота","H03 · Проводник"]}</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const view=JSON.parse($('source').textContent), cards=view.rows, edges=view.edges;
+const ids=Object.keys(cards).sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}));
+const viewer=$('viewer'), content=$('content');
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const codes=t=>esc(t).replace(/[A-ZА-ЯЁ0-9_-]*\d[A-ZА-ЯЁ0-9_-]*/g,k=>cards[k]&&allowed(cards[k])&&(!cards[k].side||side()||edges.some(e=>e.end===k&&e.start===here&&visibleLink(e)))?jump(k):k);
+const jump=(k,label=k)=>'<button data-go="'+k+'" class="jump" title="'+esc(cards[k].title)+'">'+esc(label)+'</button>';
+const type=r=>['Актив','Преимущество'].includes(r.kind)?'asset':r.kind==='Встреча'?'encounter':'quest';
+const img=k=>k+'.png?v='+cards[k].sha.slice(0,12);
+const selected=()=>decodeURIComponent(location.hash.slice(1)).toUpperCase();
+let here=cards[selected()]?selected():view.entry, faction=-1, start=-1, path=-1;
+const mainPane=document.querySelector('main'),compact=matchMedia('(max-width:860px)');
+function setNotes(show){
+ mainPane.classList.toggle('noNotes',!show);
+ $('panelSwitch').setAttribute('aria-expanded',String(show));
+ $('panelSwitch').textContent=show?'Скрыть пояснения':'Показать пояснения';
+ $('panelSwitch').setAttribute('aria-label',$('panelSwitch').textContent);
+ try{localStorage.setItem('mojave.showNotes',String(show))}catch{}
+}
+$('panelSwitch').onclick=()=>setNotes(mainPane.classList.contains('noNotes'));
+try{setNotes(localStorage.getItem('mojave.showNotes')!=='false')}catch{}
+function showMap(open){
+ mainPane.classList.toggle('mapOpen',compact.matches&&open);
+ $('mapButton').textContent=compact.matches&&open?'Карта':inDeck()?'Список':'Граф';
+ mainPane.scrollTop=0;
+}
+compact.addEventListener('change',()=>showMap(false));
+const graph=$('graph'),hallCards=view.preparation||[];
+const side=()=>!!cards[here].side;
+
+const deckIndex=new Map();
+view.decks.forEach((d,i)=>d.cards.forEach(k=>deckIndex.set(k,i)));
+const inDeck=(k=here)=>deckIndex.has(k);
+let lastDeck=view.decks[0].cards[0], sideWalk=[];
+const deckPanel=document.createElement('section');
+deckPanel.id='decks';
+deckPanel.setAttribute('aria-label','Колоды');
+deckPanel.innerHTML='<div id="deckGroups"></div><div id="deckList" class="navlinks"></div>';
+$('map').append(deckPanel);
+const deckTab=document.createElement('button');
+deckTab.id='deckTab';deckTab.className='questTab';deckTab.textContent='Колоды';
+$('sideTab').after(deckTab);
+deckTab.onclick=()=>{if(!inDeck())visit(lastDeck,true);if(compact.matches)showMap(true)};
+function selectDeck(i){
+ const d=view.decks[i];
+ if(!d.cards.includes(here))visit(d.cards[0],true);
+}
+view.decks.forEach((d,i)=>{
+ const b=document.createElement('button');
+ b.innerHTML='<span>'+esc(d.label)+'</span><small>'+d.cards.length+'</small>';
+ b.onclick=()=>selectDeck(i);
+ $('deckGroups').append(b);
+});
+function drawDeck(){
+ const i=deckIndex.get(here),list=$('deckList');
+ graph.replaceChildren();
+ Array.from($('deckGroups').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ if(list.dataset.index!==String(i)){
+   list.dataset.index=i;
+   list.innerHTML=view.decks[i].cards.map(k=>'<button data-go="'+k+'"><b>'+k+'</b><span>'+esc(cards[k].title)+'</span></button>').join('');
+   list.scrollTop=0;
+ }
+ for(const b of list.children){
+   const selected=b.dataset.go===here;
+   b.setAttribute('aria-pressed',selected);
+   if(selected){
+     const y=b.getBoundingClientRect().top-list.getBoundingClientRect().top;
+     if(y<0)list.scrollTop+=y;
+     else if(y+b.offsetHeight>list.clientHeight)list.scrollTop+=y+b.offsetHeight-list.clientHeight;
+   }
+ }
+}
+const group=()=>inDeck()?view.decks[deckIndex.get(here)].cards:ids.filter(id=>!inDeck(id)&&!!cards[id].side===side());
+const paths=()=>view.routes.filter((p,i)=>(path<0||path===i)&&(start<0||start===p.start)&&(faction<0||faction===p.side));
+const allowed=r=>inDeck(r.id)||r.side||!view.routes.length||paths().some(p=>p.active.includes(r.id));
+const sequence=()=>group().filter(k=>allowed(cards[k]));
+const direct=e=>[e.start,e.end].includes(here);
+function visibleLink(e){
+ if(!allowed(cards[e.start])||!allowed(cards[e.end]))return false;
+ if(view.attachedExits&&view.routes.length&&!cards[e.start].side&&cards[e.end].side){
+   return e.variants.some(v=>{
+     const siblings=edges.filter(x=>x.start===e.start&&!cards[x.end].side&&x.variants.some(w=>w.condition[0]===v.condition[0]&&'①②③④⑤'.includes(v.condition[0])));
+     return !siblings.length||siblings.some(visibleLink);
+   });
+ }
+ if(cards[e.start].side||cards[e.end].side||!view.routes.length)return true;
+ return paths().some(p=>p.links?p.links.includes(e.start+'>'+e.end):p.active.includes(e.start)&&p.active.includes(e.end));
+}
+function selectMenu(id,names,current){
+ const input=$(id);input.replaceChildren(new Option(id==='pick'?(view.allModes||'Все стороны'):'Все начала',-1));
+ names.forEach((v,i)=>input.add(new Option(v,i)));input.value=current;
+}
+function filters(){
+ $('sideInfo').hidden=!side();
+ $('mainTab').setAttribute('aria-pressed',!side()&&!inDeck());$('sideTab').setAttribute('aria-pressed',side());
+ for(const key of ['pick','mode'])$(key).parentElement.style.display=side()||!(key==='pick'?view.modes:view.starts).length?'none':'';
+ selectMenu('pick',view.modes,faction);selectMenu('mode',view.starts,start);
+ $('choice').replaceChildren(...sequence().map(k=>new Option(k+' · '+cards[k].title,k)));
+ graph.setAttribute('aria-label',side()?'Побочные задания и встречи':'Основной сюжет');
+}
+function doors(){
+ const list=side()?[{id:lastMain,caption:'К сюжету'}]:[];
+ for(const id of side()?view.sideStarts||[]:[])list.push({id,caption:'Старт'});
+ for(const e of edges)if((!view.attachedExits||side())&&cards[e.start].side===side()&&cards[e.end].side!==side()&&visibleLink(e))
+   list.push({id:e.end,caption:'Из '+e.start,source:e.start,condition:e.condition});
+ return list;
+}
+function branches(){
+ if(side())return '';
+ if(!view.attachedExits)return '';
+ const exits=edges.filter(e=>e.start===here&&cards[e.end].side&&visibleLink(e));
+ return exits.map((d,i)=>{
+   const r=cards[d.start],left=exits.length===2?i===0:r.x<=215,x=left?33:399,a=r.x+(left?-40:40),b=x+(left?28:-28);
+   const label=d.start+' → '+d.end+' · '+d.condition;
+   return '<path class="link exitLine" stroke-dasharray="3 2" d="M'+a+' '+r.y+'H'+b+'" marker-end="url(#arrow1)"/><g role="button" class="door'+(here===d.start?' near':'')+'" data-go="'+d.end+'" tabindex="0" aria-label="'+esc(label)+'" transform="translate('+x+' '+r.y+')"><title>'+esc(label)+'</title><rect x="-28" y="-17" width="56" height="34" rx="6"/><text y="-1">'+d.end+'</text><text class="short" y="13">'+esc(d.condition[0])+'</text></g>';
+ }).join('');
+}
+function sideDoors(){
+ const all=doors(),columns=Math.min(4,all.length);
+ return all.map((d,i)=>{
+   const x=(i%columns+.5)*432/columns,y=-35-66*(Math.ceil(all.length/columns)-1-Math.floor(i/columns));
+   const label=d.caption+' · '+d.id+' · '+cards[d.id].label+(d.condition?' · '+d.condition:'');
+   return '<g role="button" class="door'+(d.id===here||d.source===here?' near':'')+'" data-go="'+d.id+'" tabindex="0" aria-label="'+esc(label)+'" transform="translate('+x+' '+y+')"><title>'+esc(label)+'</title><text y="-23">'+esc(d.caption)+'</text><rect x="-49" y="-17" width="98" height="38" rx="8"/><text y="-1">'+d.id+'</text><text class="short" y="14">'+esc(cards[d.id].label)+'</text></g>';
+ }).join('');
+}
+function graphDraw(){
+ graph.setAttribute("viewBox","0 "+(-66*Math.ceil(doors().length/4))+" 432 "+(610+66*Math.ceil(doors().length/4)));
+ let shapes='<defs>'+['#778e80','#99671d','#778599','#c5521e'].map((fill,i)=>
+   '<marker id="arrow'+i+'" viewBox="0 0 7 8" refX="6.6" refY="4" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="8" orient="auto"><path d="M0 0L7 4L0 8Z" fill="'+fill+'"/></marker>').join('')+'</defs>';
+ const next=new Set();
+ const shown=edges.filter(e=>e.line&&!!cards[e.start].side===side()&&visibleLink(e));
+ for(const e of shown.sort((a,b)=>Number(direct(a))-Number(direct(b)))){
+   const curve=e.line;
+   const hot=direct(e),color=hot?3:e.role==='call'?1:e.role==='asset'?2:0;
+   if(hot)next.add(e.start===here?e.end:e.start);
+   shapes+='<path data-edge="'+e.start+'>'+e.end+'" class="link '+e.role+(hot?' lit':'')+'" d="'+curve+'" marker-end="url(#arrow'+color+')"><title>'+e.start+' → '+e.end+' · '+esc(e.condition)+'</title></path>';
+ }
+ for(const id of group()){
+   const r=cards[id],active=id===here,open=allowed(r);
+   const label=id+' · '+r.title+(open?'':' · Вне выбранного пути');
+   const flag=open&&hallCards.includes(id)?' preparation':'';
+   shapes+='<g data-id="'+id+'" role="button" aria-pressed="'+active+'" tabindex="0" aria-label="'+esc(label)+'" class="'+type(r)+flag+(active?' focus':next.has(id)?' near':!open?' dim':'')+'" transform="translate('+r.x+' '+r.y+')"><title>'+esc(label)+'</title><rect x="-39" y="-20" width="78" height="40" rx="7"/><text y="-2">'+id+'</text><text class="short" y="13">'+esc(r.label)+'</text></g>';
+ }
+ graph.innerHTML=shapes+sideDoors()+branches();
+ if(view.routeLabels){
+   const label=(g,x,y,t,cls)=>{
+     const text=document.createElementNS(graph.namespaceURI,'text');
+     text.setAttribute('class',cls);text.setAttribute('x',x);text.setAttribute('y',y);
+     text.textContent=t;g.appendChild(text);
+   };
+   for(const g of graph.querySelectorAll('g[data-id]')){
+     const id=g.dataset.id,r=cards[id];
+     if(id===view.entry)label(g,0,-26,'Старт','pathCaption');
+     if(r.finish)g.classList.add('finish');
+     const out=shown.find(e=>e.start===here&&e.end===id);
+     if(out){
+       out.variants.forEach((v,i)=>{
+         const failed=v.condition.includes('Провал ·');
+         const x=i===0?-28:28;
+         label(g,x,-3,v.condition[0]+(failed?'×':''),failed?'pathGoal miss':'pathGoal');
+       });
+     }
+   }
+ }
+ $('exitKey').hidden=side()||(!doors().length&&!view.attachedExits);
+ $('routeHint').innerHTML=esc(side()?view.sideHint||'':view.hint||'')+
+ (start>=0||faction>=0||path>=0?' <button class="jump" data-reset>Снять фильтры</button>':'');
+ const exits=edges.filter(e=>e.start===here&&cards[e.end].side!==side()&&visibleLink(e));
+ if(!view.attachedExits&&exits.length)$('routeHint').innerHTML+='<br>'+exits.map(e=>jump(e.end,e.end+' · '+e.condition)).join(' ');
+ for(const g of graph.querySelectorAll('g[data-id]'))if(walk.includes(g.dataset.id))g.classList.add('mainStep');
+ for(const l of graph.querySelectorAll('path[data-edge]'))if(walk.some((a,i)=>i&&walk[i-1]+'>'+a===l.dataset.edge))l.classList.add('lit');
+}
+let lastMain=side()||inDeck()?view.entry:here,lastSide=side()?here:view.sideEntry,walk=[here],mainWalk=[lastMain];
+$('sideTab').hidden=!view.sideEntry;
+$('memoButton').hidden=!view.memo;
+$('routesButton').hidden=!view.routes.length;
+$('pick').previousElementSibling.textContent=view.modeLabel||'Сторона';
+$('returnCard').onclick=()=>history.back();
+function draw(){
+ if(inDeck())lastDeck=here;else if(side())lastSide=here;else lastMain=here;
+ if($('map').classList.toggle('inDeck',inDeck()))$('map').scrollTop=0;
+ if(compact.matches&&!mainPane.classList.contains('mapOpen'))$('mapButton').textContent=inDeck()?'Список':'Граф';
+ deckTab.setAttribute('aria-pressed',inDeck());
+ filters(); const row=cards[here],order=sequence();
+ $('choice').value=here;
+ $('prev').disabled=order[0]===here;$('next').disabled=order.at(-1)===here;
+ $('image').alt=here+' · '+row.title;
+ reviewFrame.current(here);$('image').src=img(here);window.resetScenarioTurn?.();
+ document.title=here+' · '+view.name;
+ if(inDeck())drawDeck();else graphDraw();
+ const block=(heading,list,from)=>{
+   const items=list.filter(visibleLink).sort((a,b)=>a.start===b.start?a.condition.localeCompare(b.condition,'ru'):0).map(e=>{
+     const id=e[from?'start':'end'];
+     return '<button data-go="'+id+'" title="'+esc(cards[id].title)+'"><b>'+id+'</b><span>'+esc(e.variants.map(x=>x.condition+(x.role==='deck'?' · в колоду':x.role==='call'?' · сразу':'')).join(' / '))+'</span><i>'+(from?'↖':'→')+'</i></button>';
+   });
+   return items.length?'<h3>'+heading+'</h3><div class="navlinks">'+items.join('')+'</div>':'';
+ };
+ const inbound=block('Откуда',edges.filter(e=>e.end===here),true);
+ const outgoing=block('Дальше',edges.filter(e=>e.start===here&&!cards[e.end].side),false);
+ const other=block(side()?'Дальше':'Побочные ветки',edges.filter(e=>e.start===here&&cards[e.end].side),false);
+ const proposed=(view.draftDoors||[]).filter(d=>d.start===here||d.end===here);
+ const draft=proposed.length?'<h3>Проба · после успеха</h3><div class="navlinks">'+proposed.map(d=>'<button data-go="'+(side()?d.start:d.end)+'"><b>'+d.start+esc(d.condition[0])+'</b><span>'+esc(d.condition)+' · добавить '+d.end+' в колоду</span><i>→</i></button>').join('')+'</div>':'';
+ const entries=row.choices.map((o,i)=>'<details><summary>'+esc('①②③④⑤'[i]+' '+o.intent)+'</summary><p>'+esc(o.goal)+'</p><p>'+codes(o.outcome)+'</p></details>').join('');
+ $('details').innerHTML='<div class="row"><b class="pill">'+here+'</b><span class="cap">'+esc(row.kind)+'</span></div><h2>'+esc(row.title)+'</h2>'+draft+'<p>'+codes(row.note)+'</p>'+inbound+outgoing+other+entries+
+ '<details><summary>Читать текст карты</summary><pre>'+esc(row.text)+'</pre></details><div class="mini sep">'+esc(view.edition)+'<br>Оттиск '+row.sha.slice(0,12)+'</div>';
+ $('returnCard').disabled=!history.state?.galleryBack;
+ history.replaceState({...history.state,walk,start,faction,path,lastMain,lastSide,mainWalk,sideWalk,lastDeck},'',location.href);
+ $('details').scrollTop=0;
+}
+const reading=new Map();
+$('notesButton').onclick=()=>{mainPane.scrollTop=$('details').getBoundingClientRect().top-mainPane.getBoundingClientRect().top+mainPane.scrollTop};
+function visit(id,keepMap=false){
+ if(!Object.hasOwn(cards,id))return;
+ if(viewer.open)viewer.close();
+ if(!allowed(cards[id]))faction=start=path=-1;
+ const switching=inDeck()!==inDeck(id)||side()!==!!cards[id].side;
+ if(id!==here)reading.set(here,{pane:mainPane.scrollTop,y:$('details').scrollTop,open:Array.from($('details').querySelectorAll('details'),d=>d.open)});
+ if(here!==id){
+  const followed=edges.some(e=>e.start===here&&e.end===id&&visibleLink(e)&&!['deck','mixed'].includes(e.role));
+  if(!inDeck()){if(side())sideWalk=walk;else mainWalk=walk;}
+  walk=inDeck()&&id===lastSide&&sideWalk.length?sideWalk:switching&&id===lastMain?mainWalk:followed?[...walk,id]:[id];
+  history.pushState({galleryBack:true,walk,start,faction,path},'','#'+id);
+ }
+ here=id;
+ draw();
+ if(reading.has(id)){
+   const saved=reading.get(id);
+   $('details').querySelectorAll('details').forEach((d,i)=>d.open=!!saved.open[i]);
+   $('details').scrollTop=saved.y;
+ }
+ if(compact.matches&&(!keepMap||!mainPane.classList.contains('mapOpen')))showMap(false);
+}
+function step(n){const order=sequence();visit(order[order.indexOf(here)+n])}
+function popup(heading,body,zoom=false){
+ viewer.classList.toggle('zoom',zoom);
+ $('heading').textContent=heading;content.innerHTML=body;
+ if(!viewer.open)viewer.showModal();
+ viewer.scrollTo(0,0);
+}
+function memo(){
+ const fmt=s=>codes(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+ let html='';
+ for(const line of view.memo.split(/\r?\n/)){
+   let s=line.trim();if(!s)continue;
+   if(s.startsWith('#'))html+='<h2>'+fmt(s.replace(/^#+\s*/,''))+'</h2>';
+   else html+='<p>'+fmt(s.replace(/^- /,'• '))+'</p>';
+ }
+ popup('Памятка',html);
+}
+function routesPanel(){
+ popup('Развилки',view.routes.map((p,j)=>'<button class="pathChoice" data-path="'+j+'"><b>'+esc(p.label)+'</b><br>'+esc((p.steps||p.active).join(' → '))+'</button>').join(''));
+}
+$('mainTab').onclick=()=>{if(inDeck()||side())visit(lastMain,true)};
+$('sideTab').onclick=()=>{if(!side())visit(lastSide,true)};
+$('mode').onchange=$('pick').onchange=()=>{
+ path=-1;start=Number($('mode').value);faction=Number($('pick').value);
+ walk=[here];visit(allowed(cards[here])?here:paths()[0]?.active[0]||view.entry,true);
+};
+$('choice').onchange=()=>visit($('choice').value);
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('mapButton').onclick=()=>showMap(!mainPane.classList.contains('mapOpen'));
+$('routesButton').onclick=routesPanel;$('memoButton').onclick=memo;
+$('face').onclick=()=>popup(here,'<img class="reviewPrint" alt="'+here+'" src="'+img(here)+'">',true);
+viewer.querySelector('.close').onclick=()=>viewer.close();
+viewer.addEventListener('click',e=>{
+ if(document.documentElement.dataset.cut!=='perk'||!e.target.matches('img.reviewPrint'))return;
+ e.stopImmediatePropagation();
+ const img=e.target,box=img.getBoundingClientRect();
+ const x=(e.clientX-box.left)/box.width,y=(e.clientY-box.top)/box.height;
+ if(img.classList.toggle('natural')){
+   viewer.scrollTo(x*img.width-viewer.clientWidth/2,y*img.height-viewer.clientHeight/2);
+ }else viewer.scrollTo(0,0);
+},true);
+viewer.addEventListener('click',e=>{if(e.target===viewer||e.target.tagName==='IMG')viewer.close()});
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-reset]')){start=faction=path=-1;walk=[here];draw();return}
+ const btn=e.target.closest('[data-path]');
+ if(btn){
+   path=Number(btn.dataset.path);const p=view.routes[path];start=p.start;faction=p.side;
+   visit(p.steps?.[0]||p.active[0]);return;
+ }
+ const target=e.target.closest('[data-go],[data-id]');
+ if(target)visit(target.dataset.go||target.dataset.id);
+});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||viewer.open||['INPUT','SELECT'].includes(e.target.tagName))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[data-go]')){e.preventDefault();visit(e.target.dataset.go);$('choice').focus({preventScroll:true});return}
+ if((e.key==='Enter'||e.key===' ')&&e.target.hasAttribute('data-id')){
+   e.preventDefault();visit(e.target.dataset.id);if(!compact.matches)graph.querySelector('.focus').focus({preventScroll:true});else $('choice').focus({preventScroll:true});
+ }
+});
+function restore(){
+ const previous=here;
+ if(previous&&previous!==selected())reading.set(previous,{pane:mainPane.scrollTop,y:$('details').scrollTop,open:Array.from($('details').querySelectorAll('details'),d=>d.open)});
+ here=cards[selected()]?selected():view.entry;
+ let s=history.state||{};sideWalk=s.sideWalk||[];lastDeck=s.lastDeck||lastDeck;lastMain=s.lastMain||lastMain;lastSide=s.lastSide||lastSide;mainWalk=s.mainWalk||[lastMain];walk=s.walk||[here];start=s.start??-1;faction=s.faction??-1;path=s.path??-1;
+ if(!allowed(cards[here]))start=faction=path=-1;
+ if(viewer.open)viewer.close();draw();
+ const saved=reading.get(here);
+ if(saved){
+   $('details').querySelectorAll('details').forEach((d,i)=>d.open=!!saved.open[i]);
+   $('details').scrollTop=saved.y;
+   if(compact.matches){
+      const target=here;
+      requestAnimationFrame(()=>{if(here===target)mainPane.scrollTop=saved.pane||0});
+   }
+ }
+}
+window.addEventListener('popstate',restore);
+window.addEventListener('hashchange',()=>{if(selected()!==here)restore()});
+if(!location.hash)history.replaceState(null,'','#'+here);else restore();
+draw();
+</script>
+
+<script>
+(()=>{
+ const setup=view.setup,back=$('setupReturn');
+ const open=()=>location.hash.toLowerCase()==='#setup';
+ function sheet(i){
+   const f=setup.sheets[i],img=$('sheetImage');
+   img.src=f.image;img.alt=f.title;
+   [...$('sheetTabs').children].forEach((el,j)=>el.setAttribute('aria-pressed',j===i));
+ }
+ $('sheetTabs').replaceChildren(...setup.sheets.map((f,i)=>{
+   const b=document.createElement('button');b.textContent=f.title;b.onclick=()=>sheet(i);return b;
+ }));
+ $('setupSteps').innerHTML=setup.steps.map(([a,b])=>'<div class="step"><b>'+esc(a)+'</b>'+esc(b)+'</div>').join('');
+ $('setupLinks').replaceChildren(...setup.links.map(k=>{
+   const b=document.createElement('button');b.textContent=k+' · '+cards[k].label;
+   b.onclick=()=>{location.hash=k};return b;
+ }));
+ $('sheetZoom').onclick=()=>popup($('sheetImage').alt,'<img class="fullSheet" alt="'+esc($('sheetImage').alt)+'" src="'+$('sheetImage').src+'">',true);
+ function sync(){
+   document.body.classList.toggle('onSetup',open());
+   if(open()){
+      if(!$('sheetImage').hasAttribute('src'))sheet(0);
+      if(viewer.open)viewer.close();
+      document.title='Подготовка · '+view.name;
+      window.scrollTo(0,0);
+   }else if(viewer.open&&viewer.querySelector('.fullSheet'))viewer.close();
+ }
+ $('setupTab').onclick=()=>{
+   history.pushState({setupFrom:here},'','#setup');sync()
+ };
+ back.onclick=()=>{if(history.state?.setupFrom)history.back();else location.hash=view.entry};
+ window.addEventListener('popstate',e=>{if(open())e.stopImmediatePropagation();sync()},true);
+ window.addEventListener('hashchange',e=>{if(open())e.stopImmediatePropagation();sync()},true);
+ document.addEventListener('keydown',e=>{if(open()&&!viewer.open&&['ArrowLeft','ArrowRight'].includes(e.key))e.stopImmediatePropagation()},true);
+ sync();
+})();
+</script><script>
+(()=>{
+ const turn=$('turnCard'),face=$('image'),zoomTurn=$('turnZoom');
+ let reverse=false,idx=0,angle=0;
+ const sheets=view.setup?.sheets||[];
+ function paint(back=false){
+   const label=cards[here].back,b=view.backs?.[label];
+   reverse=!!(back&&b);
+   turn.hidden=!b;
+   face.classList.toggle('isBack',reverse);
+   face.style.setProperty('--back-mask',b?.mask||'none');
+   face.style.setProperty('--back-round',b?.mask?'0':'5.5% / 3.55%');
+   if(!b)return;
+   turn.setAttribute('aria-pressed',String(reverse));
+   const instant=edges.some(e=>e.end===here&&e.role==='call');
+   turn.textContent=(reverse?'↶ К лицу':'↻ Рубашка')+' · '+label+(instant?' · сразу':'');
+   if(reverse){face.src=b.image;face.alt=here+' · '+label+' · рубашка'}
+   else if(face.alt.endsWith(' · рубашка')){face.src=img(here);face.alt=here+' · '+cards[here].title}
+ }
+ window.resetScenarioTurn=()=>paint(false);
+ turn.onclick=()=>paint(!reverse);
+ paint();
+ function showCard(){
+   popup(reverse?here+' · '+cards[here].back:here,'<img class="reviewPrint'+(reverse?' isBack':'')+'" alt="'+esc(face.alt)+'" src="'+face.src+'">',true);
+   if(reverse){
+      const large=content.querySelector('img');
+      for(const key of ['--back-mask','--back-round'])large.style.setProperty(key,face.style.getPropertyValue(key));
+   }
+ }
+ $('face').onclick=showCard;
+ function fit(){
+   const im=$('sheetImage'),holder=$('sheetZoom');
+   if(!im?.naturalWidth||!holder.offsetParent)return;
+   const odd=angle%180!==0,w=im.naturalWidth,h=im.naturalHeight;
+   const scale=Math.min($('sheetPanel').clientWidth/(odd?h:w),Math.max(260,innerHeight-245)/(odd?w:h));
+   im.style.clipPath=sheets[idx].mask||'none';
+   im.style.width=w*scale+'px';im.style.height=h*scale+'px';
+   holder.style.width=(odd?h:w)*scale+'px';
+   holder.style.height=(innerWidth<=860?Math.min($('sheetPanel').clientWidth*Math.max(h/w,w/h),Math.max(260,innerHeight-245)):(odd?w:h)*scale)+'px';
+   im.style.setProperty('--angle',angle+'deg');
+ }
+ function showSheet(){
+   const im=$('sheetImage');
+   popup(im.alt,'<img class="fullSheet" alt="'+esc(im.alt)+'" src="'+im.src+'">',true);
+   const full=content.querySelector('img');
+   full.style.clipPath=sheets[idx].mask||'none';
+   if(angle){
+     const box=document.createElement('div');full.replaceWith(box);box.append(full);
+     const size=()=>{
+       const w=im.naturalWidth,h=im.naturalHeight,odd=angle%180!==0;
+       const s=full.classList.contains('natural')?1:Math.min(innerWidth*.93/(odd?h:w),(innerHeight*.95-90)/(odd?w:h));
+       box.style.cssText='position:relative;width:'+(odd?h:w)*s+'px;height:'+(odd?w:h)*s+'px';
+       full.style.cssText='position:absolute;left:50%;top:50%;max-width:none;max-height:none;width:'+w*s+'px;height:'+h*s+'px;transform:translate(-50%,-50%) rotate('+angle+'deg)';
+       full.style.clipPath=sheets[idx].mask||'none';
+     };size();full.addEventListener('click',()=>requestAnimationFrame(size),true);
+     full.customFit=size;
+   }
+ }
+ function flipSheet(){const other=sheets[idx]?.other;if(other!=null)$('sheetTabs').children[other].click()}
+ if(sheets.length){
+   const sheet=$('sheetImage');
+   function state(i){idx=i;$('flipSheet').hidden=sheets[idx].other==null;requestAnimationFrame(fit)}
+   [...$('sheetTabs').children].forEach((el,i)=>el.addEventListener('click',()=>state(i)));
+   sheet.addEventListener('load',fit);$('sheetZoom').onclick=showSheet;
+   $('flipSheet').onclick=flipSheet;
+   $('rotateSheet').onclick=()=>{angle=(angle+90)%360;fit()};
+   window.addEventListener('resize',fit);
+   new ResizeObserver(fit).observe($('sheetPanel'));
+   state(0);
+ }
+ function controls(){
+    const sheet=!!content.querySelector('.fullSheet');
+    zoomTurn.hidden=!viewer.classList.contains('zoom')||(sheet?sheets[idx]?.other==null:!cards[here].back);
+    zoomTurn.textContent=sheet?'Перевернуть':reverse?'К лицу':'Рубашка';
+    zoomTurn.onclick=()=>{if(sheet){flipSheet();showSheet()}else{paint(!reverse);showCard()}controls()};
+ }
+ new MutationObserver(controls).observe(content,{childList:true});
+ viewer.addEventListener('click',e=>{
+   const full=e.target.closest('img.isBack,img.fullSheet');
+   if(!full)return;
+   e.stopImmediatePropagation();full.classList.toggle('natural');full.customFit?.();
+   if(!full.classList.contains('natural'))viewer.scrollTo(0,0);
+ },true);
+})();
+</script></body></html>
