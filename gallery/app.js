@@ -127,6 +127,7 @@ async function init([x,y]){
  if($('hexTotal'))$('hexTotal').textContent=allHexes().length;
  if($('standTotal'))$('standTotal').textContent=allStands().length;
  for(const c of nv.cards)c.m=0;
+ if(window.connectCatalog)connectCatalog(window.publicSet,new Map([...extras,[0,nv],[2,hw]]),path);
  reader=createReader();
  radioStats(cards,$('stats'));
  $('fold').onclick=()=>{

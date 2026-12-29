@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Сценарные открытки · Атомная Одиссея</title>
 <meta name="theme-color" content="#101a20">
-<meta name="description" content="Сценарные листы, первые задания и 14 открыток к настольной Fallout. Выберите свою сторону, прочтите пролог, а после партии откройте свой финал.">
+<meta name="description" content="Сценарные листы, первые задания и открытки к настольной Fallout. Выберите свою сторону, прочтите пролог, а после партии откройте свой финал.">
 <link rel="icon" href="../atom.svg">
 <style>
 @font-face{font-family:Oswald;src:url(../assets/oswald-cyrillic-wght-normal-C8sJyxwB.woff2);font-weight:200 700;font-display:swap}
@@ -133,9 +133,40 @@ header{flex-wrap:wrap;height:auto;gap:5px;padding-top:8px}
 </article>
 </main>
 <dialog aria-label="Увеличенное изображение"><button aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button><button id="fit" hidden>Увеличить</button><div id="large"><img class="picture" alt=""></div></dialog>
-<script src="data.js?v=nv-26-1"></script>
+<script src="../gallery/catalog-links.js?v=1"></script>
+<script src="../gallery/collection.js?v=shared-2912"></script>
 <script>
-const cards=window.POSTCARDS, sheets=window.SHEETS, $=s=>document.querySelector(s), tabs=[...document.querySelectorAll('#story button')], dialog=$('dialog');
+async function readCatalog(){
+ const get=async file=>{
+   const response=await fetch('../gallery/'+file,{cache:'no-cache'});
+   if(!response.ok)throw Error(file);
+   return file.endsWith('.json')?response.json():response.text();
+ };
+ const [html,...sets]=await Promise.all(['index.html','mojave.json','set1.json','hollywood.json','set3.json','set4.json','set5.json'].map(get));
+ const media=html.match(/window[.]extraMediaBase="([^"]+)"/)[1];
+ connectCatalog(window.publicSet,new Map(sets.map((set,m)=>[m,set])),(c,i,small,m)=>{
+   if(c.previews||c.thumbs)return (small?(c.previews||c.thumbs):c.faces)[i];
+   if(c.keyBeforeG2&&!i)return 'mojave-g2/'+c.faces[0];
+   return (m===0?'mojave/':m===2?'hollywood/':media+'set'+m+'/')+c.faces[i]+(small?'-small':'')+'.webp';
+ });
+}
+// Both readers use the published catalog. Paths there are relative to gallery/.
+const asset=path=>path?new URL(path,new URL('../gallery/',location.href)).href:'';
+const cards=[], groups=new Map();
+async function start(){
+await readCatalog();
+for(const entry of window.publicSet){
+  const {m,id,label,title,faces,thumbs,task,code,cat}=entry;
+  if(cat==='postcards'){
+    cards.push({m,id,scenario:label,team:title,front:asset(faces[0]),back:asset(faces[1]),
+      thumb:asset(thumbs[0]),quest:asset(task),code});
+  }else if(cat==='sheets'){
+    if(!groups.has(m))groups.set(m,{m,scenario:label,faces:[]});
+    groups.get(m).faces.push({label:title,src:asset(faces[0])});
+  }
+}
+const sheets=[...groups.values()];
+const $=s=>document.querySelector(s), tabs=[...document.querySelectorAll('#story button')], dialog=$('dialog');
 let index,side,whole=false,isSheet,links,items;
 const remembered=new Map();
 const hashFor=c=>isSheet?'sheets/'+c.m+'/0':c.id;
@@ -241,5 +272,7 @@ window.onkeydown=e=>{
 };
 window.onhashchange=()=>{dialog.close();show()};
 show();
+}
+start().catch(e=>{document.querySelector('h1').textContent='Не удалось загрузить каталог. Обновите страницу.';console.error(e)});
 </script>
 </body></html>
