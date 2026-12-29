@@ -90,7 +90,7 @@ async function init([x,y]){
  const entries=await fetch('ready.json?v=pleiades-1').then(r=>r.json());
  const bundles=await Promise.allSettled(entries.map(async e=>{
    if(!Number.isInteger(e.m)||e.m===18)throw Error('Неверный номер набора');
-   const r=await fetch('set'+e.m+'.json?v=stands-scale-3');
+   const r=await fetch('set'+e.m+'.json?v=feedback-1');
    if(!r.ok)throw Error('Нет набора '+e.m);
    const set=await r.json();
    if(!set.cards.length)throw Error('Пустой набор '+e.m);
@@ -153,7 +153,7 @@ function route(){
  const section=valid.includes(key)&&!(extra&&key==='plot'&&!hasGraph(extra))?key:'all';
  if(changed||group!==section){group=section;useModule();$('search').value='';render()}
  if(id)id=canonicalId(id);
- if(id&&collection().some(c=>c.id===id))reader.open(collection().find(c=>c.id===id),back==='back'?1:back==='3'?2:0);else viewer.close()
+ if(id&&collection().some(c=>c.id===id))reader.open(collection().find(c=>c.id===id),back==='back'?1:back==='3'?2:back==='starter'?'starter':0);else viewer.close()
 }
 function render(){
  reader.reset()

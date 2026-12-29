@@ -599,6 +599,12 @@ function stand(wrap,im,wide){
     stage.classList.toggle('turned',!first&&turned.has(x.faces[idx(x)]));
     if(q&&compare&&!first){stage.classList.add('paired');stage.append(startArt(q,true))}
     $('title').textContent=first&&q?'Первое задание · '+q.code:((/^(?:NV|H)\d/.test(x.code)?x.code+' · ':x.raw.thumbs?x.raw.label+' · ':'')+x.title);
+    const owner=first&&q ? {...q,m:q.m??window.publicSet.find(c=>'postcard-'+c.id===x.code)?.m??x.m}:x;
+    const direct=first&&q&&byId.has(owner.m+'/'+owner.code)
+      ? '#'+(owner.m===0?'mojave':owner.m===2?'all':'set'+owner.m)+'/'+encodeURIComponent(owner.code)
+      : first&&q ? stateUrl(x).split('/').slice(0,2).join('/')+'/starter' : stateUrl(x);
+    history.replaceState(null,'',direct);
+    feedback(owner,location.href);
     const bar=first?make('div','actions'):tools(x,true);
     if(!first){
        bar.lastChild.id='copy';
@@ -629,7 +635,7 @@ function stand(wrap,im,wide){
     const x=models.get(c);if(!x)return;
     stack.length=0;
     if(back!==undefined){side.set(x,Number(back)<x.faces.length?Number(back):0);refresh(x)}
-    present(x)
+    present(x);if(back==='starter'&&starter(x))toggleFirst()
  }
  return {mount,open,updateTools,reset(){tiles.clear();updateTools()},move(n){
     const a=shown.includes(current)?shown:data.cards.includes(current)?data.cards:collection();open(a[(a.indexOf(current)+n+a.length)%a.length])
