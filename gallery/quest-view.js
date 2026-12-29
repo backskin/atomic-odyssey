@@ -75,19 +75,11 @@ window.mountQuest=function(host,opts){
  const cards=opts.cards.filter(c=>opts.includeAll||story(c)||included.has(String(c.id)));
  if(!cards.length){add(root,'p','','Нет карт квеста');return}
  const ids=cards.map(c=>String(c.id));
- const caption=id=>/^sheet/.test(id)?'Лист '+id.slice(5).replace('-Лицо',''):id;
+ const caption=id=>({'NV21-v':'NV21 НКР','NV21-c':'NV21 ★','NV21-g':'NV21 ⚙'}[id])||(/^sheet/.test(id)?'Лист '+id.slice(5).replace('-Лицо',''):id);
  const origin=ids.find(k=>/^(NV|H|FT|D|Z|RM)0?1$/.test(k))||ids[0];
  let here=ids.includes(opts.start)?opts.start:origin,reverse=false,zoom=1,backstack=[];
  const grid=add(root,'div','qgrid'),map=add(grid,'div','qmap'),top=add(map,'div','qtop');
  add(top,'strong','',opts.trial?'Г2 · Проба':'Граф квеста');
- if(location.protocol==='file:'&&opts.start==='NV01'&&!opts.trial){
-   const swap=btn(top,'','Г2','Посмотреть рабочую редакцию Г2',()=>{
-     const show=()=>mountQuest(host,{...window.localQuestG2,trial:true,onClose:()=>mountQuest(host,opts)});
-     if(window.localQuestG2){show();return}
-     const s=document.createElement('script');s.src='Интерфейс/quest-g2.js';s.onload=show;
-     s.onerror=()=>{swap.title='Не удалось открыть рабочую редакцию';swap.disabled=true};document.head.append(s)
-   });swap.style.fontSize='13px'
- }
  btn(top,'','−','Уменьшить граф',()=>scale(-.15));
  btn(top,'','+','Увеличить граф',()=>scale(.15));
  btn(top,'','◎','Показать текущую карту на графе',()=>center());

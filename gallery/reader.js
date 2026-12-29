@@ -143,6 +143,7 @@ function createReader(){
  "use strict";
 function printedCardCode(x) {
     if(x.cat==='items')return '';
+    if(x.raw?.variant)return 'NV21 · '+x.raw.variant;
     if (['quests', 'encounters', 'postcards'].includes(x.cat) && ((x.m === 2 && /^H[1-9]$/.test(x.code)) || (x.m === 3 && /^FT[1-9]$/.test(x.code))))
         return x.code.slice(0, -1) + '0' + x.code.slice(-1);
     return x.code;
@@ -474,7 +475,7 @@ function stand(wrap,im,wide){
        return box;
     }
     const back=x.cat==='backs', perk=x.cat==='perks'||back&&x.type==='Преимущества';
-    const small=['items','people'].includes(x.cat)||back&&x.type==='Малые карты';
+    const small=['items','people','kits'].includes(x.cat)||back&&x.type==='Малые карты';
     const state=x.cat==='tokens'&&x.code==='Заражён';
     const special=x.cat==='special';
     if(!(perk||small||state||special||back||['quests','encounters','errata','branches','references'].includes(x.cat)))return img;
@@ -508,7 +509,7 @@ function stand(wrap,im,wide){
       box.append(img);
       return box
     }
-    if(!full)img.style.aspectRatio=({tokens:'1',people:'41/63',stands:'1',sheets:'2200/2783',postcards:'12/7',items:'41/63',perks:'63/41',enemies:'1',hexes:'2398/2740'})[x.cat]||'57/89';
+    if(!full)img.style.aspectRatio=({tokens:'1',people:'41/63',stands:'1',sheets:'2200/2783',postcards:'12/7',kits:'41/63',items:'41/63',perks:'63/41',enemies:'1',hexes:'2398/2740'})[x.cat]||'57/89';
     if(!full)img.classList.toggle('turned',turned.has(f));
     if(upright.has(f)){
       if(!faceUrls.has(f))faceUrls.set(f,pairPNG(f).then(b=>URL.createObjectURL(b)));
@@ -529,7 +530,7 @@ function stand(wrap,im,wide){
        }
        if(d.querySelector('p')){
          const finish={H13:'Запуска нет.',H14:'Судьбу города определяет выбранная цель.',H18:'Завершение истории Убежища 4. Награда — замысел.',H21:'Завершение истории гулей. Награда — замысел.',H24:'Завершение истории с пайками. Замысел выдаётся при успехе.'};
-         if(!incoming&&['NV22','NV23'].includes(x.code))d.querySelector('p').textContent='Эпилог битвы за дамбу Гувера.';
+         if(!incoming&&x.m===0)d.remove();
          else if(!incoming&&finish[x.code])d.querySelector('p').textContent=finish[x.code];
          else d.remove()
        }
@@ -598,7 +599,7 @@ function stand(wrap,im,wide){
     stage.firstElementChild?.removeAttribute('id');stage.className='';stage.replaceChildren(el);
     stage.classList.toggle('turned',!first&&turned.has(x.faces[idx(x)]));
     if(q&&compare&&!first){stage.classList.add('paired');stage.append(startArt(q,true))}
-    $('title').textContent=first&&q?'Первое задание · '+q.code:((/^(?:NV|H)\d/.test(x.code)?x.code+' · ':x.raw.thumbs?x.raw.label+' · ':'')+x.title);
+    $('title').textContent=first&&q?'Первое задание · '+q.code:((/^(?:NV|H)\d/.test(x.code)?printedCardCode(x)+' · ':x.raw.thumbs?x.raw.label+' · ':'')+x.title);
     const owner=first&&q ? {...q,m:q.m??window.publicSet.find(c=>'postcard-'+c.id===x.code)?.m??x.m}:x;
     const direct=first&&q&&byId.has(owner.m+'/'+owner.code)
       ? '#'+(owner.m===0?'mojave':owner.m===2?'all':'set'+owner.m)+'/'+encodeURIComponent(owner.code)
@@ -614,6 +615,7 @@ function stand(wrap,im,wide){
     if(x.raw.faceLabels?.length>1&&!first)$('title').textContent+=' · '+x.faces[idx(x)].label;
     $('actions').replaceChildren(bar);
     $('links').replaceChildren();
+    if(x.raw.notice)$('links').append(make('p','qnotice',x.raw.notice));
     if(stack.length){
        const prev=stack[stack.length-1];$('links').append(button('← Назад · '+(printedCardCode(prev.x)||prev.x.title),()=>{
           stack.pop();side.set(prev.x,prev.side);refresh(prev.x);present(prev.x);if(prev.first)toggleFirst();$('links').querySelectorAll('details').forEach((d,i)=>d.open=prev.open[i]);$('links').scrollTop=prev.scroll
@@ -625,11 +627,11 @@ function stand(wrap,im,wide){
        if(compare||first){const save=button('Копировать '+q.code+' PNG',()=>copy(save,q));bar.append(save)}
        const edition=x.m===22?window.publicSet.find(c=>'postcard-'+c.id===x.code)?.m:x.m;
        if(edition!=null)$('links').append(button('Лист сценария',()=>location.hash=x.m===22?'all-sheets/map-'+edition+'-0':x.raw.thumbs?'all-sheets/map-'+x.raw.m+'-0':extra?sectionHash('sheets'):x.m===0?'mojave-sheets/sheet69':'sheets/sheet174'))
-    }else if(x.raw.thumbs){
+    }else if(x.raw.thumbs&&x.cat==='sheets'){
        for(const c of window.publicSet.filter(c=>c.m===x.raw.m&&c.task))$('links').append(button(c.title,()=>location.hash='all-postcards/'+c.id))
     }
     const links=pathsFor(first&&q?q:x);if(links)$('links').append(links);
-    if(cardPaths.story(x)&&!first&&(!extra||hasGraph(extra)))$('links').append(button('Граф квеста',()=>{closeView();location.hash=sectionHash('plot')}))
+    if(cardPaths.story(x)&&!first&&(!extra||hasGraph(extra)))$('links').append(button('Граф квеста',()=>{closeView();location.hash=sectionHash(isNV?'quest':'plot')}))
  }
  function open(c,back){
     const x=models.get(c);if(!x)return;
