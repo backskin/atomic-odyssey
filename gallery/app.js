@@ -178,20 +178,27 @@ $('toc').onchange=()=>{
  const link=sectionAddress();if(location.hash===link)jumpSection($('toc').value);else location.hash=link
 };
 $('sectionLink').onclick=async()=>{
- const url=new URL(location.href);url.hash=sectionAddress();
+ const url=new URL(location.pathname,location.origin);url.hash=sectionAddress();
  try{await navigator.clipboard.writeText(url.href);notice($('sectionLink'),'Скопировано')}catch{prompt('Ссылка на раздел',url.href)}
 };
 $('groupStands').onclick=()=>{
  grouped=!grouped;try{localStorage.setItem('ao-group',grouped?'on':'off')}catch{}
  anchorKey='';history.replaceState(null,'','#all-stands');render()
 };
+// Keep a deep link attached to its heading while images above it acquire their real heights.
 let trackFrame=0;
+const releaseAnchor=()=>{anchorKey=''};
+for(const name of ['wheel','touchmove'])$('content').addEventListener(name,releaseAnchor,{passive:true});
+$('content').addEventListener('pointerdown',e=>{if(e.target===$('content'))releaseAnchor()});
+window.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)&&!e.target.closest('button,select,input,dialog'))releaseAnchor()});
+const headingObserver=new ResizeObserver(()=>{if(anchorKey&&!$('tools').hidden)jumpSection(anchorKey)});
+headingObserver.observe(list);headingObserver.observe($('tools'));
+
 $('content').addEventListener('scroll',()=>{
  if(trackFrame||$('toc').hidden||$('tools').hidden)return;
  trackFrame=requestAnimationFrame(()=>{
-  trackFrame=0;const top=$('tools').getBoundingClientRect().bottom+22;
-  const container=$('content');
-  if(container.scrollHeight-container.scrollTop-container.clientHeight<2&&anchorKey&&$('toc').value===anchorKey)return;
+  trackFrame=0;if(anchorKey)return;const top=$('tools').getBoundingClientRect().bottom+22;
+ 
   const here=[...list.children].filter(x=>x.getBoundingClientRect().top<=top).at(-1);
   if(here?.dataset.section)$('toc').value=here.dataset.section
  })
@@ -235,6 +242,7 @@ function route(){
  if(id&&collection().some(c=>c.id===id))reader.open(collection().find(c=>c.id===id),back==='back'?1:back==='3'?2:back==='starter'?'starter':0);else viewer.close()
 }
 function render(){
+ anchorKey='';
  questSession?.destroy();questSession=null;
  $('questHost').hidden=group!=='quest';
  $('content').classList.toggle('questOpen',!$('questHost').hidden);

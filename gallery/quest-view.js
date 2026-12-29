@@ -152,7 +152,7 @@ window.mountQuest=function(host,opts){
    for(const [id,p] of pos){
      const c=byId.get(id),node=btn(world,'qnode',caption(id),caption(id)+' · '+c.title,()=>visit(id));
      node.dataset.cat=c.cat;node.dataset.other=String(!story(c));node.setAttribute('aria-current',String(id===here));
-     Object.assign(node.style,{left:p.x+'px',top:p.y+'px',width:(w-7)+'px',height:(29*zoom)+'px',fontSize:(Math.max(9,12*zoom))+'px'})
+     Object.assign(node.style,{left:p.x+'px',top:p.y+'px',width:(w-7)+'px',height:(29*zoom)+'px',fontSize:(Math.max(9,(id.startsWith("NV21-")?10:12)*zoom))+'px'})
    }
    center()
  }
