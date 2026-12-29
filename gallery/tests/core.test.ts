@@ -37,3 +37,10 @@ test('Exact card code outranks a mention; filtering preserves original order', (
   assert.deepEqual(find('nv06'), ['NV06', 'NV01'])
   assert.deepEqual(find(''), ['NV01', 'NV06', 'NV07'])
 })
+
+import { readFileSync as readGalleryFile } from 'node:fs'
+test('NV27 controls the robot directly and keeps both paths', () => {
+  const d = JSON.parse(readGalleryFile(new URL('../mojave.json', import.meta.url), 'utf8'))
+  assert.ok(!d.cards.some((c: { id: string }) => c.id === 'NV-PULT'))
+  assert.deepEqual(d.relations.filter(([a]: string[]) => a === 'NV27').map(([, b]: string[]) => b).sort(), ['NV36', 'NV41'])
+})
