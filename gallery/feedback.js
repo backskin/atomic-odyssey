@@ -1,51 +1,85 @@
-// The same component keeps its discussion on either side and in every catalogue.
+// One GitHub discussion per component, including both sides and catalogue aliases.
 const feedback=(()=>{
- const root='https://github.com/backskin/atomic-odyssey/discussions';
- const feed='https://raw.githubusercontent.com/backskin/atomic-odyssey/gallery-comments/comments.json';
+ const origin='https://giscus.app',repo='backskin/atomic-odyssey';
  const box=document.getElementById('feedback'),toggle=document.getElementById('discuss');
- let active=null,stamp=0,all={},loading=false,failed=false,checked=0;
- function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
- function link(text,url){const a=el('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
- function render(){
-    if(!active)return;
-    const {key,title,url}=active,threads=all[key]||[];
-    const n=threads.reduce((v,t)=>v+t.posts.length,0);
-    toggle.textContent='Комментарии'+(n?' · '+n:'');
-    if(box.hidden)return;
-    box.replaceChildren();
-    const actions=el('div',''); actions.className='discussion-tools';
-    const newTopic=new URL(root+'/new');
-    newTopic.searchParams.set('category','general');
-    newTopic.searchParams.set('title','[AO-'+key+'] '+title.slice(0,175));
-    newTopic.searchParams.set('body','[Открыть компонент]('+url+')\n\n');
-    const current=threads[0];
-    const go=link(current?'Ответить на GitHub ↗':'Написать на GitHub ↗',current?root+'/'+current.n:newTopic);
-    const refresh=el('button','Обновить');refresh.onclick=()=>sync(true);
-    actions.append(go,refresh,link('Все обсуждения ↗',root));box.append(actions);
-    const hint=el('p',failed?'Отзывы не загрузились. Откройте обсуждения на GitHub.':loading?'Проверяем обсуждения…':!n?'Оставьте первый отзыв. Сохраните код в заголовке темы.':'Последние отзывы');
-    box.append(hint);
-    for(const thread of threads){
-      for(const [name,date,body] of thread.posts){
-        const note=el('div','');note.className='review-note';
-        note.append(link('@'+name+' · '+new Date(date).toLocaleDateString('ru-RU'),root+'/'+thread.n),el('p',body.replace(/^Открыть компонент\s*/,'')));
-        box.append(note)
-      }
-    }
-    box.append(el('small','Отзывы публичны. Для публикации нужен аккаунт GitHub. Обновление в галерее может занять несколько минут.'));
+ const keyName='giscus-session',routeName='ao-feedback-route';
+ let current=null,frame=null,stamp=0,timeout,restoring=false;
+ function session(){
+   try{return JSON.parse(localStorage.getItem(keyName))||''}catch{return ''}
  }
- async function sync(force=false){
-    if(loading||(!force&&Date.now()-checked<60000))return;
-    loading=true;render();
-    try{
-       const r=await fetch(feed+'?v='+Math.floor(Date.now()/(force?1000:60000)),{cache:'no-store'});
-       if(!r.ok)throw Error(r.status);
-       all=await r.json();failed=false;checked=Date.now()
-    }catch{failed=true}
-    finally{loading=false;render()}
+ // Handle the OAuth callback before the reader builds any shareable link.
+ const here=new URL(location.href);
+ if(here.searchParams.has('giscus')){
+   const token=here.searchParams.get('giscus');
+   here.searchParams.delete('giscus');
+   try{
+     const route=sessionStorage.getItem(routeName);
+     if(route?.startsWith('#'))here.hash=route;
+     if(token)localStorage.setItem(keyName,JSON.stringify(token));
+   }catch{}
+   history.replaceState(null,'',here);
+   restoring=true;
  }
- toggle.onclick=()=>{box.hidden=!box.hidden;toggle.setAttribute('aria-expanded',String(!box.hidden));render();if(!box.hidden){sync();box.scrollTop=0}};
- document.getElementById('viewer').addEventListener('close',()=>{box.hidden=true;toggle.setAttribute('aria-expanded','false');active=null;stamp++});
- addEventListener('focus',()=>{if(active&&!box.hidden)sync(true)});
+ function remember(){
+   try{sessionStorage.setItem(routeName,location.hash)}catch{}
+ }
+ function clear(){
+   clearTimeout(timeout);frame=null;box.replaceChildren()
+ }
+ function fallback(){
+   clear();
+   const hint=document.createElement('p'),go=document.createElement('a'),retry=document.createElement('button');
+   hint.textContent='Встроенная форма пока недоступна.';
+   go.href='https://github.com/'+repo+'/discussions';go.textContent='Открыть обсуждения на GitHub ↗';
+   go.target='_blank';go.rel='noopener noreferrer';
+   retry.textContent='Попробовать ещё раз';retry.onclick=mount;
+   box.append(hint,retry,' ',go)
+ }
+ function mount(){
+   if(!current||box.hidden)return;
+   clear();remember();box.scrollTop=0;
+   const hint=document.createElement('p');
+   hint.textContent='Загружаем комментарии…';
+   const params=new URLSearchParams({
+     origin:location.origin+location.pathname,backLink:current.url,
+     repo,repoId:'R_kgDOWSRrqg',category:'General',categoryId:'DIC_kwDOWSRrqs4DOq_1',
+     term:'[AO-'+current.key+']',description:current.title,strict:'1',theme:'dark',
+     reactionsEnabled:'1',emitMetadata:'1',inputPosition:'top',session:session()
+   });
+   frame=document.createElement('iframe');
+   frame.title='Комментарии к компоненту';frame.allow='clipboard-write';
+   frame.src=origin+'/ru/widget?'+params;
+   frame.onerror=fallback;
+   box.append(hint,frame);
+   timeout=setTimeout(fallback,22000)
+ }
+ window.addEventListener('message',e=>{
+   if(e.origin!==origin||!frame||e.source!==frame.contentWindow)return;
+   const g=e.data?.giscus;if(!g)return;
+   if(g.signOut||/Bad credentials|Invalid state value|State has expired/i.test(g.error||'')){
+     const retry=!!session();
+     try{localStorage.removeItem(keyName)}catch{}
+     if(retry)mount();else fallback();
+     return
+   }
+   if(g.error&&!/Discussion not found/i.test(g.error)){fallback();return}
+   if(Number.isFinite(g.resizeHeight)&&g.resizeHeight>0){
+     clearTimeout(timeout);box.querySelector('p')?.remove();
+     frame.style.height=Math.ceil(g.resizeHeight)+'px'
+   }
+   if(g.discussion){
+     const n=g.discussion.totalCommentCount??g.discussion.comments?.totalCount;
+     toggle.textContent='Комментарии'+(n?' · '+n:'')
+   }
+ });
+ function visible(open){
+   box.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
+   if(open&&!frame)mount()
+ }
+ toggle.onclick=()=>visible(box.hidden);
+ document.getElementById('viewer').addEventListener('close',()=>{
+   visible(false);clear();current=null;stamp++;toggle.textContent='Комментарии'
+ });
  return async function update(x,url){
    const n=++stamp,code=x.code;
    let id=x.cat==='radio'?'radio/'+code:x.m+'/'+x.cat+'/'+code;
@@ -55,11 +89,13 @@ const feedback=(()=>{
      const sheet=rows[x.m]?.[Number(code.split('-').pop())];
      if(sheet!==undefined)id=x.m+'/sheets/sheet'+sheet;
    }
+   if(current?.id===id){remember();return}
+   clear();current=null;toggle.textContent='Комментарии';
+   const title=document.getElementById('title').textContent||x.title;
    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id));
    if(stamp!==n)return;
    const key=Array.from(new Uint8Array(bytes).slice(0,8),v=>v.toString(16).padStart(2,'0')).join('');
-   if(active?.key!==key)box.scrollTop=0;
-   active={key,title:document.getElementById('title').textContent||x.title,url};
-   render();sync()
+   current={id,key,title,url};
+   if(restoring){restoring=false;visible(true)}else mount()
  }
 })();
