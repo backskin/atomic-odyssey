@@ -31,6 +31,9 @@ function galleryHome(){
   `;
   document.head.append(css);
   panel.innerHTML='<div><small>Fallout · Галерея</small><h1>Атомная Одиссея</h1></div>';
+  const historyLink=document.createElement('a');
+  historyLink.href='#comments';historyLink.textContent='История комментариев';historyLink.className='historyLink';
+  panel.firstChild.append(historyLink);
   for(const [title,selector] of [['Сценарии','#nvHome,#home,#moreScenarios a'],['Модули','#radioHome,#moreModules a'],['По типу компонентов','#catalogLinks a:not([href="#radio"])']]){
    const section=document.createElement('section'),heading=document.createElement('h2');
    heading.textContent=title;

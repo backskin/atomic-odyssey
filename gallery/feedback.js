@@ -1,3 +1,17 @@
+function discussionId(x,code){
+   let id=x.cat==='radio'?'radio/'+code:(code==='stands-7748ff0489'?7:x.raw?.mediaSet===10?10:x.m)+'/'+x.cat+'/'+code;
+   if(x.cat==='postcards')id='postcards/'+code.replace(/^postcard-/,'');
+   if(x.cat==='sheets'&&code.startsWith('map-')){
+     const rows={0:[69,69,68,68,70,70],1:[127,127,129,129],2:[174,174,177,177],3:[271,271,270,272,272],4:[424,424,423,421,421],5:['RM-Лицо','RM-Лицо']};
+     const sheet=rows[x.m]?.[Number(code.split('-').pop())];
+     if(sheet!==undefined)id=x.m+'/sheets/sheet'+sheet;
+   }
+   return id;
+}
+async function discussionKey(id){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id));
+ return Array.from(new Uint8Array(bytes).slice(0,8),v=>v.toString(16).padStart(2,'0')).join('');
+}
 // One GitHub discussion per component, including both sides and catalogue aliases.
 const feedback=(()=>{
  const origin='https://giscus.app',repo='backskin/atomic-odyssey';
@@ -83,19 +97,12 @@ const feedback=(()=>{
  });
  return async function update(x,url){
    const n=++stamp,code=x.raw?.keyBeforeG2||x.code;
-   let id=x.cat==='radio'?'radio/'+code:(code==='stands-7748ff0489'?7:x.raw?.mediaSet===10?10:x.m)+'/'+x.cat+'/'+code;
-   if(x.cat==='postcards')id='postcards/'+code.replace(/^postcard-/,'');
-   if(x.cat==='sheets'&&code.startsWith('map-')){
-     const rows={0:[69,69,68,68,70,70],1:[127,127,129,129],2:[174,174,177,177],3:[271,271,270,272,272],4:[424,424,423,421,421],5:['RM-Лицо','RM-Лицо']};
-     const sheet=rows[x.m]?.[Number(code.split('-').pop())];
-     if(sheet!==undefined)id=x.m+'/sheets/sheet'+sheet;
-   }
+   const id=discussionId(x,code);
    if(current?.id===id){remember();return}
    clear();current=null;toggle.textContent='Комментарии';
    const title=document.getElementById('title').textContent||x.title;
-   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id));
+   const key=await discussionKey(id);
    if(stamp!==n)return;
-   const key=Array.from(new Uint8Array(bytes).slice(0,8),v=>v.toString(16).padStart(2,'0')).join('');
    current={id,key,title,url};
    if(restoring){restoring=false;visible(true)}else mount()
  }

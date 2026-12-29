@@ -602,7 +602,7 @@ function stand(wrap,im,wide){
  }
  function present(x){
     active=x;current=x.raw;first=false;
-    history[dialog.open?'replaceState':'pushState'](null,'',stateUrl(x));
+    history[dialog.open||location.hash.endsWith('/comments')?'replaceState':'pushState'](null,'',stateUrl(x));
     if(!dialog.open)dialog.showModal();show()
  }
  function toggleFirst(){first=!first;show()}

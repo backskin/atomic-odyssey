@@ -1,0 +1,17 @@
+#historyFeed{display:block;overflow:auto;padding:28px clamp(16px,4vw,70px) 80px}
+#historyFeed>div{max-width:860px;margin-inline:auto}
+#historyFeed .feedHeading,.commentMeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#historyFeed .feedHeading{justify-content:space-between;margin-bottom:12px}
+#historyFeed h1{font:500 clamp(26px,4vw,38px) cond;margin:0}
+#historyFeed ol{list-style:none;padding:0}
+#historyFeed li{padding:20px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#historyFeed .commentMeta{font:14px/1.5 system-ui;color:#aec1bd}
+#historyFeed strong{color:var(--ink)}
+#historyFeed time{margin-left:auto}
+#historyFeed li a{display:inline-block;font:22px/1.25 cond;color:var(--green);margin:7px 0}
+#historyFeed li a:hover{text-decoration:underline}
+#historyFeed p{margin:4px 0;white-space:pre-wrap;font:16px/1.55 system-ui}
+#landing a.historyLink{display:inline-flex;font:17px demi;min-height:40px;padding:8px 14px;margin-top:12px;color:var(--green)}
+.fold #historyFeed .feedHeading{padding-left:50px}
+@media(max-width:960px){#historyFeed{padding-top:12px}#historyFeed .feedHeading{padding-left:50px}}
+@media(max-width:520px){#historyFeed time{width:100%}.commentMeta{gap:4px 8px}}

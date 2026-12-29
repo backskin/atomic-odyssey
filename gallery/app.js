@@ -254,7 +254,10 @@ $('content').addEventListener('scroll',()=>{
  })
 },{passive:true});
 
+let fromHistory=false;
 function route(){
+ fromHistory=location.hash.endsWith('/comments');
+ if(showComments())return;
  if(galleryHome())return;
  const [routeKey,rawId,back]=location.hash.slice(1).split('/');
  let id=decodeId(rawId);
@@ -292,7 +295,10 @@ function route(){
  if(globalTypes.has(group)&&id.includes('~')){const [m,code]=id.split('~');const row=collection().find(c=>String(c.m??2)===m&&c.id===code);if(row){reader.open(row,back==='back'?1:back==='3'?2:0);return}}
  if(isNV&&id==='NV21'){location.hash='mojave/section/quests';return}
  if(id)id=canonicalId(id);
- if(id&&collection().some(c=>c.id===id))reader.open(collection().find(c=>c.id===id),back==='back'?1:back==='3'?2:back==='starter'?'starter':0);else viewer.close()
+ if(id&&collection().some(c=>c.id===id)){
+   reader.open(collection().find(c=>c.id===id),back==='back'?1:back==='3'?2:back==='starter'?'starter':0);
+   if(back==='comments'&&$('feedback').hidden)$('discuss').click()
+ }else viewer.close()
 }
 function render(){
  anchorKey='';
@@ -386,6 +392,7 @@ function render(){
 }
 function openCard(id){const c=collection().find(x=>x.id===id);if(c)reader.open(c)}
 function closeView(){viewer.close();
+ if(fromHistory){fromHistory=false;location.replace('#comments');return}
  if(group==='quest'&&questSession){questSession.visit(shown.includes(current)?current.id:questId,false);return}
  history.replaceState(null,'','#'+sectionHash(group)+(anchorKey?'/section/'+anchorKey:''))}
 viewer.oncancel=e=>{e.preventDefault();closeView()};$('close').onclick=closeView;
