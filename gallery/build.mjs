@@ -50,7 +50,18 @@ if (!entry || !html.includes('src="dist/main-')) throw Error('Missing gallery en
 const fs = await import('node:fs')
 fs.mkdirSync('dist', { recursive: true })
 for (const f of result.outputFiles) writeFileSync(f.path, f.contents)
-writeFileSync('index.html', html.replace(/src="dist\/main-[\w-]+\.js"/, 'src="' + entry + '"'))
+// Start the shell's static imports in parallel. Dynamic views stay lazy.
+const shell = new Set([entry])
+for (const file of shell) {
+  for (const dep of result.metafile.outputs[file].imports)
+    if (dep.kind === 'import-statement' && !dep.external) shell.add(dep.path)
+}
+const preload = [...shell].map(file => '<link rel="modulepreload" href="' + file + '">').join('')
+const updated = html
+  .replace(/<link rel="modulepreload" href="dist\/[\w-]+\.js">/g, '')
+  .replace('</title>', '</title>' + preload)
+  .replace(/src="dist\/main-[\w-]+\.js"/, 'src="' + entry + '"')
+writeFileSync('index.html', updated)
 for (const name of readdirSync('dist')) {
   if (/^[\w-]+-[A-Z0-9]{8}\.js$/.test(name) && !files.includes('dist/' + name)) unlinkSync('dist/' + name)
 }
