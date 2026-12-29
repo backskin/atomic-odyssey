@@ -32,11 +32,12 @@ const radioCards=cards.map(c=>({...c,cat:'radio',title:c.code+' · '+c.name,labe
 const isRadio=()=>Object.hasOwn(radioTabs,group);
 // catalog-v1
 const catalogs={'all-postcards':'Открытки','all-sheets':'Листы сценариев','all-stands':'Стенды','all-hexes':'Гексы местности','all-references':'Памятки состава'};
+const globalTypes=new Map();
 const inCatalog=()=>Object.hasOwn(catalogs,group);
 const allStands=()=>[nv,hw,...extras.values()].flatMap(s=>s.cards.filter(c=>c.cat==='stands'));
 const allHexes=()=>[nv,hw,...extras.values()].flatMap(s=>s.cards.filter(c=>c.cat==='hexes')).sort((a,b)=>a.id.localeCompare(b.id));
 let aids=[];
-const collection=()=>group==='all-references'?aids:group==='all-hexes'?allHexes():group==='all-stands'?allStands():inCatalog()?window.publicSet.filter(x=>group==='all-'+x.cat):isRadio()?radioCards:data.cards;
+const collection=()=>globalTypes.get(group)??(group==='all-references'?aids:group==='all-hexes'?allHexes():group==='all-stands'?allStands():inCatalog()?window.publicSet.filter(x=>group==='all-'+x.cat):isRadio()?radioCards:data.cards);
 const scenario=()=>!isRadio()&&!inCatalog()&&(!extra||[1,3,4,5].includes(extra.m));
 function readingPath(){
  const tabs=$('tabs');
@@ -66,6 +67,7 @@ function readingPath(){
 }
 function useModule(){
  $('tabs').classList.remove('reading');
+ if(!inCatalog())$('catalogMenu').open=false;
  const radio=isRadio();
  const subset=$('subset');
  subset.hidden=!extra||![6,21,22].includes(extra.m);
@@ -76,11 +78,17 @@ function useModule(){
    subset.onchange=render;
  }
  if(inCatalog()){
-   $('trail').textContent=catalogs[group];
+   $('trail').textContent='По типу компонентов';
    $('types').hidden=$('types').previousElementSibling.hidden=true;
    $('search').placeholder='Сценарий или фракция';
    $('search').setAttribute('aria-label',$('search').placeholder);
-   $('tabs').innerHTML='<a href="#all-postcards">Открытки</a><a href="#all-sheets">Листы</a><a href="#all-stands">Стенды</a><a href="#all-hexes">Гексы</a><a href="#all-references">Памятки</a>';
+   $('catalogMenu').open=true;
+   const picker=document.createElement('select');
+   picker.setAttribute('aria-label','Тип компонентов');
+   for(const [k,v] of Object.entries(catalogs))picker.add(new Option(v,k,false,k===group));
+   picker.add(new Option('Радиопередачи','radio'));
+   picker.onchange=()=>location.hash=picker.value;
+   $('tabs').replaceChildren(picker);
    return;
  }
  $('trail').textContent=radio?'Радио Пустоши':extra?extra.title:isNV?'Пустошь Мохаве · Г2':'Голливудская пустошь';
@@ -151,13 +159,24 @@ async function init([x,y]){
    const deck=aid.m===0?nv.cards:aid.m===2?hw.cards:aid.m===20?radioCards:extras.get(aid.m)?.cards;
    if(deck)deck.push(aid);
  }
- $('aidTotal').textContent=aids.length;
- $('postTotal').textContent=window.publicSet.filter(c=>c.cat==='postcards').length;
- $('sheetTotal').textContent=window.publicSet.filter(c=>c.cat==='sheets').length;
- if($('hexTotal'))$('hexTotal').textContent=allHexes().length;
- if($('standTotal'))$('standTotal').textContent=allStands().length;
  for(const c of nv.cards)c.m=0;
  if(window.connectCatalog)connectCatalog(window.publicSet,new Map([...extras,[0,nv],[2,hw]]),path);
+ const groups=[nv,hw,...extras.values()].flatMap(deck=>deck.cards);
+ for(const [type,title] of Object.entries(sections)){
+   const key='all-'+type;
+   if(Object.hasOwn(catalogs,key))continue;
+   const rows=groups.filter(c=>c.cat===type);
+   if(rows.length){catalogs[key]=title;globalTypes.set(key,rows)}
+ }
+ const guides=groups.filter(c=>c.cat==='references'&&!c.aid);
+ if(guides.length){catalogs['all-guides']='Игровые памятки';globalTypes.set('all-guides',guides)}
+ for(const [key,title] of Object.entries(catalogs)){
+   const a=document.createElement('a');a.href='#'+key;a.textContent=title;
+   $('catalogLinks').append(a);
+ }
+ const broadcasts=document.createElement('a');
+ broadcasts.href='#radio';broadcasts.textContent='Радиопередачи';
+ $('catalogLinks').append(broadcasts);
  reader=createReader();
  radioStats(cards,$('stats'));
  $('fold').onclick=()=>{
@@ -188,7 +207,7 @@ function sourceKey(c){
  return String(c.m??2)
 }
 function sectionsFor(cat,arr){
- if(group!=='all-stands'||!grouped)return [[cat,null,arr]];
+ if(!globalTypes.has(group)&&(group!=='all-stands'||!grouped))return [[cat,null,arr]];
  const map=new Map();
  for(const c of arr){const k=sourceKey(c);if(!map.has(k))map.set(k,[]);map.get(k).push(c)}
  return ['0','2','4','3','1','5','11','7','22','nc',...[...map.keys()].filter(k=>!['0','2','4','3','1','5','11','7','22','nc'].includes(k))].filter(k=>map.has(k)).map(k=>['from-'+k,k==='nc'?'Новая Калифорния':k==='1'?'Вторжение гулей':originName(map.get(k)[0]),map.get(k)])
@@ -270,6 +289,7 @@ function route(){
    if(!back){viewer.close();return}
  }
  if(legacySpecial&&!id){$('subset').value='Особые встречи';render()}
+ if(globalTypes.has(group)&&id.includes('~')){const [m,code]=id.split('~');const row=collection().find(c=>String(c.m??2)===m&&c.id===code);if(row){reader.open(row,back==='back'?1:back==='3'?2:0);return}}
  if(isNV&&id==='NV21'){location.hash='mojave/section/quests';return}
  if(id)id=canonicalId(id);
  if(id&&collection().some(c=>c.id===id))reader.open(collection().find(c=>c.id===id),back==='back'?1:back==='3'?2:back==='starter'?'starter':0);else viewer.close()
@@ -320,7 +340,7 @@ function render(){
   shown=data.cards;list.innerHTML=data.memo.split(/\n+/).filter(Boolean).map(s=>{let t=s.startsWith('#')?'h3':'p';return '<'+t+'>'+esc(s.replace(/^#+ /,'')).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/(?:NV|H)\d{2}(?:-[vcg])?/g,k=>k==='NV21'?'<a href="#mojave/section/quests" style="color:var(--sand)">NV21</a>':'<a style="color:var(--sand);text-decoration:underline" href="#'+sectionHash('rules')+'/'+k+'">'+k+'</a>')+'</'+t+'>'}).join('');return
  }
  const q=clean(canonicalId($('search').value.trim())).replace(/^н(?=\d)/,'h');
- const cats=inCatalog()?[group.slice(4)]:isRadio()?(group==='radio'?['radio','references']:['radio']):group==='components'?Object.keys(sections).slice(2):group==='all'?Object.keys(sections):group==='cards'?cardTypes:group==='tokens'?tokenTypes:group==='markers'?['tokens']:[group];
+ const cats=inCatalog()?[group==='all-guides'?'references':group.slice(4)]:isRadio()?(group==='radio'?['radio','references']:['radio']):group==='components'?Object.keys(sections).slice(2):group==='all'?Object.keys(sections):group==='cards'?cardTypes:group==='tokens'?tokenTypes:group==='markers'?['tokens']:[group];
  shown=[];list.replaceChildren();
  const toc=$('toc');toc.replaceChildren();
  $('groupStands').hidden=group!=='all-stands';
@@ -335,7 +355,7 @@ function render(){
     const mix=(c.id[0]==='a')===(Number(c.id.slice(1))%2===1)?'x':'y';
     if(deck&&deck!==mix&&c.id[0]!==deck)return false;
    }
-   return clean([c.cat==='items'?'':c.id,c.title,c.group,c.label,c.text,sections[cat]].join(' ')).includes(q)
+   return clean([inCatalog()?originName(c):'',c.cat==='items'?'':c.id,c.title,c.group,c.label,c.text,sections[cat]].join(' ')).includes(q)
   });if(!matches.length)continue;
   for(const [sectionKey,heading,arr] of sectionsFor(cat,matches)){
   shown.push(...arr);

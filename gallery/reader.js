@@ -388,7 +388,9 @@ const tiles = new Map();
  const stage=$('stage'),stack=[],faceUrls=new Map();
  let active=null,first=false;
  const locationOf=x=>group==='all-references'||group==='all-stands'||x.m===20&&x.raw.aid||group==='all-hexes'||x.raw?.thumbs||x.cat==='radio'?group:(isRadio()||inCatalog()?'all':group);
- const stateUrl=x=>'#'+sectionHash(locationOf(x))+'/'+encodeURIComponent(x.code)+(idx(x)===2?'/3':idx(x)?'/back':group==='quest'?'/view':'');
+ const stateUrl=x=>(globalTypes.has(group)?
+   (collection().includes(x.raw)?'#'+group+'/'+x.m+'~':'#'+(x.m===0?'mojave':x.m===2?'all':'set'+x.m)+'/'):
+   '#'+sectionHash(locationOf(x))+'/')+encodeURIComponent(x.code)+(idx(x)===2?'/3':idx(x)?'/back':group==='quest'?'/view':'');
  function updateTools(){
    const allBack=[...tiles.keys()].every(x=>x.faces.length<2||idx(x));
    deckFlip.hidden=![...tiles.keys()].some(x=>x.faces.length>1);
@@ -589,7 +591,7 @@ function stand(wrap,im,wide){
  }
  function mount(c,tile){
     const x=models.get(c);tiles.set(x,tile);tile.classList.add(x.cat);
-    tile.querySelector('.open').onclick=()=>openCard(c.id);
+    tile.querySelector('.open').onclick=()=>open(c);
     refresh(x);const links=pathsFor(x);if(links)tile.append(links)
  }
  function jump(x,origin){
@@ -646,7 +648,7 @@ function stand(wrap,im,wide){
        for(const c of window.publicSet.filter(c=>c.m===x.raw.m&&c.task))$('links').append(button(c.title,()=>location.hash='all-postcards/'+c.id))
     }
     const links=pathsFor(first&&q?q:x);if(links)$('links').append(links);
-    if(cardPaths.story(x)&&!first&&(!extra||hasGraph(extra)))$('links').append(button('Граф квеста',()=>{closeView();location.hash=sectionHash(isNV?'quest':'plot')}))
+    if(cardPaths.story(x)&&!first&&(!extra||hasGraph(extra)))$('links').append(button('Граф квеста',()=>{closeView();location.hash=globalTypes.has(group)?(x.m===0?'mojave-quest':x.m===2?'quest':'set'+x.m+([1,3,4,5].includes(x.m)?'-quest':'-plot')):sectionHash(isNV?'quest':'plot')}))
  }
  function open(c,back){
     const x=models.get(c);if(!x)return;

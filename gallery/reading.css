@@ -42,3 +42,8 @@ main>header #tabs.reading .detail{margin-left:8px;min-height:30px;font-size:13px
 @media(max-width:369px){
   main>header #tabs.reading .step{padding-inline:3px;font-size:12px}
 }
+#catalogMenu{margin-top:16px;border-block:1px solid var(--line);padding-block:4px}
+#catalogMenu summary{cursor:pointer;padding:9px;color:var(--green);font-size:15px}
+#catalogLinks a{padding-left:22px}
+header:has(#tabs select){grid-template-columns: minmax(0,1fr)}
+#tabs select{max-width:100%}
