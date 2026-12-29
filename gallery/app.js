@@ -25,6 +25,7 @@ const cardTypes=['quests','encounters','items','perks','people','references','sp
 const tokenTypes=['tokens','enemies','hexes','stands'];
 let reader,data,shown=[],current,group='',graphBuilt=false;
 const radioTabs={radio:'Все карты','radio-a':'Голубая','radio-b':'Фиолетовая','radio-x':'Набор X','radio-y':'Набор Y','radio-odds':'Вероятности'};
+let questEdges,questSession,questId;
 const hwTabs=$('tabs').innerHTML;
 const radioCards=cards.map(c=>({...c,cat:'radio',title:c.code+' · '+c.name,label:c.note,text:c.body,faces:[c.id,c.id[0]+'-back']}));
 const isRadio=()=>Object.hasOwn(radioTabs,group);
@@ -57,9 +58,13 @@ function useModule(){
  $('search').placeholder=radio?'Поиск по передачам':'Поиск по сценарию';
  $('search').setAttribute('aria-label',$('search').placeholder);
  $('tabs').innerHTML=radio?Object.entries(radioTabs).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join(''):hwTabs.replace(/href="#(\w+)"/g,(_,k)=>'href="#'+sectionHash(k)+'"');
+ if(isNV){
+  const link=document.createElement('a');link.href='#mojave-g2quest';link.textContent='Квест Г2';
+  $('tabs').querySelector('[href="#mojave-quest"]').after(link)
+ }
  if(!radio){
   for(const [k,show] of Object.entries({
-   rules:!!data.memo,plot:!extra||hasGraph(data),
+   quest:!extra||[1,3,4,5].includes(extra.m),rules:!!data.memo,plot:!extra||hasGraph(data),
    cards:data.cards.some(c=>cardTypes.includes(c.cat)),tokens:data.cards.some(c=>tokenTypes.includes(c.cat))
   }))if(!show)$('tabs').querySelector('[href="#'+sectionHash(k)+'"]')?.remove()
  }
@@ -89,6 +94,7 @@ resizeGrid();
 new ResizeObserver(()=>{ $('content').style.setProperty('--bar-height',$('tools').offsetHeight+'px') }).observe($('tools'));
 
 async function init([x,y]){
+ questEdges=await fetch('quest-links.json?v=1').then(r=>r.json()).catch(()=>null);
  const entries=await fetch('ready.json?v=united-1').then(r=>r.json());
  const bundles=await Promise.allSettled(entries.map(async e=>{
    if(!Number.isInteger(e.m)||e.m===18)throw Error('Неверный номер набора');
@@ -160,21 +166,63 @@ function route(){
  const changed=nextNV!==isNV||selected!==extra;
  extra=selected;isNV=nextNV;data=extra||(isNV?nv:hw);
  const key=extra?(nextSet[2]||'all'):isNV?(raw.slice(7)||'all'):raw;
- const valid=[...Object.keys(sections),'all','cards','tokens','markers','plot','rules'];
+ const valid=[...Object.keys(sections),'all','cards','tokens','markers','plot','rules','quest'];
+ if(isNV)valid.push('g2quest');
  if(!extra&&!isNV)valid.push(...Object.keys(catalogs),...Object.keys(radioTabs));
- const section=valid.includes(key)&&!(extra&&key==='plot'&&!hasGraph(extra))?key:'all';
+ const section=valid.includes(key)&&!(key==='quest'&&extra&&![1,3,4,5].includes(extra.m))&&!(extra&&key==='plot'&&!hasGraph(extra))?key:'all';
  if(changed||group!==section){group=section;useModule();$('search').value='';render()}
  if(raw==='set6'&&!id&&!legacySpecial&&$('subset').value){$('subset').value='';render()}
+ if(section==='quest'||section==='g2quest'){
+   if(id&&questSession&&questId!==id&&shown.some(c=>c.id===id))questSession.visit(id);
+   if(!back){viewer.close();return}
+ }
  if(legacySpecial&&!id){$('subset').value='Особые встречи';render()}
  if(id)id=canonicalId(id);
  if(id&&collection().some(c=>c.id===id))reader.open(collection().find(c=>c.id===id),back==='back'?1:back==='3'?2:back==='starter'?'starter':0);else viewer.close()
 }
 function render(){
+ questSession?.destroy();questSession=null;
+ $('questHost').hidden=!['quest','g2quest'].includes(group);
+ $('content').classList.toggle('questOpen',!$('questHost').hidden);
  reader.reset()
- document.querySelectorAll('nav a,#tabs a').forEach(a=>{if(a.hash==='#'+sectionHash(group)||!inCatalog()&&a.id===(isRadio()?'radioHome':extra?'setHome'+extra.m:isNV?'nvHome':'home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.querySelectorAll('nav a,#tabs a').forEach(a=>{if(a.hash==='#'+sectionHash(group)||!inCatalog()&&a.id===(isRadio()?'radioHome':extra?'setHome'+extra.m:group==='g2quest'?'nvG2':isNV?'nvHome':'home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('content').scrollTop=0;
  const stats=group==='radio-odds';
  $('odds').hidden=!stats;
+ if(group==='g2quest'){
+   $('graph').hidden=list.hidden=$('tools').hidden=true;
+   $('trail').textContent='Пустошь Мохаве · Г2 · Проба';
+   const host=$('questHost');
+   host.textContent='Загрузка карт…';
+   fetch('mojave-g2/index.html').then(r=>r.text()).then(html=>{
+     if(group!=='g2quest')return;
+     const v=JSON.parse(new DOMParser().parseFromString(html,'text/html').getElementById('source').textContent);
+     const address=k=>(v.numbers[k]||k)+(v.variants[k]?'-'+v.variants[k]:'');
+     shown=Object.entries(v.rows).map(([k,c])=>({id:address(k),title:c.title,cat:c.kind==='Актив'?'items':c.kind==='Встреча'?'encounters':'quests',src:'mojave-g2/'+encodeURIComponent(k)+(k==='A5-2-02'?'.svg':'.png')+'?v='+c.sha.slice(0,12)}))
+       .sort((a,b)=>Number(a.cat==='items')-Number(b.cat==='items')||a.id.localeCompare(b.id));
+     questSession=mountQuest(host,{cards:shown,includeAll:true,edges:v.edges.map(e=>[address(e.start),address(e.end),e.condition]),
+       start:decodeId(location.hash.split('/')[1])||'NV01',
+       alternative:id=>[['Разбор Г2 ↗','mojave-g2/#'+encodeURIComponent(id)]],
+       onSelect(id){questId=id;history.replaceState(null,'','#mojave-g2quest/'+encodeURIComponent(id))},
+       onClose(){location.hash='mojave'}
+     })
+   }).catch(()=>{if(group==='g2quest')host.textContent='Не удалось загрузить пробу Г2. Откройте её из меню.'});
+   return
+ }
+ if(group==='quest'){
+   $('graph').hidden=list.hidden=$('tools').hidden=true;
+   const host=$('questHost'),m=extra?.m??(isNV?0:2);
+   if(!questEdges?.[m]){host.textContent='Не удалось загрузить граф. Обновите страницу.';return}
+   const edges=questEdges[m],used=new Set(edges.flatMap(([a,b])=>[a,b]));
+   shown=data.cards.filter(c=>['quests','encounters'].includes(c.cat)||used.has(c.id));
+   const cards=shown.map(c=>({...c,src:path(c),thumb:path(c,0,true),back:c.faces.length>1?path(c,1):null}));
+   questSession=mountQuest(host,{cards,edges,start:decodeId(location.hash.split('/')[1]),
+    onSelect(id){questId=id;history.replaceState(null,'','#'+sectionHash('quest')+'/'+encodeURIComponent(id))},
+    onOpen(id){const c=shown.find(c=>c.id===id);if(c)reader.open(c,0)},
+    onClose(){location.hash=sectionHash('all')}
+   });
+   return
+ }
  if(stats){$('graph').hidden=list.hidden=$('tools').hidden=true;shown=[];return}
  const plot=group==='plot', rules=group==='rules';
  $('graph').hidden=!plot;list.hidden=plot;$('tools').hidden=plot||rules;
@@ -228,7 +276,9 @@ function render(){
  if(!shown.length)list.innerHTML='<p>Совпадений в этом разделе нет. Попробуйте другой запрос или откройте вкладку «Всё».</p>'
 }
 function openCard(id){const c=collection().find(x=>x.id===id);if(c)reader.open(c)}
-function closeView(){viewer.close();history.replaceState(null,'','#'+sectionHash(group))}
+function closeView(){viewer.close();
+ if(group==='quest'&&questSession){questSession.visit(shown.includes(current)?current.id:questId,false);return}
+ history.replaceState(null,'','#'+sectionHash(group))}
 viewer.oncancel=e=>{e.preventDefault();closeView()};$('close').onclick=closeView;
 {
  // Pointer capture retargets clicks to the stage, even when they start on the card.

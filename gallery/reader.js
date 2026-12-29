@@ -387,7 +387,7 @@ const tiles = new Map();
  const stage=$('stage'),stack=[],faceUrls=new Map();
  let active=null,first=false;
  const locationOf=x=>group==='all-references'||group==='all-stands'||x.m===20&&x.raw.aid||group==='all-hexes'||x.raw?.thumbs||x.cat==='radio'?group:(isRadio()||inCatalog()?'all':group);
- const stateUrl=x=>'#'+sectionHash(locationOf(x))+'/'+encodeURIComponent(x.code)+(idx(x)===2?'/3':idx(x)?'/back':'');
+ const stateUrl=x=>'#'+sectionHash(locationOf(x))+'/'+encodeURIComponent(x.code)+(idx(x)===2?'/3':idx(x)?'/back':group==='quest'?'/view':'');
  function updateTools(){
    const allBack=[...tiles.keys()].every(x=>x.faces.length<2||idx(x));
    deckFlip.hidden=![...tiles.keys()].some(x=>x.faces.length>1);
