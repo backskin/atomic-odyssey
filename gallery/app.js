@@ -29,10 +29,11 @@ const hwTabs=$('tabs').innerHTML;
 const radioCards=cards.map(c=>({...c,cat:'radio',title:c.code+' · '+c.name,label:c.note,text:c.body,faces:[c.id,c.id[0]+'-back']}));
 const isRadio=()=>Object.hasOwn(radioTabs,group);
 // catalog-v1
-const catalogs={'all-postcards':'Открытки','all-sheets':'Листы сценариев','all-stands':'Стенды'};
+const catalogs={'all-postcards':'Открытки','all-sheets':'Листы сценариев','all-stands':'Стенды','all-hexes':'Гексы местности'};
 const inCatalog=()=>Object.hasOwn(catalogs,group);
 const allStands=()=>[hw,nv,...extras.values()].flatMap(s=>s.cards.filter(c=>c.cat==='stands'));
-const collection=()=>group==='all-stands'?allStands():inCatalog()?window.publicSet.filter(x=>group==='all-'+x.cat):isRadio()?radioCards:data.cards;
+const allHexes=()=>[nv,hw,...extras.values()].flatMap(s=>s.cards.filter(c=>c.cat==='hexes')).sort((a,b)=>a.id.localeCompare(b.id));
+const collection=()=>group==='all-hexes'?allHexes():group==='all-stands'?allStands():inCatalog()?window.publicSet.filter(x=>group==='all-'+x.cat):isRadio()?radioCards:data.cards;
 function useModule(){
  const radio=isRadio();
  const subset=$('subset');
@@ -48,7 +49,7 @@ function useModule(){
    $('types').hidden=$('types').previousElementSibling.hidden=true;
    $('search').placeholder='Сценарий или фракция';
    $('search').setAttribute('aria-label',$('search').placeholder);
-   $('tabs').innerHTML='<a href="#all-postcards">Открытки</a><a href="#all-sheets">Листы</a><a href="#all-stands">Стенды</a>';
+   $('tabs').innerHTML='<a href="#all-postcards">Открытки</a><a href="#all-sheets">Листы</a><a href="#all-stands">Стенды</a><a href="#all-hexes">Гексы</a>';
    return;
  }
  $('trail').textContent=radio?'Радио Пустоши':extra?extra.title:isNV?'Пустошь Мохаве':'Голливудская пустошь';
@@ -111,6 +112,7 @@ async function init([x,y]){
    $(e.module?'moreModules':'moreScenarios').append(a);
  }
  hw=x;nv=y;data=hw;
+ if($('hexTotal'))$('hexTotal').textContent=allHexes().length;
  if($('standTotal'))$('standTotal').textContent=allStands().length;
  for(const c of nv.cards)c.m=0;
  reader=createReader();

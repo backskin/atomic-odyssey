@@ -386,7 +386,7 @@ const tiles = new Map();
  deckFlip.id='flip';$('tools').append(deckFlip,paired);
  const stage=$('stage'),stack=[],faceUrls=new Map();
  let active=null,first=false;
- const locationOf=x=>group==='all-stands'||x.raw?.thumbs||x.cat==='radio'?group:(isRadio()||inCatalog()?'all':group);
+ const locationOf=x=>group==='all-stands'||group==='all-hexes'||x.raw?.thumbs||x.cat==='radio'?group:(isRadio()||inCatalog()?'all':group);
  const stateUrl=x=>'#'+sectionHash(locationOf(x))+'/'+encodeURIComponent(x.code)+(idx(x)===2?'/3':idx(x)?'/back':'');
  function updateTools(){
    const allBack=[...tiles.keys()].every(x=>x.faces.length<2||idx(x));
