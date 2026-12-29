@@ -1,0 +1,4 @@
+@import url("https://giscus.app/themes/dark.css");
+.gsc-reactions, .gsc-comment-reactions, .gsc-upvote-button, .gsc-reactions-menu,
+.gsc-direct-reaction-buttons, .gsc-social-reaction-summary-item {display:none!important}
+.gsc-comment-content {overflow-wrap:anywhere}

@@ -43,8 +43,8 @@ const feedback=(()=>{
    const params=new URLSearchParams({
      origin:location.origin+location.pathname,backLink:current.url,
      repo,repoId:'R_kgDOWSRrqg',category:'General',categoryId:'DIC_kwDOWSRrqs4DOq_1',
-     term:'[AO-'+current.key+']',description:current.title,strict:'1',theme:'dark',
-     reactionsEnabled:'1',emitMetadata:'1',inputPosition:'top',session:session()
+     term:'[AO-'+current.key+']',description:current.title,strict:'1',theme:'https://backskin.github.io/atomic-odyssey/gallery/discussion.css?v=8',
+     reactionsEnabled:'0',emitMetadata:'1',inputPosition:'bottom',session:session()
    });
    frame=document.createElement('iframe');
    frame.title='Комментарии к компоненту';frame.allow='clipboard-write';
