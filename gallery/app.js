@@ -59,9 +59,10 @@ function useModule(){
  $('search').placeholder=radio?'Поиск по передачам':'Поиск по сценарию';
  $('search').setAttribute('aria-label',$('search').placeholder);
  $('tabs').innerHTML=radio?Object.entries(radioTabs).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join(''):hwTabs.replace(/href="#(\w+)"/g,(_,k)=>'href="#'+sectionHash(k)+'"');
+ if(isNV&&data.setup)$('tabs').querySelector('[href="#mojave-rules"]').textContent='Подготовка';
  if(!radio){
   for(const [k,show] of Object.entries({
-   quest:!extra||[1,3,4,5].includes(extra.m),rules:!!data.memo,plot:!isNV&&(!extra||hasGraph(data)),
+   quest:!extra||[1,3,4,5].includes(extra.m),rules:!!data.memo||!!data.setup,plot:!isNV&&(!extra||hasGraph(data)),
    cards:data.cards.some(c=>cardTypes.includes(c.cat)),tokens:data.cards.some(c=>tokenTypes.includes(c.cat))
   }))if(!show)$('tabs').querySelector('[href="#'+sectionHash(k)+'"]')?.remove()
  }
@@ -70,7 +71,7 @@ function useModule(){
  $('types').previousElementSibling.hidden=radio;
 }
 const mediaBase=(window.extraMediaBase||'./').replace(/\/?$/,'/');
-const path=(c,i=0,small=false)=>c.keyBeforeG2&&!i?'mojave-g2/'+c.faces[0]:c.previews?(small?c.previews:c.faces)[i]:c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png?v=jack-cd1f6f':(c.m===0?'mojave/':extras.has(c.m)?mediaBase+'set'+(c.mediaSet??c.m)+'/':'hollywood/')+c.faces[i]+(small?'-small':'')+'.webp';
+const path=(c,i=0,small=false)=>c.keyBeforeG2&&!i?'mojave-g2/'+c.faces[0]+'?v='+c.revision:c.backRev&&i===1?'mojave-g2/'+c.faces[1]+(small?'-small':'')+'.webp?v='+c.backRev:c.previews?(small?c.previews:c.faces)[i]:c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png?v=jack-cd1f6f':(c.m===0?'mojave/':extras.has(c.m)?mediaBase+'set'+(c.mediaSet??c.m)+'/':'hollywood/')+c.faces[i]+(small?'-small':'')+'.webp';
 const fold=x=>{document.body.classList.toggle('fold',x);$('fold').setAttribute('aria-expanded',String(!x));$('sidebar').inert=x};
 fold(mobile.matches); mobile.onchange=()=>fold(mobile.matches);
 $('fold').onclick=()=>fold(!document.body.classList.contains('fold'));$('shade').onclick=()=>fold(true);
@@ -92,10 +93,10 @@ new ResizeObserver(()=>{ $('content').style.setProperty('--bar-height',$('tools'
 
 async function init([x,y]){
  questEdges=await fetch('quest-links.json?v=2').then(r=>r.json()).catch(()=>null);
- const entries=await fetch('ready.json?v=ao7840485494cf337e').then(r=>r.json());
+ const entries=await fetch('ready.json?v=g2b1f813a').then(r=>r.json());
  const bundles=await Promise.allSettled(entries.map(async e=>{
    if(!Number.isInteger(e.m)||e.m===18)throw Error('Неверный номер набора');
-   const r=await fetch('set'+e.m+'.json?v=ao7840485494cf337e');
+   const r=await fetch('set'+e.m+'.json?v=g2b1f813a');
    if(!r.ok)throw Error('Нет набора '+e.m);
    const set=await r.json();
    if(!set.cards.length)throw Error('Пустой набор '+e.m);
@@ -278,6 +279,7 @@ function render(){
    return
  }
  if(plot){shown=data.cards.filter(c=>/^H\d\d$/.test(c.id));if(graphBuilt!==true){window.renderGraph($('graph'),openCard);graphBuilt=true}return}
+ if(rules&&data.setup){shown=data.cards;list.innerHTML=data.setup.map(([heading,body])=>'<h3>'+esc(heading)+'</h3><p>'+esc(body)+'</p>').join('');return}
  if(rules){
   shown=data.cards;list.innerHTML=data.memo.split(/\n+/).filter(Boolean).map(s=>{let t=s.startsWith('#')?'h3':'p';return '<'+t+'>'+esc(s.replace(/^#+ /,'')).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/(?:NV|H)\d{2}(?:-[vcg])?/g,k=>k==='NV21'?'<a href="#mojave/section/quests" style="color:var(--sand)">NV21</a>':'<a style="color:var(--sand);text-decoration:underline" href="#'+sectionHash('rules')+'/'+k+'">'+k+'</a>')+'</'+t+'>'}).join('');return
  }
@@ -359,6 +361,6 @@ for(const [id,key] of [['bigger','+'],['smaller','-'],['zoom','0']])$(id).onclic
 function notice(b,msg){const old=b.textContent;b.textContent=msg;setTimeout(()=>b.textContent=old,1800)}
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);notice($('share'),'Готово')}catch{prompt('Ссылка на карту',location.href)}};
 Promise.all(['hollywood','mojave'].map(async name=>{
- try{const response=await fetch(name+'.json?v=ao7840485494cf337e');if(!response.ok)throw Error(name);return await response.json()}
+ try{const response=await fetch(name+'.json?v=g2b1f813a');if(!response.ok)throw Error(name);return await response.json()}
  catch(error){if(name==='hollywood')throw error;$('nvHome').hidden=true;return {cards:[],relations:[],memo:''}}
 })).then(init).catch(e=>{console.error(e);list.textContent='Не удалось открыть галерею. Обновите страницу.'})
