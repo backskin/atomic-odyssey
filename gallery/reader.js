@@ -178,7 +178,7 @@ const cardPaths = (() => {
         if (x.faces[0].rect)
             return 'В этой сюжетной линии предыдущая карта не указана.';
         if (x.cat === 'encounters') {
-            const intro = x.m === 6 && !x.group.startsWith('Короткие') ? 'Начало приключения «' + x.group + '». ' : '';
+            const intro = x.m === 6 && x.raw.mediaSet !== 10 && !x.group.startsWith('Короткие') ? 'Начало приключения «' + x.group + '». ' : '';
             return intro + (['Пустошь', 'Поселение'].includes(x.type) ? 'Встреча из колоды «' + x.type + '».' : 'Самостоятельная встреча.');
         }
         return 'Предыдущая карта не указана.';
@@ -386,7 +386,7 @@ const tiles = new Map();
  deckFlip.id='flip';$('tools').append(deckFlip,paired);
  const stage=$('stage'),stack=[],faceUrls=new Map();
  let active=null,first=false;
- const locationOf=x=>group==='all-stands'||group==='all-hexes'||x.raw?.thumbs||x.cat==='radio'?group:(isRadio()||inCatalog()?'all':group);
+ const locationOf=x=>group==='all-references'||group==='all-stands'||x.m===20&&x.raw.aid||group==='all-hexes'||x.raw?.thumbs||x.cat==='radio'?group:(isRadio()||inCatalog()?'all':group);
  const stateUrl=x=>'#'+sectionHash(locationOf(x))+'/'+encodeURIComponent(x.code)+(idx(x)===2?'/3':idx(x)?'/back':'');
  function updateTools(){
    const allBack=[...tiles.keys()].every(x=>x.faces.length<2||idx(x));
@@ -478,7 +478,7 @@ function stand(wrap,im,wide){
     const state=x.cat==='tokens'&&x.code==='Заражён';
     const special=x.cat==='special';
     if(!(perk||small||state||special||back||['quests','encounters','errata','branches','references'].includes(x.cat)))return img;
-    const [w,h,r]=state?[16,16,8]:special?[13,16,4.2]:perk?[63,41,2.5]:small?[41,63,2.5]:[57,89,3.2];
+    const [w,h,r]=x.raw.aid?[70,120,3]:state?[16,16,8]:special?[13,16,4.2]:perk?[63,41,2.5]:small?[41,63,2.5]:[57,89,3.2];
     const box=make('span',img.className+' printFrame'+(state?' stateCoin':''));
     box.style.setProperty('--paper',w/h);
     box.style.borderRadius=(100*r/w)+'% / '+(100*r/h)+'%';

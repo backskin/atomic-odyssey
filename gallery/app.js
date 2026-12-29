@@ -29,18 +29,19 @@ const hwTabs=$('tabs').innerHTML;
 const radioCards=cards.map(c=>({...c,cat:'radio',title:c.code+' · '+c.name,label:c.note,text:c.body,faces:[c.id,c.id[0]+'-back']}));
 const isRadio=()=>Object.hasOwn(radioTabs,group);
 // catalog-v1
-const catalogs={'all-postcards':'Открытки','all-sheets':'Листы сценариев','all-stands':'Стенды','all-hexes':'Гексы местности'};
+const catalogs={'all-postcards':'Открытки','all-sheets':'Листы сценариев','all-stands':'Стенды','all-hexes':'Гексы местности','all-references':'Памятки состава'};
 const inCatalog=()=>Object.hasOwn(catalogs,group);
 const allStands=()=>[hw,nv,...extras.values()].flatMap(s=>s.cards.filter(c=>c.cat==='stands'));
 const allHexes=()=>[nv,hw,...extras.values()].flatMap(s=>s.cards.filter(c=>c.cat==='hexes')).sort((a,b)=>a.id.localeCompare(b.id));
-const collection=()=>group==='all-hexes'?allHexes():group==='all-stands'?allStands():inCatalog()?window.publicSet.filter(x=>group==='all-'+x.cat):isRadio()?radioCards:data.cards;
+let aids=[];
+const collection=()=>group==='all-references'?aids:group==='all-hexes'?allHexes():group==='all-stands'?allStands():inCatalog()?window.publicSet.filter(x=>group==='all-'+x.cat):isRadio()?radioCards:data.cards;
 function useModule(){
  const radio=isRadio();
  const subset=$('subset');
  subset.hidden=!extra||![6,21,22].includes(extra.m);
  subset.replaceChildren();
  if(!subset.hidden){
-   subset.add(new Option(extra.m===21?'Все истории':extra.m===6?'Все приключения':'Все наборы',''));
+   subset.add(new Option(extra.m===21?'Все истории':extra.m===6?'Все приключения и встречи':'Все наборы',''));
    for(const name of new Set(extra.cards.map(x=>x.group).filter(Boolean)))subset.add(new Option(name,name));
    subset.onchange=render;
  }
@@ -49,7 +50,7 @@ function useModule(){
    $('types').hidden=$('types').previousElementSibling.hidden=true;
    $('search').placeholder='Сценарий или фракция';
    $('search').setAttribute('aria-label',$('search').placeholder);
-   $('tabs').innerHTML='<a href="#all-postcards">Открытки</a><a href="#all-sheets">Листы</a><a href="#all-stands">Стенды</a><a href="#all-hexes">Гексы</a>';
+   $('tabs').innerHTML='<a href="#all-postcards">Открытки</a><a href="#all-sheets">Листы</a><a href="#all-stands">Стенды</a><a href="#all-hexes">Гексы</a><a href="#all-references">Памятки</a>';
    return;
  }
  $('trail').textContent=radio?'Радио Пустоши':extra?extra.title:isNV?'Пустошь Мохаве':'Голливудская пустошь';
@@ -67,7 +68,7 @@ function useModule(){
  $('types').previousElementSibling.hidden=radio;
 }
 const mediaBase=(window.extraMediaBase||'./').replace(/\/?$/,'/');
-const path=(c,i=0,small=false)=>c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png?v=jack-cd1f6f':(c.m===0?'mojave/':extras.has(c.m)?mediaBase+'set'+(c.mediaSet??c.m)+'/':'hollywood/')+c.faces[i]+(small?'-small':'')+'.webp';
+const path=(c,i=0,small=false)=>c.aid?(small?c.previews:c.faces)[i]:c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png?v=jack-cd1f6f':(c.m===0?'mojave/':extras.has(c.m)?mediaBase+'set'+(c.mediaSet??c.m)+'/':'hollywood/')+c.faces[i]+(small?'-small':'')+'.webp';
 const fold=x=>{document.body.classList.toggle('fold',x);$('fold').setAttribute('aria-expanded',String(!x));$('sidebar').inert=x};
 fold(mobile.matches); mobile.onchange=()=>fold(mobile.matches);
 $('fold').onclick=()=>fold(!document.body.classList.contains('fold'));$('shade').onclick=()=>fold(true);
@@ -88,10 +89,10 @@ resizeGrid();
 new ResizeObserver(()=>{ $('content').style.setProperty('--bar-height',$('tools').offsetHeight+'px') }).observe($('tools'));
 
 async function init([x,y]){
- const entries=await fetch('ready.json?v=pleiades-1').then(r=>r.json());
+ const entries=await fetch('ready.json?v=united-1').then(r=>r.json());
  const bundles=await Promise.allSettled(entries.map(async e=>{
    if(!Number.isInteger(e.m)||e.m===18)throw Error('Неверный номер набора');
-   const r=await fetch('set'+e.m+'.json?v=feedback-1');
+   const r=await fetch('set'+e.m+'.json?v=united-1');
    if(!r.ok)throw Error('Нет набора '+e.m);
    const set=await r.json();
    if(!set.cards.length)throw Error('Пустой набор '+e.m);
@@ -112,6 +113,14 @@ async function init([x,y]){
    $(e.module?'moreModules':'moreScenarios').append(a);
  }
  hw=x;nv=y;data=hw;
+ aids=await fetch('aids.json?v=1').then(r=>r.json());
+ for(const aid of aids){
+   const deck=aid.m===0?nv.cards:aid.m===2?hw.cards:aid.m===20?radioCards:extras.get(aid.m)?.cards;
+   if(deck)deck.push(aid);
+ }
+ $('aidTotal').textContent=aids.length;
+ $('postTotal').textContent=window.publicSet.filter(c=>c.cat==='postcards').length;
+ $('sheetTotal').textContent=window.publicSet.filter(c=>c.cat==='sheets').length;
  if($('hexTotal'))$('hexTotal').textContent=allHexes().length;
  if($('standTotal'))$('standTotal').textContent=allStands().length;
  for(const c of nv.cards)c.m=0;
@@ -143,7 +152,8 @@ function route(){
    if(legacy?.cat==='postcards')id='postcard-'+id;
    if(legacy?.cat==='sheets')id=extras.get(3)?.cards.filter(c=>c.cat==='sheets')[Number(id.split('-').pop())]?.id||id;
  }
- const raw=routeKey==='steel'?'set3':routeKey;
+ const legacySpecial=/^set10(?:-|$)/.test(routeKey);
+ const raw=routeKey==='steel'?'set3':legacySpecial?routeKey.replace('set10','set6'):routeKey;
  const nextNV=raw==='mojave'||raw.startsWith('mojave-');
  const nextSet=/^set(\d+)(?:-(.+))?$/.exec(raw);
  const selected=nextSet?extras.get(Number(nextSet[1]))||null:null;
@@ -154,6 +164,8 @@ function route(){
  if(!extra&&!isNV)valid.push(...Object.keys(catalogs),...Object.keys(radioTabs));
  const section=valid.includes(key)&&!(extra&&key==='plot'&&!hasGraph(extra))?key:'all';
  if(changed||group!==section){group=section;useModule();$('search').value='';render()}
+ if(raw==='set6'&&!id&&!legacySpecial&&$('subset').value){$('subset').value='';render()}
+ if(legacySpecial&&!id){$('subset').value='Особые встречи';render()}
  if(id)id=canonicalId(id);
  if(id&&collection().some(c=>c.id===id))reader.open(collection().find(c=>c.id===id),back==='back'?1:back==='3'?2:back==='starter'?'starter':0);else viewer.close()
 }
@@ -184,12 +196,12 @@ function render(){
   shown=data.cards;list.innerHTML=data.memo.split(/\n+/).filter(Boolean).map(s=>{let t=s.startsWith('#')?'h3':'p';return '<'+t+'>'+esc(s.replace(/^#+ /,'')).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/(?:NV|H)\d{2}/g,k=>'<a style="color:var(--sand);text-decoration:underline" href="#'+sectionHash('rules')+'/'+k+'">'+k+'</a>')+'</'+t+'>'}).join('');return
  }
  const q=clean(canonicalId($('search').value.trim())).replace(/^н(?=\d)/,'h');
- const cats=inCatalog()?[group.slice(4)]:isRadio()?['radio']:group==='all'?Object.keys(sections):group==='cards'?cardTypes:group==='tokens'?tokenTypes:group==='markers'?['tokens']:[group];
+ const cats=inCatalog()?[group.slice(4)]:isRadio()?(group==='radio'?['radio','references']:['radio']):group==='all'?Object.keys(sections):group==='cards'?cardTypes:group==='tokens'?tokenTypes:group==='markers'?['tokens']:[group];
  shown=[];list.replaceChildren();
  for(const cat of cats){
   const arr=collection().filter(c=>{
    if(c.cat!==cat)return false;
-   if($('subset').value&&c.group!==$('subset').value)return false;
+   if(!$('subset').hidden&&$('subset').value&&c.group!==$('subset').value)return false;
    if(cat==='radio'){
     const deck=group.split('-')[1];
     const mix=(c.id[0]==='a')===(Number(c.id.slice(1))%2===1)?'x':'y';
@@ -210,7 +222,9 @@ function render(){
    reader.mount(c,a);section.lastChild.append(a)
   }list.append(section)
  }
- $('count').textContent='Найдено '+shown.length;
+ const backs=extra?.m===6?shown.filter(x=>x.cat==='backs').length:0;
+ const aidCount=shown.filter(x=>x.aid).length;
+ $('count').textContent=backs&&shown.length>backs?'Карт '+(shown.length-backs-aidCount)+' · Рубашек '+backs+(aidCount?' · Памятка':''):'Найдено '+shown.length;
  if(!shown.length)list.innerHTML='<p>Совпадений в этом разделе нет. Попробуйте другой запрос или откройте вкладку «Всё».</p>'
 }
 function openCard(id){const c=collection().find(x=>x.id===id);if(c)reader.open(c)}
