@@ -2,14 +2,48 @@
 (()=>{
 const vendor=new URL('vendor/dagre.min.js',document.currentScript.src);
 if(!window.dagre){const lib=document.createElement('script');lib.src=vendor.href;lib.onload=()=>window.dispatchEvent(new Event('questlayout'));document.head.append(lib)}
+// PrintFormat.TRIM and trim_cq._geometry. Explicit pixel cuts preserve asymmetric
+// 42/43 px margins. Never subtract bleed from a finished face or a scan atlas.
+window.questFaceCut=function(W,H,cat,format){
+ const story=cat==='quests'||cat==='encounters',small=cat==='items';
+ if(story&&W===893&&H===1346)return [42,42,808,1261,W,H];
+ if(story&&W===808&&H===1261)return null;
+ if(story&&W===1488&&H===2244)return [71,71,1346,2102,W,H];
+ if(small&&W===740&&H===1087)return [47,47,646,992,W,H];
+ if(small&&W===1110&&H===1630)return [71,71,968,1488,W,H];
+ if(small&&W===3316&&H===4746)return [325,325,2666,4096,W,H];
+ if(!format)return null;
+ const [tw,th,bw,bh]=format;
+ const w=Math.round(W*tw/bw),h=Math.round(H*th/bh);
+ return [Math.floor((W-w)/2),Math.floor((H-h)/2),w,h,W,H]
+};
+window.questVariant=id=>({'NV21-v':'NV21 🛡','NV21-c':'NV21 ★','NV21-g':'NV21 🤖'}[id]);
+window.questModalTitle=(el,id)=>{
+ const text=window.questVariant(id);
+ if(!text)return;
+ const [before,after]=el.textContent.split(text);
+ if(after===undefined)return;
+ const code=document.createElement('span');code.textContent=text;
+ code.style.fontFamily='QuestSigns,'+getComputedStyle(el).fontFamily;
+ el.replaceChildren(before,code,after)
+};
 const style=document.createElement('style');
 style.textContent=`
+@font-face{font-family:QuestSigns;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+1F6E1,U+2605,U+1F916;font-weight:100 900;font-display:swap}
+.qv .qbar select,.qv .qbar option,.qv .qnode b,.qv .qtag b,.qv .qedge b{font-family:QuestSigns,demi,Arial,sans-serif}
+@supports (appearance:base-select){
+ .qv .qbar select,.qv .qbar select::picker(select){appearance:base-select}
+ .qv .qbar select{align-items:center}
+ .qv .qbar select::picker(select){background:#17282b;color:var(--ink);border:1px solid #415759;max-height:55dvh;max-width:min(480px,95vw);font:600 13px QuestSigns,demi,Arial,sans-serif}
+ .qv .qbar option{white-space:normal;overflow-wrap:anywhere;padding:8px}
+ .qv .qbar option:checked,.qv .qbar option:hover{background:#ffcf80;color:#142223}
+}
 .qv{container-type:inline-size;color:var(--ink);font:500 14px demi,Arial,sans-serif;min-width:0;--qline:var(--line);--qpanel:#101b1e}
 .qv *{box-sizing:border-box}
 .qv .qgrid{height:var(--qh,calc(100dvh - 118px));min-height:500px;display:grid;grid-template-columns:minmax(235px,1fr) minmax(270px,1.3fr) minmax(220px,.9fr);gap:16px;padding:8px 0}
 .qv .qgrid>*{min-width:0;min-height:0}
 .qv .qtop,.qv .qbar,.qv .qfoot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.qv .qbar{flex-wrap:nowrap}
+.qv .qbar{flex-wrap:nowrap;min-width:0}
 .qv button,.qv select{color:var(--ink);font:600 13px demi,Arial,sans-serif;height:34px;padding:0 10px;background:#203135;border:1px solid #415759;border-radius:5px;cursor:pointer;min-width:0}
 .qv button:disabled{opacity:.38;cursor:default}
 .qv button:not(:disabled):hover,.qv select:hover{border-color:var(--green);color:var(--green)}
@@ -27,10 +61,10 @@ style.textContent=`
 .qv .qlegend{display:flex;flex-wrap:wrap;gap:5px 13px;font-size:12px;color:#b1ebd2}
 .qv .qlegend span:before{content:'●';margin-right:5px}
 .qv .qlegend span:nth-child(2){color:#ffdc99}.qv .qlegend span:nth-child(3){color:#bddcf5}
-.qv .qreader{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+.qv .qreader{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
 .qv .qbar select{flex:1;width:0;max-width:none;text-overflow:ellipsis}
 .qv .qbar button,.qv .qtop button{font-size:17px;width:34px;padding:0}
-.qv .qpic{display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+.qv .qpic{min-width:0;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
 .qv button.qimage{display:block;position:relative;overflow:hidden;width:auto;height:auto;max-height:100%;max-width:100%;border:none;padding:0;border-radius:5% / 3.2%;box-shadow:0 6px 18px #0005;background:transparent;cursor:zoom-in}
 .qv .qimage img{display:block;max-width:none;max-height:none;object-fit:contain}
 .qv .qfoot{justify-content:center}
@@ -94,7 +128,7 @@ window.mountQuest=function(host,opts){
  const cards=opts.cards.filter(c=>opts.includeAll||story(c)||included.has(String(c.id)));
  if(!cards.length){add(root,'p','','Нет карт квеста');return}
  const ids=cards.map(c=>String(c.id));
- const caption=id=>({'NV21-v':'NV21 НКР','NV21-c':'NV21 ★','NV21-g':'NV21 ⚙'}[id])||(/^sheet/.test(id)?'Лист '+id.slice(5).replace('-Лицо',''):id);
+ const caption=id=>window.questVariant(id)||(/^sheet/.test(id)?'Лист '+id.slice(5).replace('-Лицо',''):id);
  const origin=ids.find(k=>/^(NV|H|FT|D|Z|RM)0?1$/.test(k))||ids[0];
  let here=ids.includes(opts.start)?opts.start:origin,reverse=false,zoom=1,backstack=[];
  const grid=add(root,'div','qgrid'),map=add(grid,'div','qmap'),top=add(map,'div','qtop');
@@ -138,7 +172,7 @@ window.mountQuest=function(host,opts){
   function node(parent,id){
    const c=byId.get(id),b=btn(parent,'qnode','',caption(id)+' · '+c.title,()=>{visit(id);if(dialog.open)dialog.close()});
    b.dataset.cat=c.cat;b.setAttribute('aria-current',String(id===here));
-   add(b,'b','',caption(id));add(b,'span','',names.get(id)||c.title);return b
+   add(b,'b','',caption(id));add(b,'span','',id.startsWith('NV21-')?c.title:names.get(id)||c.title);return b
   }
   if(dialog.open&&g&&window.dagre){
    const layout=new dagre.graphlib.Graph().setGraph({rankdir:'TB',nodesep:24,ranksep:50,marginx:20,marginy:20}).setDefaultEdgeLabel(()=>({}));
@@ -175,16 +209,20 @@ window.mountQuest=function(host,opts){
  pan.onpointerup=pan.onlostpointercapture=()=>drag=null;
  function place(target,c,full){
    const image=add(target,'img');image.alt=c.title;image.draggable=false;
-   const rect=!reverse&&c.rect;
+   const rect=reverse?c.backRect:c.rect,trim=reverse?c.backTrim:c.trim;
    image.onload=()=>{
      if(!image.isConnected)return;
-     const [x,y,w,h,aw,ah]=rect||[0,0,image.naturalWidth,image.naturalHeight,image.naturalWidth,image.naturalHeight];
+     const W=image.naturalWidth,H=image.naturalHeight;
+     const [x,y,w,h,aw,ah]=rect||window.questFaceCut(W,H,c.cat,trim)||[0,0,W,H,W,H];
+     const [tw,th,,,radius]=trim||(c.cat==='items'?[41,63,0,0,2.5]:[57,89,0,0,3.2]);
+     target.style.borderRadius=(100*radius/tw)+'% / '+(100*radius/th)+'%';
      const bounds=target.parentNode;
-     const k=Math.min(bounds.clientWidth/w,bounds.clientHeight/h);
+     const frame=bounds.getBoundingClientRect();
+     const k=Math.min(frame.width/w,frame.height/h);
      Object.assign(target.style,{width:w*k+'px',height:h*k+'px'});
      Object.assign(image.style,{width:aw*k+'px',height:ah*k+'px',marginLeft:-x*k+'px',marginTop:-y*k+'px'})
    };
-   image.onerror=()=>{if(!full&&c.thumb&&!rect&&image.getAttribute('src')!==c.thumb)image.src=c.thumb;else image.alt='Не удалось загрузить карту '+c.id};
+   image.onerror=()=>{if(!reverse&&!full&&c.thumb&&!rect&&image.getAttribute('src')!==c.thumb)image.src=c.thumb;else image.alt='Не удалось загрузить карту '+c.id};
    image.src=reverse?c.back:c.src;
    if(image.complete&&image.naturalWidth)image.onload()
  }

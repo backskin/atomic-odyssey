@@ -143,7 +143,7 @@ function createReader(){
  "use strict";
 function printedCardCode(x) {
     if(x.cat==='items')return '';
-    if(x.raw?.variant)return 'NV21 · '+x.raw.variant;
+    if(x.raw?.variant)return window.questVariant(x.code)||'NV21 · '+x.raw.variant;
     if (['quests', 'encounters', 'postcards'].includes(x.cat) && ((x.m === 2 && /^H[1-9]$/.test(x.code)) || (x.m === 3 && /^FT[1-9]$/.test(x.code))))
         return x.code.slice(0, -1) + '0' + x.code.slice(-1);
     return x.code;
@@ -486,6 +486,13 @@ function stand(wrap,im,wide){
     img.className='';img.style.aspectRatio='';
     const reverse=idx(x)>0;
     function fit(){
+       const cut=window.questFaceCut(img.naturalWidth,img.naturalHeight,x.cat);
+       if(cut){
+          const [l,t,w,h,W,H]=cut;
+          box.style.setProperty('--paper',w/h);
+          Object.assign(img.style,{width:100*W/w+'%',height:100*H/h+'%',left:-100*l/w+'%',top:-100*t/h+'%'});
+          return
+       }
        const ratio=img.naturalWidth/img.naturalHeight;
        const bleed=(back&&x.code==='unique'||x.cat==='items'&&reverse)&&Math.abs(ratio-3316/4746)<.002;
        const [sx,sy]=bleed?[3316/2666,4746/4096]:special&&Math.abs(ratio-29/32)<.003?[29/13,2]:[1,1];
@@ -600,6 +607,7 @@ function stand(wrap,im,wide){
     stage.classList.toggle('turned',!first&&turned.has(x.faces[idx(x)]));
     if(q&&compare&&!first){stage.classList.add('paired');stage.append(startArt(q,true))}
     $('title').textContent=first&&q?'Первое задание · '+q.code:((/^(?:NV|H)\d/.test(x.code)?printedCardCode(x)+' · ':x.raw.thumbs?x.raw.label+' · ':'')+x.title);
+    if(!first)window.questModalTitle($('title'),x.code);
     const owner=first&&q ? {...q,m:q.m??window.publicSet.find(c=>'postcard-'+c.id===x.code)?.m??x.m}:x;
     const direct=first&&q&&byId.has(owner.m+'/'+owner.code)
       ? '#'+(owner.m===0?'mojave':owner.m===2?'all':'set'+owner.m)+'/'+encodeURIComponent(owner.code)
