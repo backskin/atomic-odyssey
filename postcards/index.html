@@ -134,7 +134,6 @@ header{flex-wrap:wrap;height:auto;gap:5px;padding-top:8px}
 </main>
 <dialog aria-label="Увеличенное изображение"><button aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button><button id="fit" hidden>Увеличить</button><div id="large"><img class="picture" alt=""></div></dialog>
 <script src="../gallery/catalog-links.js?v=1"></script>
-<script src="../gallery/collection.js?v=shared-2912"></script>
 <script>
 async function readCatalog(){
  const get=async file=>{
@@ -143,10 +142,16 @@ async function readCatalog(){
    return file.endsWith('.json')?response.json():response.text();
  };
  const [html,...sets]=await Promise.all(['index.html','mojave.json','set1.json','hollywood.json','set3.json','set4.json','set5.json'].map(get));
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const catalog=doc.querySelector('script[src^="collection.js"]').getAttribute('src');
+ await new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.onload=resolve;script.onerror=reject;script.src=asset(catalog);document.head.append(script);
+ });
  const media=html.match(/window[.]extraMediaBase="([^"]+)"/)[1];
  connectCatalog(window.publicSet,new Map(sets.map((set,m)=>[m,set])),(c,i,small,m)=>{
    if(c.previews||c.thumbs)return (small?(c.previews||c.thumbs):c.faces)[i];
-   if(c.keyBeforeG2&&!i)return 'mojave-g2/'+c.faces[0];
+   if(c.keyBeforeG2&&!i)return 'mojave-g2/'+c.faces[0]+(c.revision?'?v='+c.revision:'');
    return (m===0?'mojave/':m===2?'hollywood/':media+'set'+m+'/')+c.faces[i]+(small?'-small':'')+'.webp';
  });
 }
