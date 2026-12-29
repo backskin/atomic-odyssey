@@ -77,6 +77,7 @@ const feedback=(()=>{
    if(open&&!frame)mount()
  }
  toggle.onclick=()=>visible(box.hidden);
+ document.getElementById('hideDiscussion').onclick=()=>{visible(false);toggle.focus()};
  document.getElementById('viewer').addEventListener('close',()=>{
    visible(false);clear();current=null;stamp++;toggle.textContent='Комментарии'
  });
