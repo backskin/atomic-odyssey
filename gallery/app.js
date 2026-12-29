@@ -38,6 +38,7 @@ const allStands=()=>[nv,hw,...extras.values()].flatMap(s=>s.cards.filter(c=>c.ca
 const allHexes=()=>[nv,hw,...extras.values()].flatMap(s=>s.cards.filter(c=>c.cat==='hexes')).sort((a,b)=>a.id.localeCompare(b.id));
 let aids=[];
 const collection=()=>globalTypes.get(group)??(group==='all-references'?aids:group==='all-hexes'?allHexes():group==='all-stands'?allStands():inCatalog()?window.publicSet.filter(x=>group==='all-'+x.cat):isRadio()?radioCards:data.cards);
+const scenarioIds=new Set([0,1,2,3,4,5]);
 const scenario=()=>!isRadio()&&!inCatalog()&&(!extra||[1,3,4,5].includes(extra.m));
 function readingPath(){
  const tabs=$('tabs');
@@ -45,7 +46,7 @@ function readingPath(){
  if(!scenario())return;
  const steps=[['sheets','Листы сценария','Листы'],['postcards','Открытки'],['quest','Граф квеста','Граф'],['components','Компоненты','Состав']]
    .filter(([k])=>k!=='postcards'||data.cards.some(c=>c.cat===k));
- const active=group==='rules'?'sheets':group==='plot'?'quest':steps.some(([k])=>k===group)?group:'components';
+ const active=group==='plot'?'quest':steps.some(([k])=>k===group)?group:'components';
  const links=Array.from(tabs.children);
  tabs.replaceChildren();
  for(const [i,[k,name,short]] of steps.entries()){
@@ -57,9 +58,9 @@ function readingPath(){
    tabs.append(a)
  }
  for(const a of links){
-   const key=['cards','tokens','rules','plot'].find(k=>a.hash==='#'+sectionHash(k));
+   const key=['cards','tokens','plot'].find(k=>a.hash==='#'+sectionHash(k));
    if(!key)continue;
-   if((key==='rules'&&active==='sheets')||(key==='plot'&&active==='quest')||(['cards','tokens'].includes(key)&&active==='components')){
+   if((key==='plot'&&active==='quest')||(['cards','tokens'].includes(key)&&active==='components')){
      if(key==='plot')a.textContent='Схема связей';
      a.className='detail';tabs.append(a)
    }
@@ -95,10 +96,10 @@ function useModule(){
  $('search').placeholder=radio?'Поиск по передачам':'Поиск по сценарию';
  $('search').setAttribute('aria-label',$('search').placeholder);
  $('tabs').innerHTML=radio?Object.entries(radioTabs).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join(''):hwTabs.replace(/href="#(\w+)"/g,(_,k)=>'href="#'+sectionHash(k)+'"');
- if(isNV&&data.setup)$('tabs').querySelector('[href="#mojave-rules"]').textContent='Подготовка';
+
  if(!radio){
   for(const [k,show] of Object.entries({
-   quest:!extra||[1,3,4,5].includes(extra.m),rules:!!data.memo||!!data.setup,plot:!isNV&&(!extra||hasGraph(data)),
+   quest:!extra||[1,3,4,5].includes(extra.m),rules:!scenario()&&!!data.memo,plot:!isNV&&(!extra||hasGraph(data)),
    cards:data.cards.some(c=>cardTypes.includes(c.cat)),tokens:data.cards.some(c=>tokenTypes.includes(c.cat))
   }))if(!show)$('tabs').querySelector('[href="#'+sectionHash(k)+'"]')?.remove()
  }
@@ -154,7 +155,12 @@ async function init([x,y]){
    $(e.module?'moreModules':'moreScenarios').append(a);
  }
  hw=x;nv=y;data=hw;
- aids=await fetch('aids.json?v=1').then(r=>r.json());
+ // Scenario setup belongs on the sheets. Never inject separate player aids.
+ for(const deck of [nv,hw,...[...extras.values()].filter(d=>scenarioIds.has(d.m))]){
+   deck.cards=deck.cards.filter(c=>!c.aid);
+   delete deck.memo;delete deck.setup;
+ }
+ aids=await fetch('aids.json?v=1').then(r=>r.json()).then(rows=>rows.filter(a=>!scenarioIds.has(a.m)));
  for(const aid of aids){
    const deck=aid.m===0?nv.cards:aid.m===2?hw.cards:aid.m===20?radioCards:extras.get(aid.m)?.cards;
    if(deck)deck.push(aid);
@@ -266,6 +272,8 @@ function route(){
    if(legacy?.cat==='postcards')id='postcard-'+id;
    if(legacy?.cat==='sheets')id=extras.get(3)?.cards.filter(c=>c.cat==='sheets')[Number(id.split('-').pop())]?.id||id;
  }
+ const retired=/^(?:all-references|mojave|all|set[1-5]|cards|mojave-cards|set[1-5]-cards)\/aid-([0-5])(?:\/|$)/.exec(location.hash.slice(1));
+ if(retired){const m=Number(retired[1]);location.replace('#'+(m===0?'mojave-':m===2?'':'set'+m+'-')+'sheets');return}
  const legacySpecial=/^set10(?:-|$)/.test(routeKey);
  const raw=['mojave-plot','mojave-g2quest'].includes(routeKey)?'mojave-quest':routeKey==='steel'?'set3':legacySpecial?routeKey.replace('set10','set6'):routeKey;
  if(raw.startsWith('set7')&&id==='stands-7748ff0489'){location.replace('#set1-stands/'+id+(back?'/'+back:''));return}
@@ -278,6 +286,9 @@ function route(){
  const valid=[...Object.keys(sections),'all','cards','tokens','markers','plot','rules','quest'];
 
  if(!extra&&!isNV)valid.push(...Object.keys(catalogs),...Object.keys(radioTabs));
+ if((!extra||scenarioIds.has(extra.m))&&(key==='rules'||key==='references'||(id==='section'&&back==='references'))){
+   location.replace('#'+sectionHash('sheets'));return
+ }
  const start=(!extra||[1,3,4,5].includes(extra.m))&&key==='all'&&!rawId;
  const section=start?'sheets':key==='components'&&(!extra||[1,3,4,5].includes(extra.m))?'components':valid.includes(key)&&!(key==='quest'&&extra&&![1,3,4,5].includes(extra.m))&&!(extra&&key==='plot'&&!hasGraph(extra))?key:'all';
  const anchor=rawId==='section'?decodeId(back):'';
@@ -341,7 +352,6 @@ function render(){
    return
  }
  if(plot){shown=data.cards.filter(c=>/^H\d\d$/.test(c.id));if(graphBuilt!==true){window.renderGraph($('graph'),openCard);graphBuilt=true}return}
- if(rules&&data.setup){shown=data.cards;list.innerHTML=data.setup.map(([heading,body])=>'<h3>'+esc(heading)+'</h3><p>'+esc(body)+'</p>').join('');return}
  if(rules){
   shown=data.cards;list.innerHTML=data.memo.split(/\n+/).filter(Boolean).map(s=>{let t=s.startsWith('#')?'h3':'p';return '<'+t+'>'+esc(s.replace(/^#+ /,'')).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/(?:NV|H)\d{2}(?:-[vcg])?/g,k=>k==='NV21'?'<a href="#mojave/section/quests" style="color:var(--sand)">NV21</a>':'<a style="color:var(--sand);text-decoration:underline" href="#'+sectionHash('rules')+'/'+k+'">'+k+'</a>')+'</'+t+'>'}).join('');return
  }
