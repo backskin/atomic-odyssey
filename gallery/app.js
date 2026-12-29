@@ -261,9 +261,10 @@ $('content').addEventListener('scroll',()=>{
 },{passive:true});
 
 let fromHistory=false;
-function route(){
+function route(){return galleryLoading.run(showRoute)}
+function showRoute(){
  fromHistory=location.hash.endsWith('/comments');
- if(showComments())return;
+ const feed=showComments();if(feed)return feed;
  if(galleryHome())return;
  const [routeKey,rawId,back]=location.hash.slice(1).split('/');
  let id=decodeId(rawId);
@@ -436,4 +437,4 @@ $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.hr
 Promise.all(['hollywood','mojave'].map(async name=>{
  try{const response=await fetch(name+'.json?v=nv997a67');if(!response.ok)throw Error(name);return await response.json()}
  catch(error){if(name==='hollywood')throw error;$('nvHome').hidden=true;return {cards:[],relations:[],memo:''}}
-})).then(init).catch(e=>{console.error(e);list.textContent='Не удалось открыть галерею. Обновите страницу.'})
+})).then(init).catch(e=>{galleryLoading.finish();console.error(e);list.textContent='Не удалось открыть галерею. Обновите страницу.'})

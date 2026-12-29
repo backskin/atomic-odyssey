@@ -86,7 +86,7 @@ const showComments=(()=>{
    if(!panel){
      panel=node('main');panel.id='historyFeed';
      panel.innerHTML='<div><div class="feedHeading"><h1>История комментариев</h1><button type="button">Обновить</button></div><div role="status"></div><ol></ol><button class="moreComments" hidden>Показать ещё</button></div>';
-     panel.querySelector('button').onclick=load;
+     panel.querySelector('button').onclick=()=>galleryLoading.run(load);
      document.querySelector('main').after(panel)
    }
    document.querySelector('main').hidden=true;
@@ -96,6 +96,6 @@ const showComments=(()=>{
    document.querySelectorAll('#sidebar [aria-current]').forEach(a=>a.removeAttribute('aria-current'));
    $('commentLink').setAttribute('aria-current','page');
    if(mobile.matches)fold(true);
-   panel.hidden=false;load();return true
+   panel.hidden=false;return load()
  }
 })();

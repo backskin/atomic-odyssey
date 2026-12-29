@@ -53,7 +53,8 @@ const feedback=(()=>{
    if(!current||box.hidden)return;
    clear();remember();box.scrollTop=0;
    const hint=document.createElement('p');
-   hint.textContent='Загружаем комментарии…';
+   hint.setAttribute('aria-hidden','true');
+   hint.style.cssText='width:84%;height:14px;border-radius:4px;background:#39534f;box-shadow:0 28px #39534f,0 56px #39534f;margin:18px 0 76px';
    const params=new URLSearchParams({
      origin:location.origin+location.pathname,backLink:current.url,
      repo,repoId:'R_kgDOWSRrqg',category:'General',categoryId:'DIC_kwDOWSRrqs4DOq_1',
