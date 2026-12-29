@@ -1,3 +1,6 @@
+// current routes
+const routeVersion="7840485494cf337e",routeItems=[{"name":"Красный караван · Поселения 1","edition":0,"wide":false,"route":0},{"name":"Красный караван · Поселения 2","edition":0,"wide":false,"route":1},{"name":"Красный караван · Поселения 3","edition":0,"wide":false,"route":2},{"name":"Красный караван · Пустоши 1","edition":0,"wide":false,"route":3},{"name":"Красный караван · Пустоши 2","edition":0,"wide":false,"route":4},{"name":"Красный караван · Пустоши 3","edition":0,"wide":false,"route":5}];Object.assign(items[5],routeItems[0]);items.push(...routeItems.slice(1));
+// end routes
 const $=x=>document.querySelector(x),tabs=[...document.querySelectorAll('nav button')],dlg=$('dialog')
 const editions=['Атомная Одиссея','Базовая игра','Новая Калифорния']
 let tab=0,shown=[],index=0,current,all=0
@@ -15,7 +18,7 @@ function model(i,host,big){
   edge.style.cssText='position:absolute;background:linear-gradient(90deg,#e1ceb0,#96826c 35%,#b79f82 85%,#f4ead9);bottom:-79px;left:-3.5px;width:7px;height:'+(h-16)+'px;transform:translateX('+(dir*w/2)+'px) rotateY(90deg)'
   card.append(edge)
  }
- for(let j=0;j<2;j++)card.insertAdjacentHTML('beforeend','<img alt="" draggable="false" src="'+i+'-'+j+'.webp?v=35399863f06f24a3" style="transform:rotateY('+180*j+'deg) translateZ(3.55px) scale(.25)">')
+ for(let j=0;j<2;j++)card.insertAdjacentHTML('beforeend','<img alt="" draggable="false" src="'+(item.route?'../gallery/caravan/'+item.route+'-'+j+'.webp?v='+routeVersion:i+'-'+j+'.webp?v=57db30df37de7026')+'" style="transform:rotateY('+180*j+'deg) translateZ(3.55px) scale(.25)">')
  for(let k=0;k<2;k++)card.insertAdjacentHTML('beforeend','<div class="lip" style="transform:rotateY('+180*k+'deg) translateZ(5px)"></div>')
  for(let k=0;k<6;k++)rig.insertAdjacentHTML('beforeend','<div class="disk '+(k===5?'lower':'')+'" style="top:'+(24+2*k)+'px"></div>')
  host.append(scene)
@@ -48,7 +51,7 @@ function render(){
  const grid=$('#grid');grid.replaceChildren();shown=[]
  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
  items.forEach((item,i)=>{
-  let type=item.wide?2:item.name==='Красный караван'?3:1
+  let type=item.wide?2:item.route!==undefined?3:1
   if(tab&&tab!==type||+$('select').value>=0&&+$('select').value!==item.edition)return
   const el=document.createElement('button');el.className='tile';grid.append(el)
   let m=model(i,el,false);m.i=i;let k=shown.length;shown.push(m)

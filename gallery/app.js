@@ -92,10 +92,10 @@ new ResizeObserver(()=>{ $('content').style.setProperty('--bar-height',$('tools'
 
 async function init([x,y]){
  questEdges=await fetch('quest-links.json?v=2').then(r=>r.json()).catch(()=>null);
- const entries=await fetch('ready.json?v=unified4').then(r=>r.json());
+ const entries=await fetch('ready.json?v=ao7840485494cf337e').then(r=>r.json());
  const bundles=await Promise.allSettled(entries.map(async e=>{
    if(!Number.isInteger(e.m)||e.m===18)throw Error('Неверный номер набора');
-   const r=await fetch('set'+e.m+'.json?v=unified4');
+   const r=await fetch('set'+e.m+'.json?v=ao7840485494cf337e');
    if(!r.ok)throw Error('Нет набора '+e.m);
    const set=await r.json();
    if(!set.cards.length)throw Error('Пустой набор '+e.m);
@@ -358,6 +358,6 @@ for(const [id,key] of [['bigger','+'],['smaller','-'],['zoom','0']])$(id).onclic
 function notice(b,msg){const old=b.textContent;b.textContent=msg;setTimeout(()=>b.textContent=old,1800)}
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);notice($('share'),'Готово')}catch{prompt('Ссылка на карту',location.href)}};
 Promise.all(['hollywood','mojave'].map(async name=>{
- try{const response=await fetch(name+'.json?v=unified4');if(!response.ok)throw Error(name);return await response.json()}
+ try{const response=await fetch(name+'.json?v=ao7840485494cf337e');if(!response.ok)throw Error(name);return await response.json()}
  catch(error){if(name==='hollywood')throw error;$('nvHome').hidden=true;return {cards:[],relations:[],memo:''}}
 })).then(init).catch(e=>{console.error(e);list.textContent='Не удалось открыть галерею. Обновите страницу.'})
