@@ -1,0 +1,24 @@
+name: Gallery discussions
+on:
+  discussion:
+    types: [created, edited, deleted, category_changed, transferred]
+  discussion_comment:
+    types: [created, edited, deleted]
+  workflow_dispatch:
+permissions:
+  discussions: read
+  contents: write
+concurrency:
+  group: gallery-discussions
+  cancel-in-progress: false
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Refresh public comments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/contents/.github/gallery_comments.py?ref=$GITHUB_SHA" --header 'Accept: application/vnd.github.raw+json' > "$RUNNER_TEMP/gallery_comments.py"
+          python "$RUNNER_TEMP/gallery_comments.py"
