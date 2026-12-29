@@ -486,7 +486,14 @@ function stand(wrap,im,wide){
     img.className='';img.style.aspectRatio='';
     const reverse=idx(x)>0;
     function fit(){
-       const cut=window.questFaceCut(img.naturalWidth,img.naturalHeight,x.cat);
+       const W=img.naturalWidth,H=img.naturalHeight;
+       // Select thumbnail cuts by source type AND side. Two different originals
+       // use a 463x680 preview with different trim rectangles.
+       const kit=x.cat==='kits'||x.cat==='people';
+       const format=!full&&kit&&W===463&&H===680?(reverse?[1040,1598,1194,1752]:[646,992,740,1087]):
+          !full&&kit&&W===453&&H===680?[1040,1598,1152,1728]:
+          !full&&small&&reverse&&W===475&&H===680?[2666,4096,3316,4746]:null;
+       const cut=format?[W*(1-format[0]/format[2])/2,H*(1-format[1]/format[3])/2,W*format[0]/format[2],H*format[1]/format[3],W,H]:window.questFaceCut(W,H,x.cat);
        if(cut){
           const [l,t,w,h,W,H]=cut;
           box.style.setProperty('--paper',w/h);
@@ -497,7 +504,7 @@ function stand(wrap,im,wide){
        const bleed=(back&&x.code==='unique'||x.cat==='items'&&reverse)&&Math.abs(ratio-3316/4746)<.002;
        const [sx,sy]=bleed?[3316/2666,4746/4096]:special&&Math.abs(ratio-29/32)<.003?[29/13,2]:[1,1];
        if(bleed)box.style.setProperty('--paper',2666/4096);
-       else if(!state&&sx===1&&Math.abs(ratio-w/h)>.012)box.style.setProperty('--paper',ratio);
+       else if(!state&&sx===1)box.style.setProperty('--paper',ratio);
        Object.assign(img.style,{width:100*sx+'%',height:100*sy+'%',left:50-50*sx+'%',top:50-50*sy+'%'});
     }
     img.addEventListener('load',fit,{once:true});

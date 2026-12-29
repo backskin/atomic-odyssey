@@ -71,7 +71,7 @@ function useModule(){
  $('types').previousElementSibling.hidden=radio;
 }
 const mediaBase=(window.extraMediaBase||'./').replace(/\/?$/,'/');
-const path=(c,i=0,small=false)=>c.tracks?.[i]?c.tracks[i]+(small?'-small':'')+'.webp?v=badge684':c.keyBeforeG2&&!i?'mojave-g2/'+c.faces[0]+'?v='+c.revision:c.backRev&&i===1?'mojave-g2/'+c.faces[1]+(small?'-small':'')+'.webp?v='+c.backRev:c.previews?(small?c.previews:c.faces)[i]:c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png?v=jack-cd1f6f':(c.m===0?'mojave/':extras.has(c.m)?mediaBase+'set'+(c.mediaSet??c.m)+'/':'hollywood/')+c.faces[i]+(small?'-small':'')+'.webp';
+const path=(c,i=0,small=false)=>i===1&&c.backSet?mediaBase+'set'+c.backSet+'/'+c.faces[1]+(small?'-small':'')+'.webp':c.tracks?.[i]?c.tracks[i]+(small?'-small':'')+'.webp?v=badge684':c.keyBeforeG2&&!i?'mojave-g2/'+c.faces[0]+'?v='+c.revision:c.backRev&&i===1?'mojave-g2/'+c.faces[1]+(small?'-small':'')+'.webp?v='+c.backRev:c.previews?(small?c.previews:c.faces)[i]:c.thumbs?(small?c.thumbs:c.faces)[i]:c.cat==='radio'?'../radio/img/'+c.faces[i]+(small&&!i?'-sm':'')+'.png?v=jack-cd1f6f':(c.m===0?'mojave/':extras.has(c.m)?mediaBase+'set'+(c.mediaSet??c.m)+'/':'hollywood/')+c.faces[i]+(small?'-small':'')+'.webp';
 const fold=x=>{document.body.classList.toggle('fold',x);$('fold').setAttribute('aria-expanded',String(!x));$('sidebar').inert=x};
 fold(mobile.matches); mobile.onchange=()=>fold(mobile.matches);
 $('fold').onclick=()=>fold(!document.body.classList.contains('fold'));$('shade').onclick=()=>fold(true);
@@ -96,7 +96,7 @@ async function init([x,y]){
  const entries=await fetch('ready.json?v=badge684').then(r=>r.json());
  const bundles=await Promise.allSettled(entries.map(async e=>{
    if(!Number.isInteger(e.m)||e.m===18)throw Error('Неверный номер набора');
-   const r=await fetch('set'+e.m+'.json?v=badge684');
+   const r=await fetch('set'+e.m+'.json?v=alltrim6');
    if(!r.ok)throw Error('Нет набора '+e.m);
    const set=await r.json();
    if(!set.cards.length)throw Error('Пустой набор '+e.m);
@@ -140,7 +140,7 @@ async function init([x,y]){
  document.addEventListener('click',e=>{
   const a=e.target.closest('nav a,#tabs a');if(!a)return;
   if(mobile.matches)fold(true);
-  $('search').value='';if(a.hash===location.hash){anchorKey='';render()}
+  $('search').value='';if(a.hash===location.hash){anchorKey='';if(!galleryHome())render()}
  });
  window.addEventListener('hashchange',route);route()
 }
@@ -207,6 +207,7 @@ $('content').addEventListener('scroll',()=>{
 },{passive:true});
 
 function route(){
+ if(galleryHome())return;
  const [routeKey,rawId,back]=location.hash.slice(1).split('/');
  let id=decodeId(rawId);
  if(routeKey==='steel'&&id){
@@ -258,9 +259,9 @@ function render(){
    const host=$('questHost'),m=extra?.m??(isNV?0:2);
    if(!questEdges?.[m]){host.textContent='Не удалось загрузить граф. Обновите страницу.';return}
    const edges=questEdges[m],used=new Set(edges.flatMap(([a,b])=>[a,b]));
-   shown=data.cards.filter(c=>['quests','encounters'].includes(c.cat)||used.has(c.id));
+   shown=data.cards.filter(c=>['quests','encounters','items','people','kits','perks','backs'].includes(c.cat)||used.has(c.id));
    const cards=shown.map(c=>({...c,src:path(c),thumb:path(c,0,true),back:c.faces.length>1?path(c,1):null}));
-   questSession=mountQuest(host,{cards,edges,start:decodeId(location.hash.split('/')[1]),
+   questSession=mountQuest(host,{cards,edges,includeAll:true,start:decodeId(location.hash.split('/')[1]),
     onSelect(id){questId=id;history.replaceState(null,'','#'+sectionHash('quest')+'/'+encodeURIComponent(id))},
     onOpen(id){const c=shown.find(c=>c.id===id);if(c)reader.open(c,0)},
     onClose(){location.hash=sectionHash('all')}
@@ -361,6 +362,6 @@ for(const [id,key] of [['bigger','+'],['smaller','-'],['zoom','0']])$(id).onclic
 function notice(b,msg){const old=b.textContent;b.textContent=msg;setTimeout(()=>b.textContent=old,1800)}
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);notice($('share'),'Готово')}catch{prompt('Ссылка на карту',location.href)}};
 Promise.all(['hollywood','mojave'].map(async name=>{
- try{const response=await fetch(name+'.json?v=nv685b923a');if(!response.ok)throw Error(name);return await response.json()}
+ try{const response=await fetch(name+'.json?v=alltrim6');if(!response.ok)throw Error(name);return await response.json()}
  catch(error){if(name==='hollywood')throw error;$('nvHome').hidden=true;return {cards:[],relations:[],memo:''}}
 })).then(init).catch(e=>{console.error(e);list.textContent='Не удалось открыть галерею. Обновите страницу.'})

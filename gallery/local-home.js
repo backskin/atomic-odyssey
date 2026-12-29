@@ -6,12 +6,17 @@ function galleryHome(){
   panel=document.createElement('main');panel.id='landing';panel.hidden=true;main.after(panel);
   const css=document.createElement('style');
   css.textContent=`
+  #landing[hidden]{display:none!important}
+  #sidebar nav a{font-size:15px}
+  #sidebar footer{margin-top:16px}
+  body.fold #fold img{display:none}
+  body.fold #fold::before{content:"";display:block;width:24px;height:2px;margin:auto;background:var(--sand);box-shadow:0 7px var(--sand),0 -7px var(--sand)}
   #startLink{margin-top:12px}
   #landing{display:block;overflow:auto;background:radial-gradient(ellipse at 82% 0,#223f3b,transparent 58%),var(--bg);padding:clamp(24px,4vw,70px)}
   #landing>div{max-width:1180px;margin:auto}
   #landing h1{font:clamp(38px,5vw,68px)/1 cond;margin:9px 0 24px;color:var(--sand)}
   #landing small,#landing h2{color:var(--green);font:13px demi;letter-spacing:2px;text-transform:uppercase;margin:26px 0 10px}
-  #landing section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px}
+  #landing section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,248px),1fr));gap:10px}
   #landing a{display:flex;align-items:center;gap:14px;padding:14px;background:#1d3031;border:1px solid #405857;border-radius:8px;min-height:74px;font:22px cond}
   #landing a:hover,#landing a:focus-visible{background:#294340;border-color:var(--green)}
   #landing a::after{content:'›';margin-left:auto;color:var(--green);font-size:26px}
@@ -21,11 +26,12 @@ function galleryHome(){
   #landing section:first-of-type a{min-height:98px;background:linear-gradient(115deg,#27433f,#192c2c)}
   #landing section:first-of-type a:hover{border-color:var(--sand)}
   #landing section:first-of-type img{width:54px;height:54px}
-  @media(max-width:700px){#landing{padding:64px 16px 30px}#landing section:first-of-type a{min-height:74px}}
+  @media(min-width:1000px){#landing section:first-of-type{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:960px){#landing{padding:64px 16px 30px}#landing section:first-of-type a{min-height:74px}}
   `;
   document.head.append(css);
   panel.innerHTML='<div><small>Fallout · Галерея</small><h1>Атомная Одиссея</h1></div>';
-  for(const [title,selector] of [['Сценарии','#nvHome,#home,#moreScenarios a'],['Модули','#radioHome,#moreModules a'],['Все сценарии','a[href="#all-postcards"],a[href="#all-sheets"],a[href="#all-stands"]']]){
+  for(const [title,selector] of [['Сценарии','#nvHome,#home,#moreScenarios a'],['Модули','#radioHome,#moreModules a'],['По типу компонентов','a[href="#all-postcards"],a[href="#all-sheets"],a[href="#all-stands"],a[href="#all-hexes"],a[href="#all-references"]']]){
    const section=document.createElement('section'),heading=document.createElement('h2');
    heading.textContent=title;
    for(const link of nav.querySelectorAll(selector)){
@@ -37,7 +43,8 @@ function galleryHome(){
  const active=!location.hash||location.hash==='#start';
  main.hidden=active;panel.hidden=!active;
  if(active){
-  viewer.close();reader.reset();group='';shown=[];panel.scrollTop=0;
+  if(mobile.matches)fold(true);
+  questSession?.destroy();questSession=null;viewer.close();reader.reset();group='';shown=[];panel.scrollTop=0;
   nav.querySelectorAll('[aria-current]').forEach(a=>a.removeAttribute('aria-current'));
   $('startLink').setAttribute('aria-current','page');
   $('types').hidden=$('types').previousElementSibling.hidden=true;
