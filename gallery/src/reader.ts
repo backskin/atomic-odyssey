@@ -1,3 +1,4 @@
+import { markCopies } from './physical'
 import {
   $,
   viewer,
@@ -865,7 +866,9 @@ export function createReader() {
   function refresh(x: Model) {
     const tile = tiles.get(x)
     if (!tile) return
-    tile.querySelector('.open').replaceChildren(art(x))
+    const holder=tile.querySelector<HTMLElement>('.open')
+    holder.replaceChildren(art(x))
+    markCopies(holder,x.raw,idx(x))
     const bar = tools(x)
     bar.classList.add('controls')
     tile.querySelector('.controls').replaceWith(bar)
@@ -946,6 +949,7 @@ export function createReader() {
     stage.firstElementChild?.removeAttribute('id')
     stage.className = ''
     stage.replaceChildren(el)
+    if (!first) markCopies(stage,x.raw,idx(x))
     stage.classList.toggle('turned', !first && turned.has(x.faces[idx(x)].p.cache))
     if (q && compare && !first) {
       stage.classList.add('paired')

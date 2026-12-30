@@ -1,0 +1,302 @@
+{
+  "items/A43": {
+    "n": 4,
+    "kind": ""
+  },
+  "items/A46": {
+    "n": 4,
+    "kind": ""
+  },
+  "items/A67": {
+    "n": 2,
+    "kind": ""
+  },
+  "tokens/Заражён": {
+    "n": 4,
+    "kind": ""
+  },
+  "items/A258": {
+    "n": 2,
+    "kind": ""
+  },
+  "items/A387": {
+    "n": 2,
+    "kind": ""
+  },
+  "items/A390": {
+    "n": 2,
+    "kind": ""
+  },
+  "items/A400": {
+    "n": 4,
+    "kind": ""
+  },
+  "items/A405": {
+    "n": 2,
+    "kind": ""
+  },
+  "items/A409": {
+    "n": 2,
+    "kind": ""
+  },
+  "enemies/vo-00-cut": {
+    "n": 2,
+    "kind": "token"
+  },
+  "enemies/vo-01-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-02-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-03-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-04-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-05-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-06-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-07-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-08-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-09-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-10-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-11-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/ncr-y-sheet": {
+    "n": 0,
+    "kind": "sheet"
+  },
+  "enemies/legion-x-sheet": {
+    "n": 0,
+    "kind": "sheet"
+  },
+  "enemies/legion-y-sheet": {
+    "n": 0,
+    "kind": "sheet"
+  },
+  "enemies/vo-53-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-54-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-55-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-56-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-57-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-58-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-59-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-60-cut": {
+    "n": 2,
+    "kind": "token"
+  },
+  "enemies/vo-61-cut": {
+    "n": 2,
+    "kind": "token"
+  },
+  "enemies/infectious-cut": {
+    "n": 0,
+    "kind": "sheet"
+  },
+  "enemies/vo-17-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/sheet-star-knight-y-sheet": {
+    "n": 0,
+    "kind": "sheet"
+  },
+  "enemies/sheet-shield-ncr-x-sheet": {
+    "n": 0,
+    "kind": "sheet"
+  },
+  "enemies/sheet-shield-ncr-y-sheet": {
+    "n": 0,
+    "kind": "sheet"
+  },
+  "enemies/sheet-star-paladin-x-sheet": {
+    "n": 0,
+    "kind": "sheet"
+  },
+  "enemies/sheet-shield-enforcer-y-sheet": {
+    "n": 0,
+    "kind": "sheet"
+  },
+  "enemies/vo-44-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-45-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-46-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-47-cut": {
+    "n": 2,
+    "kind": "token"
+  },
+  "enemies/vo-48-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-49-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-50-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-51-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-23-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-24-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-25-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/draft-26-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-27-cut": {
+    "n": 2,
+    "kind": "token"
+  },
+  "enemies/vo-28-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-29-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/feral-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/x01-cut": {
+    "n": 0,
+    "kind": "other"
+  },
+  "enemies/sheet-star-highwayman-y-sheet": {
+    "n": 0,
+    "kind": "sheet"
+  },
+  "enemies/sheet-shield-vanguard-x-sheet": {
+    "n": 0,
+    "kind": "sheet"
+  },
+  "enemies/vo-40-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-41-cut": {
+    "n": 6,
+    "kind": "token"
+  },
+  "enemies/vo-42-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-43-cut": {
+    "n": 1,
+    "kind": "token"
+  },
+  "enemies/vo-52-cut": {
+    "n": 2,
+    "kind": "token"
+  },
+  "enemies/sheet-shield-fighter-y-sheet": {
+    "n": 0,
+    "kind": "other"
+  },
+  "enemies/sheet-star-mechanic-x-sheet": {
+    "n": 0,
+    "kind": "other"
+  },
+  "enemies/vo-35-cut": {
+    "n": 2,
+    "kind": "token"
+  },
+  "enemies/vo-36-cut": {
+    "n": 2,
+    "kind": "token"
+  },
+  "items/s297": {
+    "n": 2,
+    "kind": ""
+  },
+  "items/s299": {
+    "n": 2,
+    "kind": ""
+  },
+  "items/s302": {
+    "n": 2,
+    "kind": ""
+  },
+  "items/s310": {
+    "n": 2,
+    "kind": ""
+  },
+  "items/s314": {
+    "n": 2,
+    "kind": ""
+  },
+  "items/s315": {
+    "n": 2,
+    "kind": ""
+  }
+}

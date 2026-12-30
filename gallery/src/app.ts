@@ -1,3 +1,4 @@
+import { enemyFilter } from './physical'
 import { composition } from './contents'
 import contents from './contents.json'
 import { path } from './media'
@@ -670,8 +671,13 @@ function render() {
   )
   const fragment = document.createDocumentFragment()
   for (const cat of cats) {
-    const matches = buckets.get(cat)
+    let matches = buckets.get(cat)
     if (!matches) continue
+    if(cat==='enemies' && matches.length){
+      const f=enemyFilter(matches,sectionHash(group),render)
+      fragment.append(f.panel)
+      matches=f.rows
+    }
     for (const [sectionKey, heading, arr] of sectionsFor(cat, matches)) {
       shown.push(...arr)
       const section = document.createElement('section')
