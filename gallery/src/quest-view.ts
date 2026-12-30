@@ -28,7 +28,11 @@ type QuestOptions = {
   trial?: boolean
 }
 type QuestHost = HTMLElement & { _questCleanup?: () => void }
-type Story = { main: string[]; branches: { name: string; ids: string[] }[]; labels: Record<string, string> }
+type Story = {
+  main: string[]
+  branches: { name: string; ids: string[] }[]
+  labels: Record<string, string>
+}
 type Point = { x: number; y: number }
 type Arc = { v: string; w: string }
 interface Layout {
@@ -52,7 +56,7 @@ declare global {
   }
 }
 
-// A text list remains functional when the diagram library cannot be fetched.
+// Load once, on first quest view.
 let vendorRequest: Promise<void> | undefined
 function loadDiagram(): Promise<void> {
   if (window.dagre) return Promise.resolve()
@@ -69,11 +73,17 @@ function loadDiagram(): Promise<void> {
   }))
 }
 
-function createLayout(dagre: Dagre, seq: string[], links: Edge[]) {
+function createLayout(dagre: Dagre, seq: string[], links: Edge[], compact: boolean) {
   const layout = new dagre.graphlib.Graph()
-    .setGraph({ rankdir: 'TB', nodesep: 24, ranksep: 50, marginx: 20, marginy: 20 })
+    .setGraph({
+      rankdir: 'TB',
+      nodesep: compact ? 12 : 24,
+      ranksep: compact ? 29 : 50,
+      marginx: 12,
+      marginy: 16,
+    })
     .setDefaultEdgeLabel(() => ({}))
-  seq.forEach((k) => layout.setNode(k, { width: 186, height: 74 }))
+  seq.forEach((k) => layout.setNode(k, compact ? { width: 78, height: 40 } : { width: 186, height: 74 }))
   for (const [a, b] of links) if (layout.hasNode(a) && layout.hasNode(b)) layout.setEdge(a, b)
   dagre.layout(layout)
   return layout
@@ -117,7 +127,7 @@ export function mountQuest(host: QuestHost, opts: QuestOptions) {
   const root = document.createElement('div')
   root.className = 'qv'
   host.replaceChildren(root)
-  const layouts = new Map<string[], Layout>()
+
   const byId = new Map(opts.cards.map((c) => [String(c.id), c]))
   const links: Edge[] = [],
     unique = new Set<string>()
@@ -156,9 +166,13 @@ export function mountQuest(host: QuestHost, opts: QuestOptions) {
   for (const c of cards) {
     const label = story(c)
       ? 'Задания и встречи'
-      : { items: 'Активы', people: 'Выжившие', kits: 'Комплекты', perks: 'Преимущества', backs: 'Рубашки' }[
-          c.cat
-        ] || 'Другие компоненты'
+      : {
+          items: 'Активы',
+          people: 'Выжившие',
+          kits: 'Комплекты',
+          perks: 'Преимущества',
+          backs: 'Рубашки',
+        }[c.cat] || 'Другие компоненты'
     if (!choices.has(label)) {
       const group = add(select, 'optgroup')
       group.label = label
@@ -183,7 +197,10 @@ export function mountQuest(host: QuestHost, opts: QuestOptions) {
   const actual = new Map(ids.map((i) => [norm(i), i])),
     names = new Map(Object.entries(spec.labels).map(([k, v]) => [actual.get(norm(k)), v]))
   const groups = [{ name: 'Главный квест', ids: spec.main }, ...spec.branches]
-    .map((g) => ({ ...g, ids: g.ids.map((i) => actual.get(norm(i))).filter(Boolean) }))
+    .map((g) => ({
+      ...g,
+      ids: g.ids.map((i) => actual.get(norm(i))).filter(Boolean),
+    }))
     .filter((g) => g.ids.length)
   const line = (id: string) => groups.find((g) => g.ids.includes(id))
   const menu = add(top, 'div', 'qmodes'),
@@ -204,15 +221,6 @@ export function mountQuest(host: QuestHost, opts: QuestOptions) {
     dialog.append(map)
     dialog.showModal()
     graph()
-    if (!window.dagre)
-      loadDiagram()
-        .then(() => {
-          if (dialog.open && root.isConnected) graph()
-        })
-        .catch(() => {
-          if (dialog.open && root.isConnected)
-            add(legend, 'span', '', 'Схема недоступна. Закройте её и попробуйте ещё раз.')
-        })
   })
   dialog.onclose = () => {
     grid.prepend(map)
@@ -222,6 +230,8 @@ export function mountQuest(host: QuestHost, opts: QuestOptions) {
     world = add(pan, 'div', 'qworld'),
     legend = add(map, 'div', 'qlegend')
   const active = () => line(here)?.ids || ids
+  let miniZoom = 0
+  const layouts = new Map<string, Layout>()
   function graph() {
     const g = line(here),
       i = groups.indexOf(g)
@@ -248,14 +258,32 @@ export function mountQuest(host: QuestHost, opts: QuestOptions) {
       add(b, 'span', '', id.startsWith('NV21-') ? c.title : names.get(id) || c.title)
       return b
     }
-    if (dialog.open && g && window.dagre) {
-      let layout = layouts.get(seq)
+    if (window.dagre) {
+      const compact = !dialog.open
+      const connected = links.filter(([a, b]) => a === here || b === here)
+      const neighbours = new Set(connected.flatMap(([a, b]) => [a, b]))
+      const shown = new Set(g ? seq : [here])
+      if (compact && g && i > 0) {
+        for (const [a, b] of links)
+          if (seq.includes(a) || seq.includes(b)) {
+            shown.add(a)
+            shown.add(b)
+          }
+      } else if (!g || (compact && !connected.some(([a, b]) => a !== b && shown.has(a) && shown.has(b)))) {
+        neighbours.forEach((id) => shown.add(id))
+      }
+      const keys = [...shown]
+      const cacheKey = JSON.stringify([compact, keys])
+      let layout = layouts.get(cacheKey)
       if (!layout) {
-        layout = createLayout(window.dagre, seq, links)
-        layouts.set(seq, layout)
+        layout = createLayout(window.dagre, keys, links, compact)
+        layouts.set(cacheKey, layout)
       }
       const { width, height } = layout.graph()
-      world.style.cssText = 'width:' + width + 'px;height:' + height + 'px;zoom:' + zoom
+      const scale = compact
+        ? miniZoom || Math.min(1.12, Math.max(0.82, (pan.clientWidth - 14) / width))
+        : zoom
+      world.style.cssText = 'width:' + width + 'px;height:' + height + 'px;zoom:' + scale
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
       svg.innerHTML =
         '<defs><marker id="qarr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#94c9bc"/></marker></defs>'
@@ -275,45 +303,53 @@ export function mountQuest(host: QuestHost, opts: QuestOptions) {
         path.setAttribute('marker-end', 'url(#qarr)')
         svg.append(path)
       }
-      for (const id of seq) {
+      for (const id of keys) {
         const p = layout.node(id)
-        node(world, id).style.cssText =
-          'position:absolute;width:186px;height:74px;left:' + (p.x - 93) + 'px;top:' + (p.y - 37) + 'px'
+        const b = node(world, id)
+        b.dataset.linked = String(neighbours.has(id) && id !== here)
+        b.dataset.other = String(!seq.includes(id))
+        const w = compact ? 78 : 186,
+          h = compact ? 40 : 74
+        b.style.cssText =
+          'position:absolute;width:' +
+          w +
+          'px;height:' +
+          h +
+          'px;left:' +
+          (p.x - w / 2) +
+          'px;top:' +
+          (p.y - h / 2) +
+          'px'
       }
       for (const [name, n] of [
         ['−', -0.15],
         ['+', 0.15],
       ] as const)
         btn(legend, '', name, name, () => {
-          zoom = Math.min(1.7, Math.max(0.45, zoom + n))
+          const nextScale = Math.min(1.7, Math.max(0.45, scale + n))
+          if (compact) miniZoom = nextScale
+          else zoom = nextScale
           graph()
         })
-      btn(legend, '', 'К началу', 'Начало схемы', () => pan.scrollTo(0, 0))
-      btn(legend, '', 'К выбранной карте', 'К выбранной карте', center)
+      if (compact)
+        btn(legend, '', 'Вся ветка', 'Показать ветку целиком', () => {
+          miniZoom = Math.min(1.12, (pan.clientWidth - 8) / width, (pan.clientHeight - 8) / height)
+          graph()
+        })
+      else btn(legend, '', 'К началу', 'Начало схемы', () => pan.scrollTo(0, 0))
+      btn(legend, '', compact ? 'К карте' : 'К выбранной карте', 'К выбранной карте', center)
     } else {
-      world.style.cssText = 'padding:12px;box-sizing:border-box'
-      const related = (n: 0 | 1) =>
-        [...new Set(links.filter((e) => e[1 - n] === here).map((e) => e[n]))].filter(
-          (k) => key === 2 || !g || g.ids.includes(k),
-        )
-      const group = (title: string, list: string[]) => {
-        if (list.length) {
-          add(world, 'div', 'qhint', title)
-          list.forEach((k) => node(world, k))
-        }
-      }
-      const incoming = related(0)
-      group('Откуда пришли', incoming)
-      group(incoming.length ? '↓   Сейчас' : 'Сейчас', [here])
-      group('↓   Куда можно перейти', related(1))
-      if (g) {
-        const more = add(world, 'details')
-        add(more, 'summary', 'qhint', 'Все карты ветки · ' + seq.length)
-        seq.forEach((k) => node(more, k))
-      } else add(world, 'p', '', 'Связи этой карты')
-      pan.scrollTop = 0
+      add(world, 'p', '', 'Загрузка схемы…')
+      loadDiagram()
+        .then(() => {
+          if (root.isConnected) graph()
+        })
+        .catch(() => {
+          world.replaceChildren()
+          btn(world, '', 'Загрузить схему ещё раз', 'Повторить загрузку', graph)
+        })
     }
-    if (dialog.open) center()
+    center()
   }
   function center() {
     const b = world.querySelector('[aria-current=true]')
@@ -357,7 +393,10 @@ export function mountQuest(host: QuestHost, opts: QuestOptions) {
       const bounds = target.parentElement
       const frame = bounds.getBoundingClientRect()
       const k = Math.min(frame.width / w, frame.height / h)
-      Object.assign(target.style, { width: w * k + 'px', height: h * k + 'px' })
+      Object.assign(target.style, {
+        width: w * k + 'px',
+        height: h * k + 'px',
+      })
       Object.assign(image.style, {
         width: aw * k + 'px',
         height: ah * k + 'px',
@@ -468,7 +507,7 @@ export function mountQuest(host: QuestHost, opts: QuestOptions) {
   const observer = new ResizeObserver((entries) => {
     for (const { target } of entries) {
       if (target === pic) resizeImage?.()
-      if (target === pan && dialog.open) center()
+      if (target === pan) center()
     }
   })
   observer.observe(pic)

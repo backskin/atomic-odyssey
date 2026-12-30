@@ -74,3 +74,11 @@
 .qv .qfull .qpan{min-height:0}
 .qv .qtop [hidden]{display:none!important}
 @container(max-width:570px){.qv .qgrid>.qmap{order:-3;height:360px}.qv .qgrid>.qmap .qpan{max-height:260px}}
+
+.qv .qgrid .qworld button.qnode{box-sizing:border-box;min-height:0;margin:0;padding:1px 3px;flex-direction:column;justify-content:center;text-align:center;gap:1px;border-radius:6px;line-height:1.1}
+.qv .qgrid .qnode span{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px}
+.qv .qgrid .qnode b{font-size:13px;white-space:nowrap}
+.qv .qgrid .qnode[data-linked=true]{border-color:#ffd38d}
+.qv .qworld button.qnode:is(:hover,:focus-visible){outline:2px solid #fff;outline-offset:1px}
+.qv .qgrid .qlegend{gap:5px}
+.qv .qgrid .qlegend button{font-size:13px;padding:4px 8px}

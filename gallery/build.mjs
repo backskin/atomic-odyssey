@@ -34,9 +34,9 @@ const result = await build({
   write: false,
   bundle: true,
   format: 'esm',
-  splitting: true,
-  entryNames: '[name]-[hash]',
-  chunkNames: '[name]-[hash]',
+  // A tab can outlive a deployment. Never import an obsolete split chunk on navigation.
+  splitting: false,
+  entryNames: '[name]',
   loader: { '.css': 'text' },
   charset: 'utf8',
   target: 'es2022',
@@ -45,28 +45,21 @@ const result = await build({
   define: { TYPE_DECKS: JSON.stringify(typeDecks), VERSIONS: JSON.stringify(versions) },
 })
 const files = Object.keys(result.metafile.outputs)
-const entry = files.find((f) => f.startsWith('dist/main-'))
-if (!entry || !html.includes('src="dist/main-')) throw Error('Missing gallery entry')
+const entry = 'dist/main.js'
+const entryTag = /src="dist\/main(?:-[\w-]+)?\.js(?:\?v=[0-9a-f]+)?"/
+if (files.length !== 1 || files[0] !== entry || !entryTag.test(html)) throw Error('Missing gallery entry')
 const fs = await import('node:fs')
 fs.mkdirSync('dist', { recursive: true })
-for (const f of result.outputFiles) writeFileSync(f.path, f.contents)
-// Start the shell's static imports in parallel. Dynamic views stay lazy.
-const shell = new Set([entry])
-for (const file of shell) {
-  for (const dep of result.metafile.outputs[file].imports)
-    if (dep.kind === 'import-statement' && !dep.external) shell.add(dep.path)
-}
-const preload = [...shell].map(file => '<link rel="modulepreload" href="' + file + '">').join('')
+const program = result.outputFiles[0]
+const version = createHash('sha256').update(program.contents).digest('hex').slice(0, 12)
+writeFileSync(program.path, program.contents)
+const url = entry + '?v=' + version
 const updated = html
-  .replace(/<link rel="modulepreload" href="dist\/[\w-]+\.js">/g, '')
-  .replace('</title>', '</title>' + preload)
-  .replace(/src="dist\/main-[\w-]+\.js"/, 'src="' + entry + '"')
+  .replace(/<link rel="modulepreload" href="dist\/[\w-]+\.js(?:\?v=[0-9a-f]+)?">/g, '')
+  .replace('</title>', '</title><link rel="modulepreload" href="' + url + '">')
+  .replace(entryTag, 'src="' + url + '"')
 writeFileSync('index.html', updated)
 for (const name of readdirSync('dist')) {
   if (/^[\w-]+-[A-Z0-9]{8}\.js$/.test(name) && !files.includes('dist/' + name)) unlinkSync('dist/' + name)
 }
-console.log(
-  entry,
-  files.length + ' chunks',
-  result.outputFiles.reduce((n, f) => n + f.contents.length, 0) + ' bytes',
-)
+console.log(url, program.contents.length + ' bytes')

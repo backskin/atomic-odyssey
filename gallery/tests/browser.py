@@ -14,6 +14,12 @@ def navigation(p,url):
  p.route('**/*',lambda r:r.fulfill(body='<svg xmlns="http://www.w3.org/2000/svg" width="100" height="150"/>',content_type="image/svg+xml") if r.request.resource_type=='image' else r.continue_())
  p.goto(url,wait_until='domcontentloaded')
  p.wait_for_selector('#landing a')
+ table=p.locator('#landing .composition')
+ for mode in ('По группам','По разделам'):
+  table.get_by_role('button',name=mode).click()
+  values=table.locator('tbody tr').evaluate_all("rows=>rows.map(r=>Array.from(r.cells).slice(1).map(c=>Number(c.textContent)||0))")
+  assert len(values)>=3 and all(row[0]==sum(row[1:]) for row in values)
+  assert all(a+b==c for a,b,c in zip(*values[:3]))
  links=p.locator('#landing section a').evaluate_all("aa=>aa.map(a=>a.hash)")
  doc=p.evaluate('()=>{window.marker=Math.random();return marker}')
  def visit(h):
@@ -24,6 +30,9 @@ def navigation(p,url):
  for h in links:
   visit(h)
   assert p.locator('#list article').count(),h
+  if not h.startswith('#all-') and h not in ('#mojave','#all','#set1','#set3','#set4','#set5'):
+   p.locator('#list .composition summary').click()
+   p.wait_for_selector('#list .composition tbody tr')
   print(h,p.locator('#list article').count(),flush=True)
   p.locator('#list .open').first.click()
   p.wait_for_selector('#viewer[open] #stage .art')
@@ -36,6 +45,7 @@ def navigation(p,url):
    for k in p.locator('#tabs .step').evaluate_all("aa=>aa.map(a=>a.dataset.step)").copy()[1:]:
     p.locator('[data-step="'+k+'"]').click()
     p.wait_for_selector('[data-step="'+k+'"].selected')
+    if k=='components':p.wait_for_selector('#list .composition summary')
     if k=='quest':p.wait_for_selector('.qbar select')
     else:p.wait_for_selector('#list article')
    assert not p.locator('#list .sheets,#list .postcards').count()
@@ -43,6 +53,28 @@ def navigation(p,url):
   print('steps',w,flush=True)
  assert not errors,errors[:5]
  print('PASS',len(links))
+
+def open_tab(p,url):
+ # A deployment may remove every hashed script after the first page opened.
+ deleted=[]
+ def intercept(r):
+  deleted.append(r.request.url)
+  r.fulfill(status=404,body='removed by deployment')
+ p.goto(url+'#mojave',wait_until='domcontentloaded')
+ p.wait_for_selector('#list .sheets')
+ marker=p.evaluate('()=>{window.marker=Math.random();return marker}')
+ p.route('**/dist/**',intercept)
+ p.locator('#radioHome').click()
+ p.wait_for_selector('#list article[data-key=a1], .routeError:visible')
+ p.wait_for_function("document.body.getAttribute('aria-busy')==='false' && location.hash==='#radio'")
+ assert not deleted and not p.locator('.routeError:visible').count(),deleted
+ assert p.locator('#list article').count()==25
+ p.evaluate("location.hash='radio-odds'")
+ p.wait_for_selector('#odds tr')
+ p.evaluate("location.hash='mojave-quest/NV06'")
+ p.wait_for_selector('.qbar select')
+ assert not deleted and p.evaluate('marker')==marker
+ print('PASS open tab after deployment',flush=True)
 
 def race(p,url):
  errors=[];hold=[];calls=[]
@@ -101,6 +133,18 @@ def scenarios(p,url):
   p.locator('#reverse').click()
   p.wait_for_function("document.querySelector('#stage img')?.naturalWidth>0")
   p.locator('#close').click()
+  p.wait_for_selector('.qgrid .qworld svg polyline',state='attached')
+  assert p.locator('.qgrid .qnode[aria-current=true]').count()==1
+  assert p.locator('.qgrid .qworld .qhint').count()==0
+  p.locator('.qlegend button',has_text='Вся ветка').click()
+  assert p.locator('.qpan').evaluate('el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1')
+  selected=p.locator('.qbar select').input_value()
+  p.locator('.qgrid .qnode[aria-current=false]').first.click()
+  assert p.locator('.qbar select').input_value()!=selected
+  if p.locator('.qmodes button').last.is_visible():
+   p.locator('.qmodes button').last.click()
+   p.wait_for_selector('.qgrid .qworld svg')
+   p.locator('.qmodes button').first.click()
   p.locator('.qwide').first.click()
   p.wait_for_selector('.qfull .qnode')
   p.keyboard.press('Escape')
@@ -123,7 +167,7 @@ if __name__=="__main__":
   threading.Thread(target=server.serve_forever,daemon=True).start()
   url="https://backskin.github.io/atomic-odyssey/gallery/" if '--live' in sys.argv else f'http://127.0.0.1:{server.server_port}/gallery/'
   b=pw.chromium.launch()
-  for check in [race,scenarios,navigation]:
+  for check in [open_tab,race,scenarios,navigation]:
    page=b.new_page(viewport=dict(width=1340,height=900))
    check(page,url)
    page.close()

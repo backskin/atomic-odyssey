@@ -1,3 +1,5 @@
+import { composition } from './contents'
+import contents from './contents.json'
 import { $, resetPage, mobile, fold } from './app'
 export function galleryHome() {
   const main = document.querySelector('main'),
@@ -60,6 +62,7 @@ export function galleryHome() {
       }
       panel.firstElementChild.append(heading, section)
     }
+    panel.firstElementChild.append(composition(contents))
   }
   const active = !location.hash || location.hash === '#start'
   main.hidden = active

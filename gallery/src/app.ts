@@ -1,3 +1,5 @@
+import { composition } from './contents'
+import contents from './contents.json'
 import { path } from './media'
 import { filterCards } from './search'
 import type { Card, Deck } from './model'
@@ -722,6 +724,10 @@ function render() {
       }
       fragment.append(section)
     }
+  }
+  if (!inCatalog() && (group === 'components' || group === 'radio' || (!scenario() && group === 'all'))) {
+    const id = isRadio() ? 'radio' : extra ? 'set' + extra.m : isNV ? 'mojave' : 'all'
+    fragment.prepend(composition(contents, id))
   }
   list.replaceChildren(fragment)
   toc.hidden = toc.options.length < 2
