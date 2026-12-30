@@ -1,0 +1,129 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Раскладка карт · Атомная Одиссея</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:16px;max-width:1040px;background:#102022;color:#f6f2e6;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums}h1{font-size:clamp(23px,5vw,32px);margin:8px 0}p,small,footer{color:#c1ceca}header{position:sticky;top:0;background:#102022;padding:10px 0;border-bottom:1px solid #76968b;z-index:1}output{display:block;color:#a6e5c4;font-weight:650}output.bad,.warn{color:#ffac93}label,button,summary,select{cursor:pointer}label{display:flex;align-items:center;gap:7px;padding:6px 0}input[type=checkbox]{accent-color:#eac477;width:18px;height:18px;flex-shrink:0}button,select,input[type=number]{border:1px solid #718a86;padding:7px 9px;color:inherit;background:#203536;border-radius:6px;font:inherit;max-width:100%}input[type=number]{width:85px}table{width:100%;border-collapse:collapse}th,td{text-align:right;border-bottom:1px solid #304648;padding:5px}th:first-child,td:first-child{text-align:left}th{color:#f3ce83}tr:has(:checked){background:#193335}summary,a{color:#aecac6}details{margin:12px 0}td details{margin:0 0 0 32px;font-size:13px;color:#c1ceca}h2{font-size:19px;color:#f3ce83}.flex{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}svg{display:block;margin:auto;max-height:215px;width:100%}section{border-bottom:1px solid #52716a;padding-bottom:10px}#totals{font-size:18px}main table{table-layout:fixed}main td:not(:first-child),main th:not(:first-child){width:14%}main th:last-child{width:17%}#stats{overflow-x:auto}#stats table{font-size:14px}button:hover{border-color:#f3ce83}button:active{color:#f3ce83}summary{padding:5px 0}h3{margin:8px 0} @media(max-width:600px){body{font-size:14px;padding:9px}th{font-size:12px}main th:not(:first-child){width:16%}main th:last-child{width:18%}td,th{padding:3px}#totals{font-size:15px}.flex{gap:4px 8px}#stats table{font-size:12px}}
+.view{display:inline-block;margin:0 0 5px 32px;font-size:13px;color:#8fdacb;text-decoration:underline;text-underline-offset:3px}a:hover{color:#ffd590}td details a{display:inline-block;padding:5px 3px}td details{overflow-wrap:anywhere}h1 a{font-size:14px;font-weight:400;display:inline-block} @media(max-width:600px){main td,main th{overflow-wrap:anywhere}.view{margin-left:26px}}
+</style>
+<h1>Раскладка карт по листам</h1><a href="https://backskin.github.io/atomic-odyssey/gallery/" target="_blank" rel="noopener">Общая галерея ↗</a>
+<div class=flex><select id=paper aria-label="Лист"></select><label>Тираж <input type=number min=1 max=1000000 value=400 id=run></label></div>
+<small id=field></small>
+<header aria-live=polite><output id=totals></output><div id=cards></div><div id=area></div></header>
+<details><summary>Поля, вылеты и способ раскладки</summary>
+<div class=flex id=numbers></div>
+<label><input type=checkbox id=turn checked>Сравнивать две ориентации всей сетки</label>
+<p>Размеры в мм. Печатное поле включает служебные метки. Запас под метки и вылеты указан с каждой стороны. Зазор между внешними границами вылетов можно увеличить. Каждый размер карт занимает отдельные листы. На листе одна сетка с постоянным шагом по каждой оси. Все карты ориентированы одинаково. Допуски резака и направление волокон нужно подтвердить в типографии.</p>
+<button id=reset>Вернуть параметры формата</button></details>
+<div id=stats></div>
+<details><summary>Расположение карт на листе и площадь</summary><div id=plans class=grid></div><p id=measure></p></details>
+<details><summary>Сравнить форматы листа</summary><div id=formats></div><small>У каждого варианта своё печатное поле. Вылет, запас под метки, зазор и повороты общие. Сравнение идёт с исходным заказом на том же формате.</small></details>
+<h2>Состав коробки</h2>
+<div class=flex><button id=base>Основные и общие</button><button id=six>6 сценариев + 14 заданий</button><button id=all>Выбрать всё</button><button id=clear>Снять всё</button></div>
+<p>В заголовках групп указана сумма выбранных больших (б.) и малых (м.) карт. Последний столбец показывает, на сколько листов изменится расход, если переключить эту строку. Ноль означает, что число целых листов не изменится. Название группы переключает её целиком.</p>
+<main></main>
+<footer><h3>Как читать результат</h3>
+<p>База сравнения — 252 большие и 290 малых карт из заказа от 17 ноября. Картон Ningbo Star 2S 350 г/м², лак с двух сторон, печать 4+4. Лицо и оборот занимают один физический лист. Округление до полного листа отдельно по каждому размеру на одну коробку. Свободный лист можно перераспределить только при согласии типографии. Частично заполненные листы разных размеров не объединяются.</p>
+<p>Только карты. Открытки, листы сценариев, книга, памятки состава, жетоны, приладка, брак, стоимость форм и резки не входят. Игровая памятка радио включена. Выбор служит для оценки расхода, не проверяет игровые зависимости и не меняет выпуск.</p>
+<p>Формат типографии не подтверждён. Примеры полей взяты из требований <a href="https://printproduction.ru/tech-guide">Print Production для 4+4</a> и <a href="https://yarcmyk.ru/require/design_templates/">ЯрCMYK для A3 и SRA3</a>. Для A2 условно оставлено по 5 мм. Запас 3 мм под метки — расчётное допущение. Вылеты 3 мм соответствуют макетам проекта.</p></footer>
+<script>
+const data={"groups": [["Четыре основных сценария", [{"id": "mojave", "name": "Пустошь Мохаве", "group": 0, "counts": {"large": 45, "small": 47, "sheet": 3, "postcard": 3, "hex": 3, "cap": 12, "stand": 2, "enemy": 12, "hero": 2}, "note": "Три гекса общие с Мотор-Сити. Крышки ещё на проверке. Контейнеров снабжения четыре по ведомости.", "route": "mojave-components"}, {"id": "all", "name": "Голливудская пустошь", "group": 0, "counts": {"large": 29, "small": 16, "sheet": 2, "postcard": 2, "hero": 3, "stand": 3, "enemy": 1, "hex": 2}, "note": "Ещё три гекса учтены в «Среднезападной Стали».", "route": "components"}, {"id": "set4", "name": "Мотор-Сити", "group": 0, "counts": {"large": 57, "small": 46, "sheet": 3, "postcard": 2, "car": 5, "enemy": 17}, "note": "Три гекса учтены в Мохаве.", "route": "set4-components"}, {"id": "set3", "name": "Среднезападная Сталь", "group": 0, "counts": {"large": 31, "small": 34, "sheet": 3, "postcard": 2, "stand": 2, "hex": 3, "hero": 2, "enemy": 3}, "route": "set3-components"}]], ["Обязательные модули", [{"id": "radio", "name": "Радио Пустоши", "group": 1, "counts": {"large": 25}, "note": "24 передачи и одна игровая памятка 57 × 89 мм.", "route": "radio"}, {"id": "set11", "name": "Красный караван", "group": 1, "counts": {"large": 6, "small": 1, "stand": 6}, "note": "В большие карты входят «Движение» и «Торговля».", "route": "set11"}, {"id": "set8", "name": "Ex Machina", "group": 1, "counts": {"large": 10, "small": 17, "tab": 10, "hex": 1}, "note": "Десять мест под таблички зарезервированы. В большие карты входит «Авторынок — Поездка».", "route": "set8"}, {"id": "set19", "name": "Старые и не добрые", "group": 1, "counts": {"small": 23, "enemy": 25}, "route": "set19"}, {"id": "errata", "name": "Эррата", "counts": {"large": 3}, "route": "set22-errata"}, {"id": "loot", "name": "Дополнительная добыча", "counts": {"small": 10}, "route": "set22-items/section/copies-1"}, {"id": "assets", "name": "Дополнительные активы", "counts": {"small": 4}, "route": "set22-items/section/copies-0"}]], ["Дополнительные сценарии", [{"id": "set5", "name": "Красная угроза", "group": 2, "counts": {"large": 16, "small": 4, "sheet": 1, "postcard": 1, "enemy": 4}, "note": "Гекс Музея пока не входит в укладку.", "route": "set5-components"}, {"id": "set1", "name": "Вторжение гулей", "group": 2, "counts": {"large": 19, "small": 1, "sheet": 2, "state": 4}, "route": "set1-components"}]], ["Общие выжившие и преимущества", [{"id": "hJ", "name": "Рейдер", "counts": {"stand": 1, "small": 1, "hero": 1}, "route": "set7/hJ"}, {"id": "hK", "name": "Минитмен", "counts": {"stand": 1, "small": 1, "hero": 1}, "route": "set7/hK"}, {"id": "hL", "name": "Ищейка", "counts": {"stand": 1, "small": 2, "hero": 1}, "route": "set7/seeker-people"}, {"id": "hM", "name": "Воин пустоши", "counts": {"stand": 1, "small": 3, "hero": 1}, "route": "set7/hM"}, {"id": "perks", "name": "Общие преимущества", "counts": {"small": 7}, "route": "set7/section/perks"}]], ["Побочные задания", [{"id": "branches-016", "name": "Содружество · 016, 018, 019, 020", "counts": {"large": 4}, "route": "set22-branches/016", "codes": "016 · 018 · 019 · 020"}, {"id": "branches-032", "name": "Фар-Харбор · 032, 035, 036", "counts": {"large": 3}, "route": "set22-branches/032", "codes": "032 · 035 · 036"}, {"id": "branches-045", "name": "Столичная пустошь · 045, 049, 050", "counts": {"large": 3}, "route": "set22-branches/045", "codes": "045 · 049 · 050"}, {"id": "branches-058", "name": "Питт · 058, 059, 060, 061", "counts": {"large": 4}, "route": "set22-branches/058", "codes": "058 · 059 · 060 · 061"}]], ["Плеяда · приключения", [{"id": "V001", "name": "Мальчик в холодильнике", "counts": {"large": 7, "small": 1}, "codes": "V001 · V003 · V002 · V103 · V004 · V005 · V006 · V007", "route": "set6/V001"}, {"id": "V008", "name": "Погоня за Ядер-Колой", "counts": {"large": 8, "small": 1}, "codes": "V008 · V010 · V011 · V012 · V013 · V009 · V014 · V015 · V104", "route": "set6/V008"}, {"id": "V016", "name": "Бери всё", "counts": {"large": 11}, "codes": "V016 · V017 · V018 · V019 · V021 · V020 · V022 · V025 · V024 · V023 · V026", "route": "set6/V016"}, {"id": "V027", "name": "Украденная независимость", "counts": {"large": 11, "small": 2}, "codes": "V027 · V028 · V029 · V037 · V030 · V031 · V032 · V035 · V105 · V033 · V034 · V036 · V106", "route": "set6/V027"}, {"id": "V038", "name": "Контрольный выстрел", "counts": {"large": 11, "small": 1}, "codes": "V038 · V039 · V040 · V041 · V042 · V043 · V044 · V045 · V046 · V107 · V048 · V047", "route": "set6/V038"}, {"id": "V049", "name": "Серебряный Плащ", "counts": {"large": 10, "small": 2}, "codes": "V049 · V108 · V050 · V051 · V052 · V053 · V054 · V055 · V056 · V057 · V058 · V109", "route": "set6/V049"}, {"id": "V059", "name": "Эхо Сети", "counts": {"large": 9}, "codes": "V059 · V060 · V061 · V062 · V063 · V064 · V065 · V066 · V067", "route": "set6/V059"}, {"id": "241", "name": "Убежище 71", "counts": {"large": 11, "small": 1}, "codes": "241 · 243 · V068 · V070 · V069 · V071 · V072 · V076 · V073 · V074 · V113 · V075", "route": "set6/241"}]], ["Плеяда · другие наборы", [{"id": "V077", "name": "Короткие встречи Пустоши", "counts": {"large": 14, "small": 2}, "codes": "V077 · V078 · V079 · V080 · V081 · V082 · V086 · V110 · V085 · V083 · V087 · V088 · V084 · V089 · V090 · V112", "route": "set6/V077"}, {"id": "V091", "name": "Короткие встречи поселений", "counts": {"large": 13, "small": 1}, "codes": "V091 · V092 · V093 · V095 · V094 · V098 · V102 · V101 · V111 · V096 · V097 · СР · V099 · V100", "route": "set6/V091"}, {"id": "SE00", "name": "Объявления шерифа", "counts": {"large": 8, "small": 7}, "codes": "SE00 · SE01 · SE03 · SE05 · SE02 · SE04 · SE06 · m3-45 · m3-44 · SE07 · m3-16 · m4-44 · m5-03 · m4-53 · m5-05", "route": "set6/★"}, {"id": "SE08", "name": "Костюмы и ранец", "counts": {"large": 3, "small": 6}, "codes": "SE08 · SE14 · m4-15 · m4-16 · m4-59 · SE09 · m4-32 · m4-33 · m4-24", "route": "set6/SE08"}, {"id": "SE10", "name": "Караванщики и Анклав", "counts": {"large": 4, "small": 3}, "codes": "SE10 · SE12 · SE11 · SE13 · m4-54 · m4-52 · m4-50", "route": "set6/SE10"}, {"id": "SE15", "name": "Охотники и рейнджеры", "counts": {"large": 4, "small": 4}, "codes": "SE15 · m3-30 · m5-17 · SE16 · SE17 · SE18 · m3-31 · m3-28", "route": "set6/SE15"}, {"id": "V114", "name": "Рынок и добыча", "counts": {"small": 4}, "codes": "V114 · V116 · V117 · V115", "route": "set6/V114"}]], ["Свои люди", [{"id": "set21", "name": "Свои люди", "group": 2, "counts": {"large": 34, "small": 24}, "route": "set21"}]]], "limit": [252, 290], "run": 400},$=id=>document.getElementById(id),sizes=[['Офсет · 520 × 720',520,720,490,710],['SRA3 · 320 × 450',320,450,310,440],['A3 · 297 × 420',297,420,287,410],['A2 · 420 × 594',420,594,410,584],['Свой размер',520,720,490,710]]
+const fields=['Ширина листа','Высота листа','Ширина поля','Высота поля','Запас под метки','Вылет','Зазор']
+sizes.forEach(([n],i)=>$('paper').add(new Option(n,i)))
+fields.forEach((s,i)=>$('numbers').insertAdjacentHTML('beforeend','<label>'+s+'<input type=number id=f'+i+' step=0.1 min='+(i<4?1:0)+' max=2000></label>'))
+const inputs=fields.map((_,i)=>$('f'+i)),entries=[],groups=[]
+function create(parent,text){
+ const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';l.append(c,text);parent.append(l);return c
+}
+function gallery(parent,route,name,title){
+ const a=document.createElement('a')
+ a.href='https://backskin.github.io/atomic-odyssey/gallery/#'+route.split('/').map(encodeURIComponent).join('/')
+ a.target='_blank';a.rel='noopener';a.textContent=name;a.setAttribute('aria-label',title+' · открыть в галерее в новой вкладке')
+ parent.append(a);return a
+}
+data.groups.forEach(([title,items],i)=>{
+ const table=document.createElement('table')
+ table.innerHTML='<thead><tr><th></th><th>Большие</th><th>Малые</th><th>Δ листов</th></tr></thead>'
+ const h=table.rows[0],check=create(h.cells[0],title),list=[],body=table.createTBody()
+ const link=[null,null,null,'set7','set22-branches','set6','set6','set21'][i]
+ if(link)gallery(h.cells[0],link,'Весь раздел ↗',title).className='view'
+ for(const p of items){
+  const r=body.insertRow(),cell=r.insertCell(),c=create(cell,p.name),n=[p.counts.large||0,p.counts.small||0]
+  gallery(cell,p.route,p.codes?'Первая карта ↗':'В галерею ↗',p.name).className='view'
+  if(p.codes){
+   const d=document.createElement('details');d.innerHTML='<summary>Номера карт</summary>'
+   for(const k of p.codes.split(' · '))gallery(d,(i===4?'set22-branches/':'set6/')+(k==='SE00'?'★':k),k,p.name+' · '+k)
+   cell.append(d)
+  }
+  for(const a of n)r.insertCell().textContent=a||'—'
+  const e={id:p.id,c,n,i,delta:r.insertCell()};entries.push(e);list.push(e);c.onchange=draw
+ }
+ check.onchange=()=>{list.forEach(e=>e.c.checked=check.checked);draw()}
+ groups.push({h,check,list});document.querySelector('main').append(table)
+})
+function fit(w,h,a,b,g,rotate){
+ const grid=(width,height)=>{
+  const cols=Math.floor((w+g)/(width+g)),rows=Math.floor((h+g)/(height+g))
+  return {cols,rows,n:cols*rows,width,height,g}
+ }
+ const upright=grid(a,b),turned=grid(b,a)
+ return rotate&&turned.n>upright.n?turned:upright
+}
+function spec([W,H,p,q,m,d,g]){
+ const w=p-2*m,h=q-2*m
+ if(p>W||q>H||w<=0||h<=0)return
+ const plans=[[57,89],[41,63]].map(([x,y])=>fit(w*10,h*10,Math.round((x+2*d)*10),Math.round((y+2*d)*10),Math.round(g*10),$('turn').checked))
+ if(plans.some(v=>!v.n))return
+ const caps=plans.map(v=>v.n),sheets=n=>n.map((a,i)=>Math.ceil(a/caps[i])),total=n=>sheets(n).reduce((a,b)=>a+b,0)
+ return {W,H,w,h,m,d,plans,caps,sheets,total,budget:total(data.limit),area:W*H/1e6}
+}
+const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:5}),sign=x=>x>0?'+'+fmt(x):fmt(x),effect=x=>!x?'Ровно по заказу':(x>0?'Превышение ':'Экономия ')+fmt(Math.abs(x))
+function diagram(s,t){
+ let svg='<svg viewBox="0 0 '+s.W+' '+s.H+'"><rect width="100%" height="100%" fill="#faf7ec"/>'
+ const x=(s.W-s.w)/2,y=(s.H-s.h)/2
+ svg+='<rect x="'+x+'" y="'+y+'" width="'+s.w+'" height="'+s.h+'" fill="#d9ddd9"/>'
+ const A=t.width/10,B=t.height/10,g=t.g/10
+ const left=(s.W-t.cols*A-(t.cols-1)*g)/2,top=(s.H-t.rows*B-(t.rows-1)*g)/2
+ for(let r=0;r<t.rows;r++)for(let c=0;c<t.cols;c++){
+   const X=left+c*(A+g),Y=top+r*(B+g)
+   svg+='<rect x="'+X+'" y="'+Y+'" width="'+A+'" height="'+B+'" fill="#99afab" stroke="#fff"/><rect x="'+(X+s.d)+'" y="'+(Y+s.d)+'" width="'+(A-2*s.d)+'" height="'+(B-2*s.d)+'" fill="#295656" stroke="white" stroke-width=".5"/>'
+ }
+ return svg+'</svg>'
+}
+function draw(){
+ const values=inputs.map(i=>i.valueAsNumber), run=$('run').valueAsNumber
+ const s=[...inputs,$('run')].every(i=>i.value!==''&&i.validity.valid)&&spec(values)
+ const sum=list=>[0,1].map(k=>list.reduce((a,e)=>a+(e.c.checked?e.n[k]:0),0)),n=sum(entries)
+ for(const {h,list,check} of groups){
+  check.checked=list.every(e=>e.c.checked);check.indeterminate=!check.checked&&list.some(e=>e.c.checked)
+  const sel=sum(list)
+  h.cells[1].textContent=sel[0]+' б.';h.cells[2].textContent=sel[1]+' м.'
+  h.cells[3].textContent=s?sign(s.total(n.map((a,k)=>a-sel[k]+(check.checked?0:list.reduce((z,e)=>z+e.n[k],0))))-s.total(n)):'—'
+ }
+ for(const e of entries)e.delta.textContent=s?sign(s.total(n.map((a,k)=>a+(e.c.checked?-1:1)*e.n[k]))-s.total(n)):'—'
+ for(const id of ['field','cards','stats','area','plans','measure','formats'])$(id).replaceChildren()
+ if(!s){$('totals').textContent='Проверьте размеры, поля и тираж. Нужен лист, вмещающий оба формата по отдельности.';$('totals').className='bad';return}
+ const [W,H,p,q,m,d,g]=values
+ $('field').textContent='Печатное поле '+p+' × '+q+' мм · под карты '+fmt(s.w)+' × '+fmt(s.h)+' мм · вылет '+d+' мм'
+ const used=s.total(n),diff=used-s.budget
+ $('totals').className=diff>0?'bad':''
+ $('totals').textContent=used+' из '+s.budget+' листов на коробку · '+(diff?effect(diff)+' л.':'Ровно по заказу')
+ $('cards').textContent='Большие '+n[0]+' / 252 · малые '+n[1]+' / 290 · всего '+(n[0]+n[1])
+ $('area').textContent=fmt(used*s.area)+' м² на коробку · Δ '+sign(diff*s.area)+' м²'
+ const table=(labels,rows)=>'<table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ const counts=s.sheets(n),old=s.sheets(data.limit)
+ const spare=(s.budget-counts[1])*s.caps[0]-n[0]
+ const rows=['Большие 57 × 89','Малые 41 × 63'].map((name,k)=>[name,s.caps[k],old[k],counts[k],sign(counts[k]-old[k]),counts[k]*s.caps[k]-n[k]])
+ $('stats').innerHTML=table(['Карты, мм','На лист','Заказ, л.','Выбор, л.','Δ л.','Мест пусто'],rows)+'<p>Тираж '+fmt(run)+' коробок · <b>'+fmt(used*run)+' листов · '+fmt(used*run*s.area)+' м²</b><br>К заказу '+sign(diff*run)+' листов · '+sign(diff*s.area*run)+' м²</p><p>'+(spare>=0?'При том же числе малых карт можно добавить до <b>'+spare+'</b> больших в пределах бумаги заказа.':counts[1]>s.budget?'Даже малые карты превышают запас бумаги.':'При том же числе малых карт для возврата в бюджет нужно убрать минимум <b>'+(-spare)+'</b> больших.')+' Это оценка по листам, лимит карт в смете остаётся отдельным.</p>'
+ $('plans').innerHTML=s.plans.map(t=>'<div><h3>'+t.n+' шт. · '+fmt(t.width/10)+' × '+fmt(t.height/10)+' мм</h3>'+diagram(s,t)+'<small>Сетка '+t.cols+' × '+t.rows+' (столбцы × ряды)<br>Шаг '+fmt((t.width+t.g)/10)+' × '+fmt((t.height+t.g)/10)+' мм</small></div>').join('')
+ const net=(N,b)=>N[0]*(57+2*b)*(89+2*b)/1e6+N[1]*(41+2*b)*(63+2*b)/1e6
+ $('measure').textContent='Тёмная часть — карта, светлая кромка — вылет. На коробку без вылетов '+fmt(net(n,0))+' м², с вылетами '+fmt(net(n,d))+' м² (Δ '+sign(net(n,d)-net(data.limit,d))+' м²). Полная бумага по заказу '+fmt(s.budget*s.area)+' м². Разница между листами и картами с вылетами '+fmt(used*s.area-net(n,d))+' м², включая поля и пустые места.'
+ $('formats').innerHTML=table(['Формат','Б. / М. на лист','Заказ','Выбор','Δ м²'],sizes.slice(0,4).map(([name,...v])=>{let a=spec([...v,m,d,g]);return a?[name,a.caps.join(' / '),a.budget,a.total(n),sign((a.total(n)-a.budget)*a.area)]:[name,'—','—','—','—']}))
+}
+function reset(){[...sizes[$('paper').selectedIndex].slice(1),3,3,0].forEach((a,i)=>inputs[i].value=a);$('turn').checked=true;draw()}
+$('paper').onchange=reset;$('reset').onclick=reset
+inputs.forEach((f,i)=>f.oninput=()=>{if(i<4)$('paper').selectedIndex=4;draw()})
+$('turn').onchange=draw;$('run').oninput=draw
+function choose(fn){entries.forEach(e=>e.c.checked=fn(e));draw()}
+$('base').onclick=()=>choose(e=>[0,1,3].includes(e.i))
+$('six').onclick=()=>choose(e=>e.i<=4)
+$('all').onclick=()=>choose(()=>true);$('clear').onclick=()=>choose(()=>false)
+$('run').value=data.run;reset();choose(e=>e.i<=4)
+</script></html>
