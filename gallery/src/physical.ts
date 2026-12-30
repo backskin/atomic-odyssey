@@ -26,7 +26,7 @@ export function enemyFilter(cards: Card[], key: string, redraw: () => void) {
   context = key;
   for (const [kind, label] of [
     ["all", "Все"],
-    ["token", "Жетоны в коробке"],
+    ["token", "Виды в коробке"],
     ["sheet", "На листах сценариев"],
     ["other", "Прочие"],
   ]) {
@@ -55,11 +55,8 @@ export function enemyFilter(cards: Card[], key: string, redraw: () => void) {
   const total = document.createElement("span");
   const tokens = ofKind("token");
   total.textContent =
-    "В коробке · " +
-    tokens.length +
-    " видов · " +
-    tokens.reduce((n, c) => n + entry(c).n, 0) +
-    " шт.";
+    "Видов · " + tokens.length + "　Жетонов в коробке · " +
+    tokens.reduce((n, c) => n + entry(c).n, 0);
   panel.append(total);
   return { panel, rows: ofKind(choice) };
 }

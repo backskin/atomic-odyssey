@@ -1,3 +1,4 @@
+import { attachLegend } from './legend'
 import { markCopies } from './physical'
 import {
   $,
@@ -987,6 +988,7 @@ export function createReader() {
     if (x.raw.faceLabels?.length > 1 && !first) $('title').textContent += ' · ' + x.faces[idx(x)].label
     $('actions').replaceChildren(bar)
     $('links').replaceChildren()
+    attachLegend($('links'), owner.raw, idx(owner))
     if (x.raw.notice) $('links').append(make('p', 'qnotice', x.raw.notice))
     if (stack.length) {
       const prev = stack[stack.length - 1]
