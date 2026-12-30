@@ -2,8 +2,14 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:16px;max-width:1040px;background:#102022;color:#f6f2e6;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums}h1{font-size:clamp(23px,5vw,32px);margin:8px 0}p,small,footer{color:#c1ceca}header{position:sticky;top:0;background:#102022;padding:10px 0;border-bottom:1px solid #76968b;z-index:1}output{display:block;color:#a6e5c4;font-weight:650}output.bad,.warn{color:#ffac93}label,button,summary,select{cursor:pointer}label{display:flex;align-items:center;gap:7px;padding:6px 0}input[type=checkbox]{accent-color:#eac477;width:18px;height:18px;flex-shrink:0}button,select,input[type=number]{border:1px solid #718a86;padding:7px 9px;color:inherit;background:#203536;border-radius:6px;font:inherit;max-width:100%}input[type=number]{width:85px}table{width:100%;border-collapse:collapse}th,td{text-align:right;border-bottom:1px solid #304648;padding:5px}th:first-child,td:first-child{text-align:left}th{color:#f3ce83}tr:has(:checked){background:#193335}summary,a{color:#aecac6}details{margin:12px 0}td details{margin:0 0 0 32px;font-size:13px;color:#c1ceca}h2{font-size:19px;color:#f3ce83}.flex{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}svg{display:block;margin:auto;max-height:215px;width:100%}section{border-bottom:1px solid #52716a;padding-bottom:10px}#totals{font-size:18px}main table{table-layout:fixed}main td:not(:first-child),main th:not(:first-child){width:14%}main th:last-child{width:17%}#stats{overflow-x:auto}#stats table{font-size:14px}button:hover{border-color:#f3ce83}button:active{color:#f3ce83}summary{padding:5px 0}h3{margin:8px 0} @media(max-width:600px){body{font-size:14px;padding:9px}th{font-size:12px}main th:not(:first-child){width:16%}main th:last-child{width:18%}td,th{padding:3px}#totals{font-size:15px}.flex{gap:4px 8px}#stats table{font-size:12px}}
 .view{display:inline-block;margin:0 0 5px 32px;font-size:13px;color:#8fdacb;text-decoration:underline;text-underline-offset:3px}a:hover{color:#ffd590}td details a{display:inline-block;padding:5px 3px}td details{overflow-wrap:anywhere}h1 a{font-size:14px;font-weight:400;display:inline-block} @media(max-width:600px){main td,main th{overflow-wrap:anywhere}.view{margin-left:26px}}
+#share{background:#ffda8b;color:#132325;border:0;font-weight:650}#share:disabled{opacity:.55;cursor:default}#link{width:100%;padding:8px;font-size:16px}#notice{font-size:14px;color:#ffda8b}#limits{margin:8px 0;border-block:1px solid #405959;padding:6px 0}#limits button{font-size:14px}#cards span{display:inline-block}#actions{justify-content:space-between;margin-bottom:8px}
 </style>
-<h1>Раскладка карт по листам</h1><a href="https://backskin.github.io/atomic-odyssey/gallery/" target="_blank" rel="noopener">Общая галерея ↗</a>
+<h1>Раскладка карт по листам</h1><div class=flex id=actions><button id=share>Скопировать ссылку</button><a href="https://backskin.github.io/atomic-odyssey/gallery/" target="_blank" rel="noopener">Общая галерея ↗</a></div>
+<div role=status id=notice></div><input hidden readonly aria-label="Ссылка на комплектацию" id=link>
+<div id=limits class=flex><strong>Лимиты карт</strong>
+<label>Большие <input type=number min=0 step=1 max=1000000 id=bigLimit></label>
+<label>Малые <input type=number min=0 step=1 max=1000000 id=smallLimit></label>
+<button id=original>Вернуть 252 и 290</button></div>
 <div class=flex><select id=paper aria-label="Лист"></select><label>Тираж <input type=number min=1 max=1000000 value=400 id=run></label></div>
 <small id=field></small>
 <header aria-live=polite><output id=totals></output><div id=cards></div><div id=area></div></header>
@@ -14,13 +20,13 @@
 <button id=reset>Вернуть параметры формата</button></details>
 <div id=stats></div>
 <details><summary>Расположение карт на листе и площадь</summary><div id=plans class=grid></div><p id=measure></p></details>
-<details><summary>Сравнить форматы листа</summary><div id=formats></div><small>У каждого варианта своё печатное поле. Вылет, запас под метки, зазор и повороты общие. Сравнение идёт с исходным заказом на том же формате.</small></details>
+<details><summary>Сравнить форматы листа</summary><div id=formats></div><small>У каждого варианта своё печатное поле. Вылет, запас под метки, зазор и повороты общие. Сравнение идёт с выбранными лимитами на том же формате.</small></details>
 <h2>Состав коробки</h2>
 <div class=flex><button id=base>Основные и общие</button><button id=six>6 сценариев + 14 заданий</button><button id=all>Выбрать всё</button><button id=clear>Снять всё</button></div>
 <p>В заголовках групп указана сумма выбранных больших (б.) и малых (м.) карт. Последний столбец показывает, на сколько листов изменится расход, если переключить эту строку. Ноль означает, что число целых листов не изменится. Название группы переключает её целиком.</p>
 <main></main>
 <footer><h3>Как читать результат</h3>
-<p>База сравнения — 252 большие и 290 малых карт из заказа от 17 ноября. Картон Ningbo Star 2S 350 г/м², лак с двух сторон, печать 4+4. Лицо и оборот занимают один физический лист. Округление до полного листа отдельно по каждому размеру на одну коробку. Свободный лист можно перераспределить только при согласии типографии. Частично заполненные листы разных размеров не объединяются.</p>
+<p>По умолчанию взяты 252 большие и 290 малых карт из заказа от 17 ноября. Изменение лимитов пересчитывает бюджет листов и площади. Ссылка сохраняет галочки, оба лимита и параметры печати. Картон Ningbo Star 2S 350 г/м², лак с двух сторон, печать 4+4. Лицо и оборот занимают один физический лист. Округление до полного листа отдельно по каждому размеру на одну коробку. Свободный лист можно перераспределить только при согласии типографии. Частично заполненные листы разных размеров не объединяются.</p>
 <p>Только карты. Открытки, листы сценариев, книга, памятки состава, жетоны, приладка, брак, стоимость форм и резки не входят. Игровая памятка радио включена. Выбор служит для оценки расхода, не проверяет игровые зависимости и не меняет выпуск.</p>
 <p>Формат типографии не подтверждён. Примеры полей взяты из требований <a href="https://printproduction.ru/tech-guide">Print Production для 4+4</a> и <a href="https://yarcmyk.ru/require/design_templates/">ЯрCMYK для A3 и SRA3</a>. Для A2 условно оставлено по 5 мм. Запас 3 мм под метки — расчётное допущение. Вылеты 3 мм соответствуют макетам проекта.</p></footer>
 <script>
@@ -66,15 +72,17 @@ function fit(w,h,a,b,g,rotate){
  const upright=grid(a,b),turned=grid(b,a)
  return rotate&&turned.n>upright.n?turned:upright
 }
+const limitFields=[$('bigLimit'),$('smallLimit')],limits=data.limit.slice()
+const settings=[$('run'),...limitFields,...inputs]
 function spec([W,H,p,q,m,d,g]){
  const w=p-2*m,h=q-2*m
  if(p>W||q>H||w<=0||h<=0)return
  const plans=[[57,89],[41,63]].map(([x,y])=>fit(w*10,h*10,Math.round((x+2*d)*10),Math.round((y+2*d)*10),Math.round(g*10),$('turn').checked))
  if(plans.some(v=>!v.n))return
  const caps=plans.map(v=>v.n),sheets=n=>n.map((a,i)=>Math.ceil(a/caps[i])),total=n=>sheets(n).reduce((a,b)=>a+b,0)
- return {W,H,w,h,m,d,plans,caps,sheets,total,budget:total(data.limit),area:W*H/1e6}
+ return {W,H,w,h,m,d,plans,caps,sheets,total,budget:total(limits),area:W*H/1e6}
 }
-const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:5}),sign=x=>x>0?'+'+fmt(x):fmt(x),effect=x=>!x?'Ровно по заказу':(x>0?'Превышение ':'Экономия ')+fmt(Math.abs(x))
+const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:5}),sign=x=>x>0?'+'+fmt(x):fmt(x),effect=x=>!x?'В пределах бюджета листов':(x>0?'Превышение ':'Экономия ')+fmt(Math.abs(x))
 function diagram(s,t){
  let svg='<svg viewBox="0 0 '+s.W+' '+s.H+'"><rect width="100%" height="100%" fill="#faf7ec"/>'
  const x=(s.W-s.w)/2,y=(s.H-s.h)/2
@@ -89,7 +97,9 @@ function diagram(s,t){
 }
 function draw(){
  const values=inputs.map(i=>i.valueAsNumber), run=$('run').valueAsNumber
- const s=[...inputs,$('run')].every(i=>i.value!==''&&i.validity.valid)&&spec(values)
+ $('notice').textContent='';$('link').hidden=true
+ limitFields.forEach((f,i)=>limits[i]=f.valueAsNumber)
+ const s=settings.every(i=>i.value!==''&&i.validity.valid)&&spec(values)
  const sum=list=>[0,1].map(k=>list.reduce((a,e)=>a+(e.c.checked?e.n[k]:0),0)),n=sum(entries)
  for(const {h,list,check} of groups){
   check.checked=list.every(e=>e.c.checked);check.indeterminate=!check.checked&&list.some(e=>e.c.checked)
@@ -99,23 +109,24 @@ function draw(){
  }
  for(const e of entries)e.delta.textContent=s?sign(s.total(n.map((a,k)=>a+(e.c.checked?-1:1)*e.n[k]))-s.total(n)):'—'
  for(const id of ['field','cards','stats','area','plans','measure','formats'])$(id).replaceChildren()
- if(!s){$('totals').textContent='Проверьте размеры, поля и тираж. Нужен лист, вмещающий оба формата по отдельности.';$('totals').className='bad';return}
+ $('share').disabled=!s
+ if(!s){$('totals').textContent=limitFields.some(i=>i.value===''||!i.validity.valid)?'Укажите целые лимиты карт от 0 до 1 000 000.':'Проверьте размеры, поля и тираж. Нужен лист, вмещающий оба формата по отдельности.';$('totals').className='bad';return}
  const [W,H,p,q,m,d,g]=values
  $('field').textContent='Печатное поле '+p+' × '+q+' мм · под карты '+fmt(s.w)+' × '+fmt(s.h)+' мм · вылет '+d+' мм'
  const used=s.total(n),diff=used-s.budget
  $('totals').className=diff>0?'bad':''
- $('totals').textContent=used+' из '+s.budget+' листов на коробку · '+(diff?effect(diff)+' л.':'Ровно по заказу')
- $('cards').textContent='Большие '+n[0]+' / 252 · малые '+n[1]+' / 290 · всего '+(n[0]+n[1])
+ $('totals').textContent=used+' из '+s.budget+' листов на коробку · '+(diff?effect(diff)+' л.':'В пределах бюджета листов')
+ $('cards').innerHTML=['Большие','малые'].map((name,k)=>'<span class="'+(n[k]>limits[k]?'warn':'')+'">'+name+' '+n[k]+' / '+limits[k]+(n[k]>limits[k]?' (+'+(n[k]-limits[k])+')':'')+'</span>').join(' · ')+' · всего '+(n[0]+n[1])
  $('area').textContent=fmt(used*s.area)+' м² на коробку · Δ '+sign(diff*s.area)+' м²'
  const table=(labels,rows)=>'<table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
- const counts=s.sheets(n),old=s.sheets(data.limit)
+ const counts=s.sheets(n),old=s.sheets(limits)
  const spare=(s.budget-counts[1])*s.caps[0]-n[0]
  const rows=['Большие 57 × 89','Малые 41 × 63'].map((name,k)=>[name,s.caps[k],old[k],counts[k],sign(counts[k]-old[k]),counts[k]*s.caps[k]-n[k]])
- $('stats').innerHTML=table(['Карты, мм','На лист','Заказ, л.','Выбор, л.','Δ л.','Мест пусто'],rows)+'<p>Тираж '+fmt(run)+' коробок · <b>'+fmt(used*run)+' листов · '+fmt(used*run*s.area)+' м²</b><br>К заказу '+sign(diff*run)+' листов · '+sign(diff*s.area*run)+' м²</p><p>'+(spare>=0?'При том же числе малых карт можно добавить до <b>'+spare+'</b> больших в пределах бумаги заказа.':counts[1]>s.budget?'Даже малые карты превышают запас бумаги.':'При том же числе малых карт для возврата в бюджет нужно убрать минимум <b>'+(-spare)+'</b> больших.')+' Это оценка по листам, лимит карт в смете остаётся отдельным.</p>'
+ $('stats').innerHTML=table(['Карты, мм','На лист','Лимит, л.','Выбор, л.','Δ л.','Мест пусто'],rows)+'<p>Тираж '+fmt(run)+' коробок · <b>'+fmt(used*run)+' листов · '+fmt(used*run*s.area)+' м²</b><br>К лимиту '+sign(diff*run)+' листов · '+sign(diff*s.area*run)+' м²</p><p>'+(spare>=0?'При том же числе малых карт можно добавить до <b>'+spare+'</b> больших в пределах бумаги по лимитам.':counts[1]>s.budget?'Даже малые карты превышают запас бумаги.':'При том же числе малых карт для возврата в бюджет нужно убрать минимум <b>'+(-spare)+'</b> больших.')+' Это оценка по листам, лимит карт в смете остаётся отдельным.</p>'
  $('plans').innerHTML=s.plans.map(t=>'<div><h3>'+t.n+' шт. · '+fmt(t.width/10)+' × '+fmt(t.height/10)+' мм</h3>'+diagram(s,t)+'<small>Сетка '+t.cols+' × '+t.rows+' (столбцы × ряды)<br>Шаг '+fmt((t.width+t.g)/10)+' × '+fmt((t.height+t.g)/10)+' мм</small></div>').join('')
  const net=(N,b)=>N[0]*(57+2*b)*(89+2*b)/1e6+N[1]*(41+2*b)*(63+2*b)/1e6
- $('measure').textContent='Тёмная часть — карта, светлая кромка — вылет. На коробку без вылетов '+fmt(net(n,0))+' м², с вылетами '+fmt(net(n,d))+' м² (Δ '+sign(net(n,d)-net(data.limit,d))+' м²). Полная бумага по заказу '+fmt(s.budget*s.area)+' м². Разница между листами и картами с вылетами '+fmt(used*s.area-net(n,d))+' м², включая поля и пустые места.'
- $('formats').innerHTML=table(['Формат','Б. / М. на лист','Заказ','Выбор','Δ м²'],sizes.slice(0,4).map(([name,...v])=>{let a=spec([...v,m,d,g]);return a?[name,a.caps.join(' / '),a.budget,a.total(n),sign((a.total(n)-a.budget)*a.area)]:[name,'—','—','—','—']}))
+ $('measure').textContent='Тёмная часть — карта, светлая кромка — вылет. На коробку без вылетов '+fmt(net(n,0))+' м², с вылетами '+fmt(net(n,d))+' м² (Δ '+sign(net(n,d)-net(limits,d))+' м²). Полная бумага по лимитам '+fmt(s.budget*s.area)+' м². Разница между листами и картами с вылетами '+fmt(used*s.area-net(n,d))+' м², включая поля и пустые места.'
+ $('formats').innerHTML=table(['Формат','Б. / М. на лист','Лимит','Выбор','Δ м²'],sizes.slice(0,4).map(([name,...v])=>{let a=spec([...v,m,d,g]);return a?[name,a.caps.join(' / '),a.budget,a.total(n),sign((a.total(n)-a.budget)*a.area)]:[name,'—','—','—','—']}))
 }
 function reset(){[...sizes[$('paper').selectedIndex].slice(1),3,3,0].forEach((a,i)=>inputs[i].value=a);$('turn').checked=true;draw()}
 $('paper').onchange=reset;$('reset').onclick=reset
@@ -125,5 +136,48 @@ function choose(fn){entries.forEach(e=>e.c.checked=fn(e));draw()}
 $('base').onclick=()=>choose(e=>[0,1,3].includes(e.i))
 $('six').onclick=()=>choose(e=>e.i<=4)
 $('all').onclick=()=>choose(()=>true);$('clear').onclick=()=>choose(()=>false)
-$('run').value=data.run;reset();choose(e=>e.i<=4)
+function defaultLimits(){limitFields.forEach((f,i)=>f.value=data.limit[i])}
+$('original').onclick=()=>{defaultLimits();draw()}
+limitFields.forEach(f=>f.oninput=draw)
+const publicUrl='https://backskin.github.io/atomic-odyssey/calculator/'
+function snapshot(){
+ const ids=entries.filter(e=>e.c.checked).map(e=>e.id)
+ const values=[$('paper').selectedIndex,Number($('turn').checked),...settings.map(i=>i.valueAsNumber)]
+ return '#v1='+values.join(',')+'&cards='+ids.map(encodeURIComponent).join(',')
+}
+function restore(){
+ const hash=location.hash
+ if(!hash){
+  defaultLimits();$('run').value=data.run;$('paper').selectedIndex=0;reset();choose(e=>e.i<=4);return
+ }
+ try{
+  const args=new URLSearchParams(hash.slice(1))
+  const raw=args.get('v1').split(','),list=args.get('cards')
+  if([...args].length!==2||list===null||raw.length!==settings.length+2||raw.some(t=>!t.trim()||!Number.isFinite(Number(t))))throw Error()
+  const [paper,turn,...v]=raw.map(Number),selected=new Set(list?list.split(','):[])
+  if(!Number.isInteger(paper)||!sizes[paper]||![0,1].includes(turn)||[...selected].some(id=>!entries.some(e=>e.id===id)))throw Error()
+  settings.forEach((el,i)=>{const copy=el.cloneNode();copy.value=v[i];if(!copy.value||!copy.validity.valid)throw Error()})
+  if(!spec(v.slice(3))||paper!==4&&sizes[paper].slice(1).some((n,i)=>n!==v[i+3]))throw Error()
+  settings.forEach((el,i)=>el.value=v[i])
+  $('paper').selectedIndex=paper;$('turn').checked=!!turn
+  choose(e=>selected.has(e.id))
+  $('notice').textContent='Комплектация и настройки печати загружены из ссылки.'
+ }catch{
+  defaultLimits();$('run').value=data.run;$('paper').selectedIndex=0;reset();choose(e=>e.i<=4)
+  $('notice').textContent='Ссылка неполная или устарела. Показаны исходные настройки.'
+ }
+}
+$('share').onclick=async()=>{
+ const hash=snapshot(),url=publicUrl+hash
+ try{history.replaceState(null,'',hash)}catch{}
+ try{
+  await navigator.clipboard.writeText(url)
+  if(hash===snapshot())$('notice').textContent='Ссылка скопирована. В ней сохранены выбранные карты, лимиты и настройки печати.'
+ }catch{
+  $('notice').textContent='Браузер не разрешил копирование. Скопируйте выделенную ссылку.'
+  $('link').value=url;$('link').hidden=false;$('link').select()
+ }
+}
+window.addEventListener('hashchange',restore)
+restore()
 </script></html>
