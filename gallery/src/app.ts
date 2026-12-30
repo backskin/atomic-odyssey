@@ -509,6 +509,47 @@ function showRoute(r: Route, prepared: Awaited<ReturnType<typeof prepare>>) {
     if (back === 'comments' && $('feedback').hidden) $('discuss').click()
   } else viewer.close()
 }
+// Build options from the whole section, independent of the current search.
+function filterSection(cards: Card[], cats: string[]) {
+  const source=$('subset'), type=$('cardKind')
+  const rows=cards.filter(c=>cats.includes(c.cat))
+  const moduleId=inCatalog()?undefined:extra?.m
+  const story=moduleId===6
+  const sourceOf=(c:Card)=>{
+    if(inCatalog())return sourceKey(c)==='nc'?'Новая Калифорния':sourceKey(c)==='1'?'Вторжение гулей':originName(c)
+    if(moduleId===21)return c.group
+    if(moduleId===22 && c.cat!=='items')return c.group
+    return ''
+  }
+  const stories=story?new Set(rows.filter(c=>['quests','encounters'].includes(c.cat)).map(c=>c.group)):null
+  const series=(c:Card)=>story?(stories.has(c.group)?c.group:''):sourceOf(c)
+  const kind=(c:Card)=>{
+    if(c.cat==='items' && (story||moduleId===22))return c.label.split(' ×')[0]
+    return c.cat
+  }
+  const populate=(el:HTMLSelectElement,title:string,values:string[],format:(s:string)=>string)=>{
+    const unique=[...new Set(values.filter(Boolean))]
+    const prev=el.value
+    const keys=['',...unique]
+    if(el.options.length!==keys.length || keys.some((k,i)=>el.options[i].value!==k) || el.options[0]?.text!==title){
+      el.replaceChildren(new Option(title,''),...unique.map(v=>new Option(format(v),v)))
+      if(unique.includes(prev))el.value=prev
+    }
+    el.hidden=unique.length<2
+    if(el.hidden)el.value=''
+    el.setAttribute('aria-label',title)
+  }
+  populate(source,story?'Все приключения и встречи':moduleId===21?'Все истории':'Все источники',rows.map(series),v=>v)
+  populate(type,story?'Все типы карт':'Все типы компонентов',rows.map(kind),v=>sections[v]||v)
+  const matches=(c:Card)=>(!source.value||series(c)===source.value)&&(!type.value||kind(c)===type.value)
+  const choose=(other:HTMLSelectElement)=>{
+    if(source.value&&type.value&&!rows.some(matches))other.value=''
+    render()
+  }
+  source.onchange=()=>choose(type)
+  type.onchange=()=>choose(source)
+  return rows.filter(matches)
+}
 function render() {
   document.querySelector('#tools > .enemyFilter')?.remove()
   anchorKey = ''
@@ -661,12 +702,8 @@ function render() {
   $('groupStands').hidden = group !== 'all-stands'
   $('groupStands').setAttribute('aria-pressed', String(grouped))
   $('groupStands').textContent = grouped ? 'Единым списком' : 'По сценариям'
-  const kind=$('cardKind').value
   const buckets = filterCards(
-    kind ? collection().filter(c=>kind===c.cat || (c.cat==='items' && kind===c.label)) : collection(),
-    q,
-    $('subset').hidden ? '' : $('subset').value,
-    group,
+    filterSection(collection(),cats), q, '', group,
     inCatalog() ? originName : undefined,
   )
   const fragment = document.createDocumentFragment()
@@ -777,12 +814,11 @@ function render() {
     )
   }
   list.replaceChildren(fragment)
-  const split=!$('cardKind').hidden
-  toc.hidden = !split && toc.options.length < 2
-  toc.disabled = split && toc.options.length < 2
-  if (split && !toc.options.length) toc.add(new Option('Нет разделов',''))
-  $('sectionLink').hidden = !split && !shown.length
-  ;($('sectionLink') as HTMLButtonElement).disabled = split && !shown.length
+  toc.hidden = false
+  toc.disabled = toc.options.length < 2
+  if (!toc.options.length) toc.add(new Option('Нет разделов',''))
+  $('sectionLink').hidden = false
+  ;($('sectionLink') as HTMLButtonElement).disabled = !shown.length
   const backs = extra?.m === 6 ? shown.filter((x) => x.cat === 'backs').length : 0
   const aidCount = shown.filter((x) => x.aid).length
   $('count').textContent =

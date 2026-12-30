@@ -24,29 +24,72 @@
 #content #list section.linked-end{min-height:calc(100dvh - var(--bar-height) - 90px)}
 @media(max-width:680px){
  #content #tools #toggleTools{display:block;min-width:32px;padding:0 6px}
- #content #tools:not(.moreTools):has(#toc:not([hidden])) > :not(#toc,#sectionLink,#toggleTools,#groupStands,.enemyFilter){display:none!important}
+ #content #tools:not(.moreTools):has(#toc:not([hidden])) > :not(#toc,#sectionLink,#toggleTools,#groupStands,.enemyFilter,#count){display:none!important}
  #content #tools #groupStands{width:100%}
  #content #tools #toc{flex:1 1 100px;padding:0 5px}
  #content #tools:has(#toc[hidden]) #toggleTools{display:none}
 }
-#content #tools.splitFilters{display:grid;grid-template-columns:minmax(0,1fr) 135px minmax(0,1.3fr) 100px minmax(180px,1fr);grid-template-areas:"toc link search flip scale" "story story kind count count";align-items:center}
-#content #tools.splitFilters[hidden]{display:none}
-#tools.splitFilters #toc{grid-area:toc}
-#tools.splitFilters #sectionLink{grid-area:link}
-#tools.splitFilters #search{grid-area:search}
-#tools.splitFilters #flip{grid-area:flip}
-#tools.splitFilters label{grid-area:scale;min-width:0}
-#tools.splitFilters #size{width:100%;min-width:0}
-#tools.splitFilters #subset{grid-area:story}
-#tools.splitFilters #cardKind{grid-area:kind}
-#tools.splitFilters #count{grid-area:count}
-#content #tools.splitFilters :is(select,#search){width:100%;min-width:0;max-width:none;height:36px;text-overflow:ellipsis}
-@media(max-width:1050px){
- #content #tools.splitFilters{grid-template-columns:minmax(0,1fr) 135px minmax(0,1fr) 100px;grid-template-areas:"toc link search flip" "story story kind kind" "count count scale scale"}
+#content #tools{display:grid;grid-template-columns:minmax(0,1fr) 135px minmax(0,1.3fr) 100px minmax(205px,1fr);grid-template-areas:"toc link search flip scale" "story story kind count count";align-items:center}
+#content #tools[hidden]{display:none}
+#tools #toc{grid-area:toc}
+#tools #sectionLink{grid-area:link}
+#tools #search{grid-area:search}
+#tools #flip{grid-area:flip}
+#tools label{grid-area:scale;min-width:0}
+#tools #size{width:100%;min-width:0}
+#tools #subset{grid-area:story}
+#tools #cardKind{grid-area:kind}
+#tools #count{grid-area:count}
+#content #tools :is(select,#search){width:100%;min-width:0;max-width:none;height:36px;text-overflow:ellipsis}
+@media(max-width:1130px){
+ #content #tools{grid-template-columns:minmax(0,1fr) 135px minmax(0,1fr) 100px;grid-template-areas:"toc link search flip" "story story kind kind" "count count scale scale"}
 }
 @media(max-width:680px){
- #content #tools.splitFilters{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;grid-template-areas:"toc link toggle" "story story story" "kind kind kind" "search flip flip" "scale scale scale"}
- #tools.splitFilters #toggleTools{grid-area:toggle}
- #content #tools.splitFilters:not(.moreTools){grid-template-areas:"toc link toggle" "story story story" "kind kind kind"}
- #content #tools.splitFilters:not(.moreTools):has(#toc:not([hidden])) > :is(#subset,#cardKind){display:block!important}
+ #content #tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;grid-template-areas:"toc link toggle" "story story story" "kind kind kind" "search flip flip" "scale scale scale"}
+ #tools #toggleTools{grid-area:toggle}
+ #content #tools:not(.moreTools){grid-template-areas:"toc link toggle" "story story story" "kind kind kind"}
+ #content #tools:not(.moreTools):has(#toc:not([hidden])) > :is(#subset,#cardKind):not([hidden]){display:block!important}
+}
+
+#content{scrollbar-gutter:stable}
+#content #tools #flip{width:100%;padding:0 4px;white-space:nowrap}
+#content #tools label{width:100%;margin-left:0}
+#content #tools #size{min-width:0;flex:1}
+#content #tools #count{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+#content #tools .enemyFilter{grid-column:1/-1;grid-row:3}
+#content #tools #toc:disabled{opacity:1;cursor:default}
+@media(min-width:1131px){
+ #content #tools{grid-template-rows:36px 36px}
+}
+@media(max-width:1130px){
+ #content #tools .enemyFilter{grid-row:4}
+ #content #tools:not(:has(:is(#subset,#cardKind,#groupStands,.compareToggle):not([hidden]))){grid-template-areas:"toc link search flip" "count count scale scale"}
+}
+@media(max-width:680px){
+ #content #tools:not(:has(:is(#subset,#cardKind,#groupStands,.compareToggle):not([hidden]))){grid-template-areas:"toc link toggle" "search flip flip" "scale scale scale"}
+ #content #tools:not(.moreTools):not(:has(:is(#subset,#cardKind,#groupStands,.compareToggle):not([hidden]))){grid-template-areas:"toc link toggle"}
+ #content #tools .enemyFilter{grid-row:auto}
+ #content #tools:has(#subset[hidden]):has(#cardKind[hidden]) #groupStands{grid-area:story}
+ #content #tools:has(:is(#groupStands,.compareToggle):not([hidden])){grid-template-areas:"toc link toggle" "story story story" "kind kind kind" "search flip flip" "scale scale scale"}
+}
+#content #tools #groupStands,#content #tools .compareToggle{grid-area:auto;grid-column:1/-1;justify-self:start}
+#content #tools #groupStands{width:auto}
+#content #tools #count{min-width:0}
+#content #tools #sectionLink{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body main:not(#landing)>header:has(#tabs){grid-template-rows:34px 48px;align-items:center}
+body main>header #tabs.reading,body main>header #tabs:not(.reading){flex-wrap:nowrap;height:48px;overflow-x:auto;overflow-y:hidden;padding-block:0;scrollbar-width:thin}
+@media(max-width:960px){
+ body main:not(#landing)>header:has(#tabs){grid-template-rows:46px 48px}
+ body main>header #trail{font-size:clamp(16px,4.6vw,20px);line-height:1.12}
+}
+@media(max-height:500px){
+ body main:not(#landing)>header:has(#tabs){grid-template-rows:40px 42px}
+ body main>header #tabs.reading,body main>header #tabs:not(.reading){height:42px}
+}
+
+@media(max-width:680px){
+ #content #tools #count{display:block;grid-area:auto;grid-column:1/-1;font-size:13px;line-height:18px}
+ #content #tools .enemyFilter{order:0}
+ #content #tools{max-height:48dvh;overflow-y:auto}
 }
