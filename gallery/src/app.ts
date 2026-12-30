@@ -287,6 +287,12 @@ function sourceKey(c: Card) {
   return String(c.m ?? 2)
 }
 function sectionsFor(cat: string, arr: Card[]): [string, string, Card[]][] {
+  if (extra?.m === 22 && cat === 'items' && !inCatalog())
+    return [...new Set(arr.map((x) => x.group))].map((name, i) => [
+      'copies-' + i,
+      name,
+      arr.filter((x) => x.group === name),
+    ])
   if (!globalTypes.has(group) && (group !== 'all-stands' || !grouped)) return [[cat, null, arr]]
   const map = new Map<string, Card[]>()
   for (const c of arr) {
@@ -515,6 +521,7 @@ function render() {
     if (
       (a as HTMLAnchorElement).hash === '#' + sectionHash(group) ||
       (!inCatalog() &&
+        !(extra?.m === 22 && ['items', 'branches', 'errata'].includes(group)) &&
         a.id === (isRadio() ? 'radioHome' : extra ? 'setHome' + extra.m : isNV ? 'nvHome' : 'home'))
     )
       a.setAttribute('aria-current', 'page')
@@ -728,6 +735,27 @@ function render() {
   if (!inCatalog() && (group === 'components' || group === 'radio' || (!scenario() && group === 'all'))) {
     const id = isRadio() ? 'radio' : extra ? 'set' + extra.m : isNV ? 'mojave' : 'all'
     fragment.prepend(composition(contents, id))
+  }
+  if (extra?.m === 22 && ['items', 'errata', 'branches'].includes(group)) {
+    const section = contents.sections.find((s) => s.id === 'set22')
+    const parts =
+      group === 'branches'
+        ? contents.sections.find((s) => s.id === 'set22/section/branches').parts
+        : section.parts.filter((p) =>
+            group === 'items' ? ['loot', 'assets'].includes(p.id) : p.id === group,
+          )
+    const counts: Record<string, number> = {}
+    for (const part of parts)
+      for (const [k, n] of Object.entries(part.counts)) counts[k] = (counts[k] || 0) + Number(n)
+    fragment.prepend(
+      composition(
+        {
+          ...contents,
+          sections: [{ ...section, counts, parts, note: group === 'items' ? section.note : '' }],
+        },
+        'set22',
+      ),
+    )
   }
   list.replaceChildren(fragment)
   toc.hidden = toc.options.length < 2

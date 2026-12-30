@@ -20,6 +20,12 @@ def navigation(p,url):
   values=table.locator('tbody tr').evaluate_all("rows=>rows.map(r=>Array.from(r.cells).slice(1).map(c=>Number(c.textContent)||0))")
   assert len(values)>=3 and all(row[0]==sum(row[1:]) for row in values)
   assert all(a+b==c for a,b,c in zip(*values[:3]))
+  if mode=='По группам':
+   toggle=table.locator('.ct-expand')
+   toggle.click()
+   assert 'Красная угроза' in table.locator('.ct-detail').first.inner_text()
+   assert table.locator('tbody tr').evaluate_all("rows=>rows.every(r=>Array.from(r.cells).slice(5).reduce((n,c)=>n+(Number(c.textContent)||0),0)===(Number(r.cells[4].textContent)||0))")
+   toggle.click()
  links=p.locator('#landing section a').evaluate_all("aa=>aa.map(a=>a.hash)")
  doc=p.evaluate('()=>{window.marker=Math.random();return marker}')
  def visit(h):
@@ -133,12 +139,17 @@ def scenarios(p,url):
   p.locator('#reverse').click()
   p.wait_for_function("document.querySelector('#stage img')?.naturalWidth>0")
   p.locator('#close').click()
-  p.wait_for_selector('.qgrid .qworld svg polyline',state='attached')
+  p.wait_for_selector('.qgrid .qworld svg path.qroute',state='attached')
   assert p.locator('.qgrid .qnode[aria-current=true]').count()==1
   assert p.locator('.qgrid .qworld .qhint').count()==0
   p.locator('.qlegend button',has_text='Вся ветка').click()
   assert p.locator('.qpan').evaluate('el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1')
   selected=p.locator('.qbar select').input_value()
+  if prefix=='mojave-':
+   assert p.locator('.qworld path.qroute[opacity="0.16"]').count()>0
+   assert p.locator('.qworld path.qroute[opacity="1"]').count()>0
+   assert p.locator('.qgrid .qnode').count()==30
+
   p.locator('.qgrid .qnode[aria-current=false]').first.click()
   assert p.locator('.qbar select').input_value()!=selected
   if p.locator('.qmodes button').last.is_visible():

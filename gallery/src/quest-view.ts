@@ -1,3 +1,4 @@
+import geometry from './geometry.json'
 import storyData from './stories.json'
 
 import { questFaceCut, questVariant, type Cut, type Format } from './face'
@@ -230,10 +231,21 @@ export function mountQuest(host: QuestHost, opts: QuestOptions) {
     world = add(pan, 'div', 'qworld'),
     legend = add(map, 'div', 'qlegend')
   const active = () => line(here)?.ids || ids
-  let miniZoom = 0
+  type Plan = { xy: Record<string, number[]>; paths: string[][] }
+  const plans: Record<string, Plan> = {}
+  for (const [id, plan] of Object.entries(geometry)) {
+    const first = actual.get(norm(id))
+    if (first) plans[first] = plan
+  }
+  let miniZoom = 0,
+    previousBranch = ''
   const layouts = new Map<string, Layout>()
   function graph() {
-    const g = line(here),
+    const g =
+        line(here) ||
+        groups.find((group) =>
+          Object.keys(plans[group.ids[0]]?.xy || {}).some((k) => actual.get(norm(k)) === here),
+        ),
       i = groups.indexOf(g)
     if (i > 0) lastSide = i
     branch.hidden = i <= 0
@@ -242,10 +254,11 @@ export function mountQuest(host: QuestHost, opts: QuestOptions) {
     sub.setAttribute('aria-pressed', String(i > 0))
     open.textContent = dialog.open ? 'К карте' : 'Развернуть граф'
     world.replaceChildren()
+    const availableHeight = pan.clientHeight - (legend.childElementCount ? 0 : 38)
     legend.replaceChildren()
-    const seq = active()
-    prev.disabled = here === seq[0]
-    next.disabled = here === seq.at(-1)
+    const seq = g?.ids || active()
+    prev.disabled = !seq.includes(here) || here === seq[0]
+    next.disabled = !seq.includes(here) || here === seq.at(-1)
     function node(parent: HTMLElement, id: string) {
       const c = byId.get(id),
         b = btn(parent, 'qnode', '', caption(id) + ' · ' + c.title, () => {
@@ -258,97 +271,135 @@ export function mountQuest(host: QuestHost, opts: QuestOptions) {
       add(b, 'span', '', id.startsWith('NV21-') ? c.title : names.get(id) || c.title)
       return b
     }
-    if (window.dagre) {
-      const compact = !dialog.open
-      const connected = links.filter(([a, b]) => a === here || b === here)
-      const neighbours = new Set(connected.flatMap(([a, b]) => [a, b]))
-      const shown = new Set(g ? seq : [here])
-      if (compact && g && i > 0) {
-        for (const [a, b] of links)
-          if (seq.includes(a) || seq.includes(b)) {
-            shown.add(a)
-            shown.add(b)
-          }
-      } else if (!g || (compact && !connected.some(([a, b]) => a !== b && shown.has(a) && shown.has(b)))) {
-        neighbours.forEach((id) => shown.add(id))
+
+    const compact = !dialog.open
+    const plan = g && plans[g.ids[0]]
+    const xy = new Map<string, number[]>()
+    const lines: [string, string, string][] = []
+    const related = links.filter(([a, b]) => a === here || b === here)
+    const near = new Set(related.flatMap(([a, b]) => [a, b]))
+    if (plan) {
+      for (const [k, point] of Object.entries(plan.xy)) {
+        const id = actual.get(norm(k))
+        if (id) xy.set(id, point)
       }
-      const keys = [...shown]
-      const cacheKey = JSON.stringify([compact, keys])
-      let layout = layouts.get(cacheKey)
+      for (const [from, to, path] of plan.paths) {
+        const a = actual.get(norm(from)),
+          b = actual.get(norm(to))
+        if (xy.has(a) && xy.has(b) && links.some(([u, v]) => a === u && b === v)) lines.push([a, b, path])
+      }
+    }
+    if (!xy.has(here)) {
+      xy.clear()
+      lines.length = 0
+      const keys = [here, ...[...near].filter((k) => k !== here)]
+      if (!window.dagre) {
+        add(world, 'p', '', 'Загрузка схемы…')
+        loadDiagram()
+          .then(() => {
+            if (root.isConnected) graph()
+          })
+          .catch(() => {
+            world.replaceChildren()
+            btn(world, '', 'Загрузить схему ещё раз', 'Повторить загрузку', graph)
+          })
+        return
+      }
+      let layout = layouts.get(here)
       if (!layout) {
-        layout = createLayout(window.dagre, keys, links, compact)
-        layouts.set(cacheKey, layout)
-      }
-      const { width, height } = layout.graph()
-      const scale = compact
-        ? miniZoom || Math.min(1.12, Math.max(0.82, (pan.clientWidth - 14) / width))
-        : zoom
-      world.style.cssText = 'width:' + width + 'px;height:' + height + 'px;zoom:' + scale
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-      svg.innerHTML =
-        '<defs><marker id="qarr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#94c9bc"/></marker></defs>'
-      world.append(svg)
-      for (const e of layout.edges()) {
-        const path = document.createElementNS(svg.namespaceURI, 'polyline')
-        path.setAttribute(
-          'points',
-          layout
-            .edge(e)
-            .points.map((p) => p.x + ',' + p.y)
-            .join(' '),
-        )
-        path.setAttribute('fill', 'none')
-        path.setAttribute('stroke', [e.v, e.w].includes(here) ? '#ffd38d' : '#83aaa4')
-        path.setAttribute('stroke-width', '2')
-        path.setAttribute('marker-end', 'url(#qarr)')
-        svg.append(path)
+        layout = createLayout(window.dagre, keys, links, true)
+        layouts.set(here, layout)
       }
       for (const id of keys) {
         const p = layout.node(id)
-        const b = node(world, id)
-        b.dataset.linked = String(neighbours.has(id) && id !== here)
-        b.dataset.other = String(!seq.includes(id))
-        const w = compact ? 78 : 186,
-          h = compact ? 40 : 74
-        b.style.cssText =
-          'position:absolute;width:' +
-          w +
-          'px;height:' +
-          h +
-          'px;left:' +
-          (p.x - w / 2) +
-          'px;top:' +
-          (p.y - h / 2) +
-          'px'
+        xy.set(id, [p.x, p.y])
       }
-      for (const [name, n] of [
-        ['−', -0.15],
-        ['+', 0.15],
-      ] as const)
-        btn(legend, '', name, name, () => {
-          const nextScale = Math.min(1.7, Math.max(0.45, scale + n))
-          if (compact) miniZoom = nextScale
-          else zoom = nextScale
-          graph()
-        })
-      if (compact)
-        btn(legend, '', 'Вся ветка', 'Показать ветку целиком', () => {
-          miniZoom = Math.min(1.12, (pan.clientWidth - 8) / width, (pan.clientHeight - 8) / height)
-          graph()
-        })
-      else btn(legend, '', 'К началу', 'Начало схемы', () => pan.scrollTo(0, 0))
-      btn(legend, '', compact ? 'К карте' : 'К выбранной карте', 'К выбранной карте', center)
-    } else {
-      add(world, 'p', '', 'Загрузка схемы…')
-      loadDiagram()
-        .then(() => {
-          if (root.isConnected) graph()
-        })
-        .catch(() => {
-          world.replaceChildren()
-          btn(world, '', 'Загрузить схему ещё раз', 'Повторить загрузку', graph)
-        })
+      for (const e of layout.edges())
+        lines.push([
+          e.v,
+          e.w,
+          'M' +
+            layout
+              .edge(e)
+              .points.map((p) => p.x + ' ' + p.y)
+              .join('L'),
+        ])
     }
+    const branchKey = g?.ids[0] || here
+    if (branchKey !== previousBranch) {
+      miniZoom = 0
+      zoom = 0
+      previousBranch = branchKey
+    }
+    const points = [...xy.values()]
+    let left = Math.min(...points.map((p) => p[0])) - 48,
+      topEdge = Math.min(...points.map((p) => p[1])) - 29
+    let right = Math.max(...points.map((p) => p[0])) + 48,
+      bottom = Math.max(...points.map((p) => p[1])) + 29
+    const ns = 'http://www.w3.org/2000/svg'
+    const svg = document.createElementNS(ns, 'svg')
+    svg.innerHTML =
+      '<defs>' +
+      ['#a8c9c4', '#ffd38d']
+        .map(
+          (color, j) =>
+            '<marker id="questArrow' +
+            j +
+            '" viewBox="0 0 7 8" refX="6.6" refY="4" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="8" orient="auto"><path d="M0 0L7 4L0 8Z" fill="' +
+            color +
+            '"/></marker>',
+        )
+        .join('') +
+      '</defs>'
+    world.append(svg)
+    const lit = (e: string[]) => Number(e[0] === here || e[1] === here)
+    for (const edge of lines.sort((a, b) => lit(a) - lit(b))) {
+      const [a, b, d] = edge
+      const path = document.createElementNS(ns, 'path')
+      path.setAttribute('d', d)
+      path.setAttribute('class', 'qroute')
+      path.setAttribute('data-edge', a + '>' + b)
+      path.setAttribute('fill', 'none')
+      path.setAttribute('stroke-linejoin', 'round')
+      path.setAttribute('stroke', lit(edge) ? '#ffd38d' : '#a8c9c4')
+      path.setAttribute('stroke-width', lit(edge) ? '2.4' : '1.4')
+      path.setAttribute('opacity', lit(edge) ? '1' : '0.16')
+      path.setAttribute('marker-end', 'url(#questArrow' + lit(edge) + ')')
+      svg.append(path)
+    }
+    if (lines.length) {
+      const r = svg.getBBox()
+      left = Math.min(left, r.x - 7)
+      topEdge = Math.min(topEdge, r.y - 7)
+      right = Math.max(right, r.x + r.width + 7)
+      bottom = Math.max(bottom, r.y + r.height + 7)
+    }
+    const width = right - left,
+      height = bottom - topEdge
+    svg.setAttribute('viewBox', [left, topEdge, width, height].join(' '))
+    const fit = Math.min((pan.clientWidth - 10) / width, (availableHeight - 10) / height)
+    const scale = compact ? (miniZoom > 0 ? miniZoom : Math.min(1.12, fit)) : zoom || Math.min(2, fit)
+    world.style.cssText = 'width:' + width + 'px;height:' + height + 'px;zoom:' + Math.max(0.25, scale)
+    for (const [id, [x, y]] of xy) {
+      const b = node(world, id)
+      b.dataset.linked = String(near.has(id) && id !== here)
+      b.dataset.other = String(!seq.includes(id))
+      b.style.cssText =
+        'position:absolute;width:78px;height:40px;left:' +
+        (x - left - 39) +
+        'px;top:' +
+        (y - topEdge - 20) +
+        'px'
+    }
+    function resize(n: number) {
+      if (compact) miniZoom = n
+      else zoom = n
+      graph()
+    }
+    btn(legend, '', '−', 'Уменьшить', () => resize(Math.max(0.25, scale - 0.15)))
+    btn(legend, '', '+', 'Увеличить', () => resize(Math.min(2.5, scale + 0.15)))
+    btn(legend, '', 'Вся ветка', 'Показать ветку целиком', () => resize(0))
+    btn(legend, '', compact ? 'К карте' : 'К выбранной карте', 'К выбранной карте', center)
     center()
   }
   function center() {
@@ -507,7 +558,7 @@ export function mountQuest(host: QuestHost, opts: QuestOptions) {
   const observer = new ResizeObserver((entries) => {
     for (const { target } of entries) {
       if (target === pic) resizeImage?.()
-      if (target === pan) center()
+      if (target === pan) graph()
     }
   })
   observer.observe(pic)

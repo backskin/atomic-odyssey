@@ -2,7 +2,10 @@ import type { Card, Deck } from './model'
 import type { Route } from './router'
 import { ResourceCache } from './cache.ts'
 import entries from '../ready.json'
-export const registry = entries.filter((e) => e.m !== 18)
+import contents from './contents.json'
+export const registry = entries
+  .filter((e) => e.m !== 18)
+  .map((e) => (e.m === 7 ? { ...e, title: contents.sections.find((s) => s.id === 'set7').name } : e))
 export const scenarioIds = new Set([0, 1, 2, 3, 4, 5])
 const metadata = new Map(registry.map((row) => [row.m, row]))
 declare const VERSIONS: Record<string, string>

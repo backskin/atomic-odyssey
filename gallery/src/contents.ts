@@ -1,11 +1,10 @@
 type Part = { id: string; name: string; size: string }
-type Section = {
-  note?: string
+type Bundle = {
   id: string
   name: string
-  group: number
   counts: Record<string, number>
 }
+type Section = Bundle & { group: number; parts?: Bundle[]; note?: string }
 type Contents = { types: Part[]; sections: Section[]; note?: string }
 
 const styles = `
@@ -29,6 +28,12 @@ div.composition{margin-top:38px}
 .composition tr:hover td,.composition tr:hover th[scope=row]{background:#284342}
 .composition .ct-note{margin-top:9px;font:14px/1.45 demi,Arial,sans-serif;color:#b4c9c4}
 .composition .ct-empty{color:#69837e}
+.composition .ct-sub{display:block;color:#b8c5c2;font-size:13px;margin-top:4px}
+.composition .ct-expand{cursor:pointer;background:#152727;color:#ffda99;font:inherit;border:1px solid #67817f;border-radius:4px;padding:8px;white-space:nowrap}
+.composition .ct-expand::after{content:' +'}
+.composition .ct-expand[aria-expanded=true]::after{content:' −'}
+.composition .ct-detail{background:#1b3030}
+.composition tbody tr:last-child>*{border-top:2px solid #66877f;color:#ffda99}
 @media(min-width:700px){.composition tr>:nth-child(2){position:sticky;left:var(--ct-left);z-index:1}.composition thead tr>:nth-child(2){z-index:3}}
 @media(max-width:600px){.composition :is(th,td){padding:8px;font-size:14px}.composition tr>:first-child{min-width:110px}.composition thead th{min-width:86px}.composition .ct-size{font-size:12px}}
 `
@@ -54,8 +59,9 @@ export function composition(data: Contents, id?: string): HTMLElement {
     p.append(el)
     return el
   }
-  const total = (set: Section[], key: string) => set.reduce((n, s) => n + (s.counts[key] ?? 0), 0)
-  const cards = (set: Section[]) => total(set, 'large') + total(set, 'small')
+  const total = (set: Bundle[], key: string) => set.reduce((n, s) => n + (s.counts[key] ?? 0), 0)
+  const cards = (set: Bundle[]) => total(set, 'large') + total(set, 'small')
+  const physical = (set: Bundle[]) => data.types.reduce((n, t) => n + total(set, t.id), 0)
   const count = cards(rows)
   if (id) add(box, 'summary', 'Состав раздела' + (count ? ' · Карт всего — ' + count : ''))
   else {
@@ -75,27 +81,73 @@ export function composition(data: Contents, id?: string): HTMLElement {
   const scroll = add(box, 'div', '', 'ct-scroll')
   scroll.tabIndex = 0
   const note = add(box, 'div', '', 'ct-note')
-  function draw(grouped: boolean) {
+  function draw(grouped: boolean, expanded = false, toggled = false) {
+    const top = scroll.scrollTop
     scroll.replaceChildren()
     const table = add(scroll, 'table')
     table.setAttribute('aria-label', id ? 'Состав раздела' : 'Состав дополнения')
     const header = add(add(table, 'thead'), 'tr'),
       body = add(table, 'tbody')
-    const groups = ['Основные сценарии', 'Основные модули', 'Остальное']
-    const cols: [string, Section[]][] = [['Всего', rows]]
-    if (grouped) groups.forEach((g, i) => cols.push([g, rows.filter((s) => s.group === i)]))
-    else if (rows.length > 1) rows.forEach((s) => cols.push([s.name, [s]]))
+    const groups = ['4 основных сценария', '4 основных модуля', 'Остальное']
+    const cols: [string, Bundle[]][] = [['Всего', rows]]
+    const append = (s: Bundle) => cols.push([s.name, [s]])
+    let toggle: HTMLButtonElement | undefined
+    if (grouped) {
+      const withoutPostcards = (s: Bundle) => ({ ...s, counts: { ...s.counts, postcard: 0 } })
+      const order = ['set5', 'set1', 'set6', 'set21', 'set7', 'set22/section/branches']
+      const rank = (s: Section) => (order.includes(s.id) ? order.indexOf(s.id) : order.length)
+      const other = rows.filter((s) => s.group === 2).sort((a, b) => rank(a) - rank(b))
+      const remainder = other
+        .flatMap((s) => (s.id === 'set7' && s.parts?.length ? s.parts : [s]))
+        .map(withoutPostcards)
+      cols.push(
+        [groups[0], rows.filter((s) => s.group === 0).map(withoutPostcards)],
+        [
+          groups[1],
+          [
+            ...rows.filter((s) => s.group === 1).map(withoutPostcards),
+            { id: 'postcards', name: 'Открытки', counts: { postcard: total(rows, 'postcard') } },
+          ],
+        ],
+        [groups[2], remainder],
+      )
+      if (expanded) remainder.forEach(append)
+    } else if (id && rows.some((s) => s.parts?.length)) {
+      for (const s of rows) (s.parts?.length ? s.parts : [s]).forEach(append)
+    } else if (rows.length > 1) {
+      for (const s of rows) {
+        const split = ['set7', 'set22'].includes(s.id)
+        if (split && s.parts?.length) s.parts.forEach(append)
+        else append(s)
+      }
+    }
     const label = add(header, 'th', 'Компоненты')
     label.scope = 'col'
-    for (const [title] of cols) add(header, 'th', title).scope = 'col'
-    function row(name: string, size: string, fn: (set: Section[]) => number) {
+    for (const [i, [title]] of cols.entries()) {
+      const th = add(header, 'th', title)
+      th.scope = 'col'
+      if (grouped && i === 2) add(th, 'span', '+ дополнения к базе и открытки', 'ct-sub')
+      if (grouped && i === 3) {
+        th.textContent = ''
+        toggle = add(th, 'button', title, 'ct-expand')
+        toggle.type = 'button'
+        toggle.setAttribute('aria-expanded', String(expanded))
+        toggle.onclick = () => draw(true, !expanded, true)
+      }
+      if (grouped && i > 3) {
+        th.className = 'ct-detail'
+        th.prepend(add(th, 'span', 'В том числе', 'ct-sub'))
+      }
+    }
+    function row(name: string, size: string, fn: (set: Bundle[]) => number) {
       const tr = add(body, 'tr'),
         cell = add(tr, 'th', name)
       cell.scope = 'row'
       if (size) add(cell, 'span', size, 'ct-size')
-      for (const [, set] of cols) {
+      for (const [i, [, set]] of cols.entries()) {
         const n = fn(set)
-        add(tr, 'td', n ? String(n) : '—', n ? '' : 'ct-empty')
+        const td = add(tr, 'td', n ? String(n) : '—', n ? '' : 'ct-empty')
+        if (grouped && i > 3) td.classList.add('ct-detail')
       }
     }
     const parts = data.types.filter((t) => total(rows, t.id) > 0)
@@ -104,22 +156,38 @@ export function composition(data: Contents, id?: string): HTMLElement {
     if (count) row('Всего карт', '', cards)
     for (const t of parts.filter((t) => !['large', 'small'].includes(t.id)))
       row(t.name, t.size, (s) => total(s, t.id))
+    row('Всего компонентов', '', physical)
     note.textContent =
-      'Рабочий состав одной коробки. Памятки состава не учтены.' + (!id ? ' Общие компоненты посчитаны один раз. Включены 12 пробных крышек и 10 мест под таблички.' : '')
-    if (id) { for(const s of rows) if(s.note) add(note,'div',s.note) }
+      'Рабочий состав одной коробки. Памятки состава не учтены.' +
+      (!id ? ' Общие компоненты посчитаны один раз. Включены 12 пробных крышек и 10 мест под таблички.' : '')
+    if (id) {
+      for (const s of rows) if (s.note) add(note, 'div', s.note)
+    }
     if (grouped)
       groups.forEach((title, i) =>
-        add(note, 'div', title + ' — ' + cols[i + 1][1].map((s) => s.name).join(', ') + '.'),
+        add(
+          note,
+          'div',
+          (i === 1 ? '4 основных модуля и дополнения' : title) +
+            ' — ' +
+            cols[i + 1][1].map((s) => s.name).join(', ') +
+            '.',
+        ),
       )
-    scroll.scrollTo(0, 0)
-    table.style.setProperty('--ct-left', '160px')
+    table.style.setProperty('--ct-left', label.offsetWidth + 'px')
+    if (toggle && toggled) {
+      toggle.focus({ preventScroll: true })
+      scroll.scrollLeft = 0
+      const pinned =
+        label.offsetWidth + (matchMedia('(min-width:700px)').matches ? header.cells[1].offsetWidth : 0)
+      scroll.scrollTo(Math.max(0, header.cells[4].offsetLeft - label.offsetLeft - pinned), top)
+    } else scroll.scrollTo(0, 0)
   }
   draw(false)
   const align = () => {
     const t = scroll.querySelector('table')
     if (t) t.style.setProperty('--ct-left', t.rows[0].cells[0].getBoundingClientRect().width + 'px')
   }
-  if (!id) new ResizeObserver(align).observe(scroll)
-  else box.addEventListener('toggle', align)
+  new ResizeObserver(align).observe(scroll)
   return box
 }

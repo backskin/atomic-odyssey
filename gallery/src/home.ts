@@ -48,7 +48,8 @@ export function galleryHome() {
     panel.firstElementChild.append(historyLink)
     for (const [title, selector] of [
       ['Сценарии', '#nvHome,#home,#moreScenarios a'],
-      ['Модули', '#radioHome,#moreModules a'],
+      ['Модули', '#radioHome,#moreModules a:not([data-base])'],
+      ['Наборы к базовой игре', '#moreModules a[data-base]'],
       ['По типу компонентов', '#catalogLinks a:not([href="#radio"])'],
     ]) {
       const section = document.createElement('section'),

@@ -58,6 +58,17 @@ export function setupMenu() {
     a.append(img, label)
     $(e.module ? 'moreModules' : 'moreScenarios').append(a)
   }
+  for (const [key, title] of [
+    ['errata', 'Эррата'],
+    ['items', 'Дополнительная добыча и активы'],
+    ['branches', 'Побочные задания'],
+  ]) {
+    const link = document.createElement('a')
+    link.href = '#set22-' + key
+    link.dataset.base = 'true'
+    link.innerHTML = icon(symbols[0]) + '<span>' + title + '</span>'
+    $('moreModules').append(link)
+  }
   for (const [key, title] of Object.entries(catalogs)) {
     const a = document.createElement('a')
     a.href = '#' + key
