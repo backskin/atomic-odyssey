@@ -14,6 +14,7 @@ interface Controls {
   size: HTMLInputElement
   search: HTMLInputElement
   subset: HTMLSelectElement
+  cardKind: HTMLSelectElement
   toc: HTMLSelectElement
   catalogMenu: HTMLDetailsElement
   stats: HTMLTableSectionElement
@@ -457,7 +458,7 @@ function showRoute(r: Route, prepared: Awaited<ReturnType<typeof prepare>>) {
   const anchor = rawId === 'section' ? decodeId(back) : ''
   const forceGroup = anchor.startsWith('from-') && !grouped
   if (forceGroup) grouped = true
-  if (changed || group !== section || forceGroup || (anchor && ($('search').value || $('subset').value))) {
+  if (changed || group !== section || forceGroup || (anchor && ($('search').value || $('subset').value || $('cardKind').value))) {
     anchorKey = ''
     group = section
     useModule()
@@ -475,10 +476,6 @@ function showRoute(r: Route, prepared: Awaited<ReturnType<typeof prepare>>) {
     $('content').scrollTop = 0
     list.lastElementChild?.classList.remove('linked-end')
   }
-  if (raw === 'set6' && !id && !legacySpecial && $('subset').value) {
-    $('subset').value = ''
-    render()
-  }
   if (section === 'quest') {
     if (id && questSession && questId !== id && shown.some((c) => c.id === id)) questSession.visit(id)
     if (!back) {
@@ -487,6 +484,7 @@ function showRoute(r: Route, prepared: Awaited<ReturnType<typeof prepare>>) {
     }
   }
   if (legacySpecial && !id) {
+    $('cardKind').value = ''
     $('subset').value = 'Особые встречи'
     render()
   }
@@ -512,6 +510,7 @@ function showRoute(r: Route, prepared: Awaited<ReturnType<typeof prepare>>) {
   } else viewer.close()
 }
 function render() {
+  document.querySelector('#tools > .enemyFilter')?.remove()
   anchorKey = ''
   questSession?.destroy()
   questSession = null
@@ -662,8 +661,9 @@ function render() {
   $('groupStands').hidden = group !== 'all-stands'
   $('groupStands').setAttribute('aria-pressed', String(grouped))
   $('groupStands').textContent = grouped ? 'Единым списком' : 'По сценариям'
+  const kind=$('cardKind').value
   const buckets = filterCards(
-    collection(),
+    kind ? collection().filter(c=>kind===c.cat || (c.cat==='items' && kind===c.label)) : collection(),
     q,
     $('subset').hidden ? '' : $('subset').value,
     group,
@@ -673,9 +673,13 @@ function render() {
   for (const cat of cats) {
     let matches = buckets.get(cat)
     if (!matches) continue
+    if (cat==='enemies' && group==='tokens') {
+      matches=matches.filter(c=>c.id!=='infectious-cut')
+      if (!matches.length) continue
+    }
     if(cat==='enemies' && matches.length){
       const f=enemyFilter(matches,sectionHash(group),render)
-      fragment.append(f.panel)
+      document.getElementById('tools').append(f.panel)
       matches=f.rows
     }
     for (const [sectionKey, heading, arr] of sectionsFor(cat, matches)) {
@@ -773,8 +777,12 @@ function render() {
     )
   }
   list.replaceChildren(fragment)
-  toc.hidden = toc.options.length < 2
-  $('sectionLink').hidden = !toc.options.length
+  const split=!$('cardKind').hidden
+  toc.hidden = !split && toc.options.length < 2
+  toc.disabled = split && toc.options.length < 2
+  if (split && !toc.options.length) toc.add(new Option('Нет разделов',''))
+  $('sectionLink').hidden = !split && !shown.length
+  ;($('sectionLink') as HTMLButtonElement).disabled = split && !shown.length
   const backs = extra?.m === 6 ? shown.filter((x) => x.cat === 'backs').length : 0
   const aidCount = shown.filter((x) => x.aid).length
   $('count').textContent =

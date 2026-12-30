@@ -134,6 +134,11 @@ export function useModule() {
   const radio = isRadio()
   const subset = $('subset')
   subset.hidden = !extra || ![6, 21, 22].includes(extra.m)
+  const kind=$('cardKind')
+  kind.hidden=extra?.m!==6 || inCatalog()
+  kind.replaceChildren()
+  $('tools').classList.toggle('splitFilters',!kind.hidden)
+  subset.setAttribute('aria-label',kind.hidden?'Группа карт':'Приключение или серия встреч')
   subset.replaceChildren()
   if (!subset.hidden) {
     subset.add(
@@ -142,9 +147,18 @@ export function useModule() {
         '',
       ),
     )
-    for (const name of new Set<string>(extra.cards.map((x) => x.group).filter(Boolean)))
-      subset.add(new Option(name, name))
+    const series=new Set(extra.cards.filter(c=>kind.hidden||c.cat==='quests'||c.cat==='encounters').map(c=>c.group).filter(Boolean))
+    for (const name of series) subset.add(new Option(name,name))
     subset.onchange = render
+    if (!kind.hidden) {
+      for (const [label,value] of [['Все типы карт',''],['Задания','quests'],['Встречи','encounters'],['Уникальные активы','Уникальные активы'],['Рынок','Рынок'],['Добыча','Добыча'],['Рубашки','backs']]) kind.add(new Option(label,value))
+      const choose=(other:HTMLSelectElement)=>{
+        if (subset.value && kind.value && !extra.cards.some(c=>c.group===subset.value && (c.cat===kind.value || (c.cat==='items'&&c.label===kind.value)))) other.value=''
+        render()
+      }
+      subset.onchange=()=>choose(kind)
+      kind.onchange=()=>choose(subset)
+    }
   }
   if (inCatalog()) {
     $('trail').textContent = 'По типу компонентов'

@@ -24,8 +24,29 @@
 #content #list section.linked-end{min-height:calc(100dvh - var(--bar-height) - 90px)}
 @media(max-width:680px){
  #content #tools #toggleTools{display:block;min-width:32px;padding:0 6px}
- #content #tools:not(.moreTools):has(#toc:not([hidden])) > :not(#toc,#sectionLink,#toggleTools,#groupStands){display:none!important}
+ #content #tools:not(.moreTools):has(#toc:not([hidden])) > :not(#toc,#sectionLink,#toggleTools,#groupStands,.enemyFilter){display:none!important}
  #content #tools #groupStands{width:100%}
  #content #tools #toc{flex:1 1 100px;padding:0 5px}
  #content #tools:has(#toc[hidden]) #toggleTools{display:none}
+}
+#content #tools.splitFilters{display:grid;grid-template-columns:minmax(0,1fr) 135px minmax(0,1.3fr) 100px minmax(180px,1fr);grid-template-areas:"toc link search flip scale" "story story kind count count";align-items:center}
+#content #tools.splitFilters[hidden]{display:none}
+#tools.splitFilters #toc{grid-area:toc}
+#tools.splitFilters #sectionLink{grid-area:link}
+#tools.splitFilters #search{grid-area:search}
+#tools.splitFilters #flip{grid-area:flip}
+#tools.splitFilters label{grid-area:scale;min-width:0}
+#tools.splitFilters #size{width:100%;min-width:0}
+#tools.splitFilters #subset{grid-area:story}
+#tools.splitFilters #cardKind{grid-area:kind}
+#tools.splitFilters #count{grid-area:count}
+#content #tools.splitFilters :is(select,#search){width:100%;min-width:0;max-width:none;height:36px;text-overflow:ellipsis}
+@media(max-width:1050px){
+ #content #tools.splitFilters{grid-template-columns:minmax(0,1fr) 135px minmax(0,1fr) 100px;grid-template-areas:"toc link search flip" "story story kind kind" "count count scale scale"}
+}
+@media(max-width:680px){
+ #content #tools.splitFilters{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;grid-template-areas:"toc link toggle" "story story story" "kind kind kind" "search flip flip" "scale scale scale"}
+ #tools.splitFilters #toggleTools{grid-area:toggle}
+ #content #tools.splitFilters:not(.moreTools){grid-template-areas:"toc link toggle" "story story story" "kind kind kind"}
+ #content #tools.splitFilters:not(.moreTools):has(#toc:not([hidden])) > :is(#subset,#cardKind){display:block!important}
 }
