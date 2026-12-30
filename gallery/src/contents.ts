@@ -160,6 +160,9 @@ export function composition(data: Contents, id?: string): HTMLElement {
     note.textContent =
       'Рабочий состав одной коробки. Памятки состава не учтены.' +
       (!id ? ' Общие компоненты посчитаны один раз. Включены 12 пробных крышек и 10 мест под таблички.' : '')
+    if (!id || id === 'set21') add(note, 'div', '«Свои люди» — опциональный модуль.')
+    if (!id || id === 'set22')
+      add(note, 'div', 'Обязательная часть — «Радио Пустоши», «Красный караван», «Старые и не добрые», Ex Machina, эррата, дополнительная добыча и активы.')
     if (id) {
       for (const s of rows) if (s.note) add(note, 'div', s.note)
     }
