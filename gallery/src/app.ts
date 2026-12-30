@@ -679,6 +679,15 @@ function render() {
       matches=f.rows
     }
     for (const [sectionKey, heading, arr] of sectionsFor(cat, matches)) {
+      if (cat === 'enemies') {
+        const types = ['Зверь', 'Человек', 'Робот', 'Супермутант', 'Чудовище']
+        const rank = (card: Card) => {
+          const type = window.EnemyLegend?.get(card.id)?.find(item => item.kind === 'type')?.title
+          const index = types.indexOf(type)
+          return index < 0 ? types.length : index
+        }
+        arr.sort((a,b) => rank(a) - rank(b))
+      }
       shown.push(...arr)
       const section = document.createElement('section')
       section.innerHTML =
