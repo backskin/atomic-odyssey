@@ -10,6 +10,11 @@ export function galleryHome() {
       'afterbegin',
       '<a id="startLink" href="#start"><svg viewBox="0 0 24 24"><path d="M3 11 12 3 21 11V21H15V14H9V21H3Z"/></svg>Главная</a>',
     )
+    const rulesLink = document.createElement('a')
+    rulesLink.href = 'rules/index.html'
+    rulesLink.title = 'Книга правил'
+    rulesLink.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Книга правил</span>'
+    nav.querySelector('#startLink').after(rulesLink)
     panel = document.createElement('main')
     panel.id = 'landing'
     panel.hidden = true
@@ -24,6 +29,7 @@ export function galleryHome() {
   #startLink{margin-top:12px}
   #landing{display:block;overflow:auto;background:radial-gradient(ellipse at 82% 0,#223f3b,transparent 58%),var(--bg);padding:clamp(24px,4vw,70px)}
   #landing>div{max-width:1180px;margin:auto}
+  #landing .galleryGuides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,248px),1fr));gap:10px}
   #landing h1{font:clamp(38px,5vw,68px)/1 cond;margin:9px 0 24px;color:var(--sand)}
   #landing small,#landing h2{color:var(--green);font:13px demi;letter-spacing:2px;text-transform:uppercase;margin:26px 0 10px}
   #landing section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,248px),1fr));gap:10px}
@@ -45,7 +51,10 @@ export function galleryHome() {
     historyLink.href = '#comments'
     historyLink.textContent = 'История комментариев'
     historyLink.className = 'historyLink'
-    panel.firstElementChild.append(historyLink)
+    const guides = document.createElement('div')
+    guides.className = 'galleryGuides'
+    guides.append(rulesLink.cloneNode(true), historyLink)
+    panel.firstElementChild.append(guides)
     for (const [title, selector] of [
       ['Сценарии', '#nvHome,#home,#moreScenarios a'],
       ['Модули', '#radioHome,#moreModules a:not([data-base])'],
