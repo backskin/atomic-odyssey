@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f7ecd5;background:#122423;font:15px system-ui;display:grid;grid-template-rows:auto 1fr auto;height:100dvh}header,footer,nav{display:flex;align-items:center;gap:12px}header,footer{padding:12px 3vw;background:#142b29;border-bottom:1px solid #ffffff24}header div{flex:1}strong{font-size:19px}small{color:#c3d1c9;display:block;margin-top:3px}a,button,select{cursor:pointer;background:#203d39;color:inherit;text-decoration:none;padding:9px 13px;border:1px solid #ffffff33;border-radius:6px;font:inherit;min-height:42px}a:hover,button:hover,select:hover{border-color:#f7c879}a:last-child{background:#ffcf80;color:#142b29;font-weight:650}button:disabled{opacity:.42;cursor:default}main{overflow:hidden;position:relative;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 30%,#384c46,#0b1717)}main:active{cursor:grabbing}img{position:absolute;box-shadow:0 12px 36px #0007;user-select:none;pointer-events:none;left:50%;top:50%}footer{border-top:1px solid #ffffff24;justify-content:center;flex-wrap:wrap;gap:14px}nav{gap:6px}button{min-width:42px}output{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}select{max-width:31vw;text-overflow:ellipsis}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #ffd588} @media(max-width:720px){body{font-size:13px}header,footer{padding:8px;gap:6px}strong{font-size:15px}header small{font-size:11px}a,button,select{padding:8px}select{max-width:none;width:100%;order:1}nav{gap:4px}output{min-width:46px}button{min-width:37px}}@media(max-height:500px){header small,header strong{display:none}footer{flex-wrap:nowrap}select{width:30%}header,footer{padding:3px}}
 </style>
-<header><a id="home" href="../index.html">← Галерея</a><div><strong>Атомная Одиссея</strong><small>Книга правил · рабочая редакция</small></div><a id="pdf" href="Odyssey.pdf?v=9d90f7b6aad6" download="Атомная Одиссея — правила.pdf">Скачать PDF</a></header>
+<header><a id="home" href="../index.html">← Галерея</a><div><strong>Атомная Одиссея</strong><small>Книга правил · рабочая редакция</small></div><a id="pdf" href="Odyssey.pdf?v=6caf80451760" download="Атомная Одиссея — правила.pdf">Скачать PDF</a></header>
 <main id="stage" aria-label="Страница книги. Перетаскивайте мышью или пальцем. Колесо меняет масштаб."><img id="paper" draggable="false" alt=""></main>
 <footer><nav><button id="prev" aria-label="Предыдущая страница">←</button><output aria-live="polite"></output><button id="next" aria-label="Следующая страница">→</button></nav><select aria-label="Оглавление"></select><nav><button id="less" aria-label="Уменьшить">−</button><button id="fit">Целиком</button><button id="more" aria-label="Увеличить">+</button></nav></footer>
 <script>
@@ -19,7 +19,7 @@ function draw(){
 function zoom(v,u=0,t=0){const prev=z;z=Math.min(6,Math.max(1,v));x=u+(x-u)*z/prev;y=t+(y-t)*z/prev;draw()}
 function show(i){
  n=Math.max(1,Math.min(pages.length,Number(i)||1));if(!Number.isInteger(n))n=1
- sel.value=n;im.src='p'+n+'.webp?v=9d90f7b6aad6';im.alt=pages[n-1];$('output').value=n+' / '+pages.length
+ sel.value=n;im.src='p'+n+'.webp?v=6caf80451760';im.alt=pages[n-1];$('output').value=n+' / '+pages.length
  $('#prev').disabled=n===1;$('#next').disabled=n===pages.length
  z=1;x=y=0;draw()
 }
